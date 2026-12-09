@@ -113,9 +113,10 @@ function Disc({
 function JewelCase({ color, name }: { color: string; name: string }) {
   const cover = useMemo(() => {
     const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 512;
+    canvas.width = canvas.height = 1024;
     const context = canvas.getContext("2d");
     if (!context) return null;
+    context.scale(2, 2);
     const gradient = context.createLinearGradient(0, 0, 512, 512);
     gradient.addColorStop(0, "#fff2fa");
     gradient.addColorStop(0.46, color);
@@ -199,7 +200,7 @@ export default function KpopDiscCanvas(props: Parameters<typeof Stage>[0]) {
   return (
     <Canvas
       camera={{ position: [0, 0, 7.9], fov: 33 }}
-      dpr={1}
+      dpr={[1, 2]}
       frameloop={props.spinning ? "always" : "demand"}
     >
       <ambientLight intensity={1.45} />

@@ -23,7 +23,8 @@ export default function ProjectGallery({
                   alt=""
                   fill
                   loading="lazy"
-                  sizes="(min-width: 112rem) 64rem, (min-width: 48rem) 55vw, 90vw"
+                  sizes="(max-width: 650px) 90vw, (max-width: 112rem) 54vw, 61rem"
+                  quality={85}
                   unoptimized={project.projectImage.startsWith("https://")}
                 />
               </div>

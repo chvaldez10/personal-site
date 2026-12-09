@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import {
   lazy,
@@ -73,7 +74,14 @@ export default function ScenePreview({
         data-ready={ready}
       >
         {props.kind === "box-office" && (
-          <div className={styles.poster} aria-hidden="true" />
+          <Image
+            src="/images/showcase/box-office.webp"
+            alt=""
+            fill
+            sizes="(max-width: 860px) 90vw, (max-width: 1199px) 60vw, (max-width: 112rem) 32vw, 35rem"
+            quality={85}
+            className={styles.poster}
+          />
         )}
         {shouldRender && (
           <div className={styles.canvas} aria-hidden="true">

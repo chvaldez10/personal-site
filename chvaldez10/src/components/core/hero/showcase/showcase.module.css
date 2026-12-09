@@ -169,12 +169,8 @@
 
 .poster {
   z-index: 1;
+  object-fit: contain;
   pointer-events: none;
-}
-
-[data-scene="box-office"] .poster {
-  background: center / 100% auto no-repeat
-    url("/images/showcase/box-office.webp");
 }
 
 .preview[data-ready="true"] .poster {

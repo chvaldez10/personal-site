@@ -43,7 +43,13 @@ export default function Hobbies() {
               className={styles.hobbyDoor}
               aria-label={`View ${title}`}
             >
-              <Image src={imageSrc} alt="" fill loading="lazy" unoptimized />
+              <Image
+                src={imageSrc}
+                alt=""
+                fill
+                sizes="(max-width: 650px) 90vw, (max-width: 112rem) 44vw, 49rem"
+                quality={85}
+              />
               <div className={styles.hobbyCopy}>
                 <h3>{title}</h3>
                 <p>{description}</p>

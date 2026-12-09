@@ -26,7 +26,7 @@ class ArenaTextureLoader extends TextureLoader {
 
 export type ArenaView = { yaw: number; pitch: number };
 
-const pixelBudget = 950_000;
+const pixelBudget = 2_000_000;
 const vertexShader = `
   varying vec2 screenUV;
 
@@ -171,7 +171,7 @@ function frameArena(framing: ArenaFraming, width: number, height: number) {
     size: new Vector2(viewWidth, viewHeight),
     yaw: Math.max(0, Math.min(0.26, yawLimit)),
     pitch: Math.max(0, Math.min(0.18, pitchLimit)),
-    dpr: Math.min(1, Math.sqrt(pixelBudget / Math.max(1, width * height))),
+    maxDpr: Math.min(2, Math.sqrt(pixelBudget / Math.max(1, width * height))),
   };
 }
 
@@ -186,8 +186,8 @@ function Arena({
   animate,
   onReady,
   onFailure,
-  onDprChange,
-}: StageProps & { onDprChange: (dpr: number) => void }) {
+  onMaxDprChange,
+}: StageProps & { onMaxDprChange: (dpr: number) => void }) {
   const texture = useLoader(ArenaTextureLoader, src);
   const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
@@ -219,8 +219,8 @@ function Arena({
   }, [invalidate, onFrameRequest]);
 
   useEffect(() => {
-    onDprChange(cameraFrame.dpr);
-  }, [cameraFrame.dpr, onDprChange]);
+    onMaxDprChange(cameraFrame.maxDpr);
+  }, [cameraFrame.maxDpr, onMaxDprChange]);
 
   useEffect(() => {
     invalidate();
@@ -267,16 +267,16 @@ function Arena({
 }
 
 export default function ArenaCanvas(props: StageProps) {
-  const [dpr, setDpr] = useState(0.85);
+  const [maxDpr, setMaxDpr] = useState(1);
 
   return (
     <Canvas
       aria-hidden="true"
-      dpr={dpr}
+      dpr={[Math.min(1, maxDpr), maxDpr]}
       frameloop={props.animate ? "always" : "demand"}
       gl={{ alpha: false, antialias: false, depth: false, stencil: false }}
     >
-      <Arena {...props} onDprChange={setDpr} />
+      <Arena {...props} onMaxDprChange={setMaxDpr} />
     </Canvas>
   );
 }
