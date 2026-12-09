@@ -6,7 +6,7 @@ export default function TechFindsPage() {
       <div>
         <h1 className="text-2xl font-semibold">Tech Finds</h1>
         <p className="mt-1 text-sm text-gray-600">
-          Manage the logos shown on the home page.
+          Add, edit, or remove brands from the home page.
         </p>
       </div>
       <LogoManager />

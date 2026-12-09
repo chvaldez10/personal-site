@@ -1,17 +1,64 @@
-import type { FunctionReturnType } from "convex/server";
-import type { api } from "@convex/_generated/api";
+"use client";
+
+import { useRef, useState } from "react";
+import { useMutation } from "convex/react";
+import { api } from "@convex/_generated/api";
+import { Button } from "@/components/ui/buttons/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import LogoImage from "@/components/ui/LogoImage";
+import type { AdminLogo } from "@/types/media";
+import { EditLogoDialog } from "./LogoUploadForm";
 
-type Logos = FunctionReturnType<typeof api.brandLogos.pageForAdmin>["page"];
+export default function LogoList({
+  logos,
+}: {
+  logos: AdminLogo[] | undefined;
+}) {
+  const remove = useMutation(api.brandLogos.remove);
+  const [pendingId, setPendingId] = useState<AdminLogo["id"] | null>(null);
+  const [feedback, setFeedback] = useState<{ text: string; error?: boolean }>();
+  const heading = useRef<HTMLHeadingElement>(null);
 
-export default function LogoList({ logos }: { logos: Logos | undefined }) {
+  async function deleteLogo(logo: AdminLogo) {
+    const name = logo.label || logo.alt || "this logo";
+    if (
+      pendingId ||
+      !window.confirm(`Delete ${name} permanently from Tech Finds?`)
+    )
+      return;
+    setPendingId(logo.id);
+    setFeedback(undefined);
+    try {
+      await remove({ id: logo.id });
+      setFeedback({ text: "Logo deleted." });
+      heading.current?.focus();
+    } catch {
+      setFeedback({
+        text: "Could not delete the logo. Please try again.",
+        error: true,
+      });
+    } finally {
+      setPendingId(null);
+    }
+  }
+
   return (
     <Card className="border-orange-200 bg-white text-gray-950">
       <CardHeader>
-        <h2 className="text-xl font-semibold">Current logos</h2>
+        <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold">
+          Current logos
+        </h2>
       </CardHeader>
       <CardContent>
+        <output
+          className={
+            feedback?.error
+              ? "mb-3 block text-sm text-red-700"
+              : "mb-3 block text-sm text-gray-700"
+          }
+        >
+          {feedback?.text}
+        </output>
         {logos === undefined ? (
           <p>Loading logos…</p>
         ) : logos.length === 0 ? (
@@ -21,12 +68,40 @@ export default function LogoList({ logos }: { logos: Logos | undefined }) {
             {logos.map((logo) => (
               <li
                 key={logo.id}
-                className="flex items-center gap-3 rounded-md border border-orange-200 bg-[#fffbf5] p-3"
+                className="flex min-w-0 flex-col justify-between gap-3 rounded-md border border-orange-200 bg-[#fffbf5] p-3"
               >
-                <LogoImage src={logo.src} alt={logo.alt} />
-                <div>
-                  <p className="font-medium">{logo.label || logo.alt}</p>
-                  <p className="text-sm text-gray-700">{logo.description}</p>
+                <div className="flex items-start gap-3">
+                  <LogoImage src={logo.src} alt={logo.alt} />
+                  <div className="min-w-0 [overflow-wrap:anywhere]">
+                    <p className="font-medium">
+                      {logo.label || logo.alt || "Untitled logo"}
+                    </p>
+                    <p className="text-xs text-gray-600">
+                      {logo.active === false
+                        ? "Hidden"
+                        : "Visible on the home page"}
+                    </p>
+                    <p className="mt-1 text-sm text-gray-700">
+                      {logo.description}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <EditLogoDialog
+                    logo={logo}
+                    disabled={pendingId !== null}
+                    onSaved={() => setFeedback({ text: "Logo updated." })}
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="destructive"
+                    disabled={pendingId !== null}
+                    aria-label={`Delete ${logo.label || logo.alt || "logo"}`}
+                    onClick={() => void deleteLogo(logo)}
+                  >
+                    {pendingId === logo.id ? "Deleting…" : "Delete"}
+                  </Button>
                 </div>
               </li>
             ))}

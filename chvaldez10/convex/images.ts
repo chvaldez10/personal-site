@@ -1,7 +1,13 @@
 import { ConvexError, v } from "convex/values";
-import { action, internalAction, env } from "./_generated/server";
+import {
+  action,
+  internalAction,
+  env,
+  type ActionCtx,
+} from "./_generated/server";
 import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
+import { logoChanges, logoPatch } from "./brandLogos";
 
 type ProviderImage = {
   id: string;
@@ -82,6 +88,20 @@ function validateCompleted(image: ProviderImage, expectedId: string) {
     );
   }
 }
+
+async function verifyUploadedImage(ctx: ActionCtx, imageId: string) {
+  const usage = await ctx.runMutation(api.admin.consumeExternalRequest, {
+    kind: "imageVerification",
+  });
+  if (!usage.ok)
+    throw new ConvexError(
+      `Image verification limit reached. Try again in ${usage.retryAfterSeconds} seconds.`,
+    );
+  const image = await providerRequest(`v1/${encodeURIComponent(imageId)}`);
+  validateCompleted(image, imageId);
+  return displayURL(imageId);
+}
+
 function text(value: string, name: string, max: number) {
   const trimmed = value.trim();
   if (!trimmed || trimmed.length > max)
@@ -171,20 +191,10 @@ export const completeUpload = action({
       )
         throw new ConvexError("Use an HTTPS website link.");
     }
-    const usage = await ctx.runMutation(api.admin.consumeExternalRequest, {
-      kind: "imageVerification",
-    });
-    if (!usage.ok)
-      throw new ConvexError(
-        `Image verification limit reached. Try again in ${usage.retryAfterSeconds} seconds.`,
-      );
-    const image = await providerRequest(
-      `v1/${encodeURIComponent(args.imageId)}`,
-    );
-    validateCompleted(image, args.imageId);
+    const src = await verifyUploadedImage(ctx, args.imageId);
     return ctx.runMutation(internal.imageRecords.complete, {
       imageId: args.imageId,
-      src: displayURL(image.id),
+      src,
       label,
       alt,
       description,
@@ -192,6 +202,31 @@ export const completeUpload = action({
     });
   },
 });
+
+export const replaceLogo = action({
+  args: { id: v.id("brandLogos"), imageId: v.string(), changes: logoChanges },
+  returns: v.null(),
+  handler: async (ctx, { id, imageId, changes }): Promise<null> => {
+    const pending = await ctx.runQuery(internal.imageRecords.pending, {
+      imageId,
+    });
+    if (pending.logoId && pending.logoId !== id)
+      throw new ConvexError("This upload belongs to another logo.");
+    if (!pending.logoId && pending.expiresAt < Date.now())
+      throw new ConvexError("Upload expired. Please choose the file again.");
+    logoPatch(changes);
+    const src = pending.logoId
+      ? displayURL(imageId)
+      : await verifyUploadedImage(ctx, imageId);
+    return ctx.runMutation(internal.imageRecords.replaceLogo, {
+      id,
+      imageId,
+      src,
+      changes,
+    });
+  },
+});
+
 export const completeProjectUpload = action({
   args: { imageId: v.string() },
   returns: v.string(),
@@ -201,15 +236,6 @@ export const completeProjectUpload = action({
     });
     if (pending.expiresAt < Date.now())
       throw new ConvexError("Upload expired. Please choose the file again.");
-    const usage = await ctx.runMutation(api.admin.consumeExternalRequest, {
-      kind: "imageVerification",
-    });
-    if (!usage.ok)
-      throw new ConvexError(
-        `Image verification limit reached. Try again in ${usage.retryAfterSeconds} seconds.`,
-      );
-    const image = await providerRequest(`v1/${encodeURIComponent(imageId)}`);
-    validateCompleted(image, imageId);
-    return displayURL(imageId);
+    return verifyUploadedImage(ctx, imageId);
   },
 });

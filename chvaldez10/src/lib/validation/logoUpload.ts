@@ -31,3 +31,7 @@ export const logoUploadSchema = z.object({
     }, "Use an HTTPS website link.")
     .transform((value) => value || undefined),
 });
+
+export const logoEditSchema = logoUploadSchema.partial().extend({
+  active: z.boolean().optional(),
+});

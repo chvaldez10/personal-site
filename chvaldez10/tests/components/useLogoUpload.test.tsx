@@ -9,7 +9,10 @@ const actions = vi.hoisted(() => ({
   complete: vi.fn(),
   use: vi.fn(),
 }));
-vi.mock("convex/react", () => ({ useAction: actions.use }));
+vi.mock("convex/react", () => ({
+  useAction: actions.use,
+  useMutation: vi.fn(),
+}));
 const NativeFormData = globalThis.FormData;
 beforeEach(() => {
   vi.clearAllMocks();

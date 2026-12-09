@@ -1,6 +1,25 @@
 import { v, ConvexError } from "convex/values";
-import { internalMutation, internalQuery } from "./_generated/server";
+import {
+  internalMutation,
+  internalQuery,
+  type MutationCtx,
+  type QueryCtx,
+} from "./_generated/server";
 import { requireOwner } from "./permissions";
+import { logoChanges, logoPatch } from "./brandLogos";
+
+async function ownerUpload(ctx: QueryCtx | MutationCtx, imageId: string) {
+  const owner = await requireOwner(ctx);
+  const pending = await ctx.db
+    .query("pendingImages")
+    .withIndex("by_imageId", (q) => q.eq("imageId", imageId))
+    .unique();
+  if (!pending || pending.ownerId !== owner._id)
+    throw new ConvexError("Upload not found.");
+  if (pending.logoId && !(await ctx.db.get("brandLogos", pending.logoId)))
+    throw new ConvexError("This logo no longer exists.");
+  return pending;
+}
 
 export const remember = internalMutation({
   args: { imageId: v.string(), expiresAt: v.number() },
@@ -18,13 +37,7 @@ export const pending = internalQuery({
     logoId: v.union(v.id("brandLogos"), v.null()),
   }),
   handler: async (ctx, args) => {
-    const owner = await requireOwner(ctx);
-    const pending = await ctx.db
-      .query("pendingImages")
-      .withIndex("by_imageId", (q) => q.eq("imageId", args.imageId))
-      .unique();
-    if (!pending || pending.ownerId !== owner._id)
-      throw new ConvexError("Upload not found.");
+    const pending = await ownerUpload(ctx, args.imageId);
     return { expiresAt: pending.expiresAt, logoId: pending.logoId ?? null };
   },
 });
@@ -39,13 +52,7 @@ export const complete = internalMutation({
   },
   returns: v.id("brandLogos"),
   handler: async (ctx, args) => {
-    const owner = await requireOwner(ctx);
-    const pending = await ctx.db
-      .query("pendingImages")
-      .withIndex("by_imageId", (q) => q.eq("imageId", args.imageId))
-      .unique();
-    if (!pending || pending.ownerId !== owner._id)
-      throw new ConvexError("Upload not found.");
+    const pending = await ownerUpload(ctx, args.imageId);
     if (pending.logoId) return pending.logoId;
     if (pending.expiresAt < Date.now())
       throw new ConvexError("Upload expired. Please choose the file again.");
@@ -70,6 +77,40 @@ export const complete = internalMutation({
     });
     await ctx.db.patch("pendingImages", pending._id, { logoId });
     return logoId;
+  },
+});
+
+export const replaceLogo = internalMutation({
+  args: {
+    id: v.id("brandLogos"),
+    imageId: v.string(),
+    src: v.string(),
+    changes: logoChanges,
+  },
+  returns: v.null(),
+  handler: async (ctx, { id, imageId, src, changes }) => {
+    const pending = await ownerUpload(ctx, imageId);
+    const logo = await ctx.db.get("brandLogos", id);
+    if (!logo) throw new ConvexError("This logo no longer exists.");
+    if (pending.logoId) {
+      if (pending.logoId !== id)
+        throw new ConvexError("This upload belongs to another logo.");
+      if (logo.cloudflareImageId !== imageId)
+        throw new ConvexError("This logo has a newer image. Reopen it to edit.");
+      if (Object.keys(changes).length)
+        await ctx.db.patch("brandLogos", id, logoPatch(changes));
+      return null;
+    }
+    if (pending.expiresAt < Date.now())
+      throw new ConvexError("Upload expired. Please choose the file again.");
+
+    await ctx.db.patch("brandLogos", id, {
+      ...logoPatch(changes),
+      src,
+      cloudflareImageId: imageId,
+    });
+    await ctx.db.patch("pendingImages", pending._id, { logoId: id });
+    return null;
   },
 });
 

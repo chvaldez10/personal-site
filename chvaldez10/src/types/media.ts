@@ -4,3 +4,7 @@ export type BrandLogo = Omit<
   FunctionReturnType<typeof api.brandLogos.list>[number],
   "id"
 > & { id: string };
+
+export type AdminLogo = FunctionReturnType<
+  typeof api.brandLogos.pageForAdmin
+>["page"][number];
