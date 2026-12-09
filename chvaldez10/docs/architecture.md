@@ -68,7 +68,7 @@ Version families below describe [package.json](../package.json). The committed `
 | `@convex-dev/rate-limiter`                            | Shared quotas for public inquiries and expensive owner requests                          | `convex/tutoringInquiries.ts`, `convex/admin.ts`    |
 | `oxlint`, `prettier`                                  | Linting and formatting                                                                   | Scripts in `package.json`                           |
 
-There is no React Hook Form, TanStack Query, Redux, or separate ORM in this pattern. Native forms plus React state cover the current forms, and Convex hooks already handle reactive server data. Add a library only when a feature needs it. AI/audio, marquee/scroll packages, and legacy Supabase dependencies are feature-specific, not prerequisites for this architecture.
+There is no React Hook Form, TanStack Query, Redux, or separate ORM in this pattern. Native forms plus React state cover the current forms, and Convex hooks already handle reactive server data. Add a library only when a feature needs it. AI/audio and marquee/scroll packages are specific to this site's features.
 
 ## Reproduce in another project
 
@@ -275,7 +275,7 @@ Scope work before pagination: inquiries select status through `by_status`; worko
 
 Workout pages return summary fields (`roundCount`, `totalMinutes`, title, and metadata). The builder calls `shadowboxingWorkouts.get` only when opening a plan, including a direct URL to a plan beyond the first page. That query validates the ID and record ownership. A summary projection reduces payload size; Convex still reads the underlying documents. Keep large blobs in file storage and split unusually large records when a real workload calls for it.
 
-Protected queries and mutations call `requireOwner(ctx)` before accessing private data. Actions have no `ctx.db`; they authorize through an internal query (such as `admin.requireAccess`) and use internal mutations for writes. For record ownership, check the record's `ownerId` as well; see `shadowboxingWorkouts.save` and `remove`.
+Protected queries and mutations call `requireOwner(ctx)` before accessing private data. Actions authorize through a backend call before contacting a provider. Image completion uses `imageRecords.pending` to check who owns the upload, and `admin.consumeExternalRequest` checks the owner and reserves the provider quota. For record ownership, also check the record's `ownerId`. See `shadowboxingWorkouts.save` and `remove`.
 
 The dashboard layout and request guard redirect unauthorized visitors for usable navigation. Backend guards enforce the data boundary even if someone calls Convex directly. Next API routes require their own access check; the workout routes use `workoutOwnerAccess()` and distinguish signed out, forbidden, and unavailable auth.
 
@@ -457,7 +457,7 @@ Résumé links use `/api/resume`. That Route Handler reads the Convex storage UR
 - `ProjectManager` offers an explicit **Import current projects** action when the section is absent. Opening the editor is read-only. The import remains an owner-authorized bootstrap action; a new app can start with its own empty/create flow.
 - Projects can fall back to code-defined cards during a failed read or before import. That is acceptable public portfolio content, but it can be stale. Prefer an explicit unavailable state for operational/private data; never present fallback data as a successful backend read.
 - The homepage's `ProjectBrowser` uses the same keyboard-accessible status filters for live and fallback projects. It shows the selected status, handles empty results, and resets the visible batch when the status changes.
-- Supabase utilities, compatibility exports in `src/actions/`, legacy flags, and release migration scripts remain from earlier work. They are not a second data layer to reproduce. Avoid importing React/UI modules into backend code; only share dependency-free content/contracts where necessary.
+- Stored logo fields and legacy media URL handling support existing records. Avoid importing React/UI modules into backend code; only share dependency-free content/contracts where necessary.
 - Keep the public SSR/live dashboard distinction deliberate. Copying a server result into client state does not create a subscription. Conversely, subscribing every public section is unnecessary if updates on navigation are sufficient.
 
 ## Add and verify a feature

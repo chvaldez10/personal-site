@@ -4,7 +4,7 @@ import rateLimiterTest from "@convex-dev/rate-limiter/test";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import schema from "./schema";
 import type { Id } from "./_generated/dataModel";
-import { api, internal } from "./_generated/api";
+import { api } from "./_generated/api";
 import { createOwnerUser } from "./permissions";
 import { exportPKCS8, generateKeyPair } from "jose";
 
@@ -56,9 +56,8 @@ describe("dashboard authorization", () => {
     const t = convexTest(schema, modules);
     const password = "sufficient-test-password";
     const created = await t.action(api.auth.signIn, {
-      provider: "password",
+      provider: "owner-setup",
       params: {
-        flow: "signUp",
         email: OWNER,
         password,
         setupKey: "private-test-setup-key",
@@ -103,9 +102,8 @@ describe("dashboard authorization", () => {
     const { t } = await setup();
     await expect(
       t.action(api.auth.signIn, {
-        provider: "password",
+        provider: "owner-setup",
         params: {
-          flow: "signUp",
           email: OWNER,
           password: "sufficient-test-password",
           setupKey: "private-test-setup-key",
@@ -117,9 +115,8 @@ describe("dashboard authorization", () => {
     const t = convexTest(schema, modules);
     await expect(
       t.action(api.auth.signIn, {
-        provider: "password",
+        provider: "owner-setup",
         params: {
-          flow: "signUp",
           email: OWNER,
           password: "sufficient-test-password",
         },
@@ -127,9 +124,8 @@ describe("dashboard authorization", () => {
     ).rejects.toThrow("Account setup is not authorized");
     await expect(
       t.action(api.auth.signIn, {
-        provider: "password",
+        provider: "owner-setup",
         params: {
-          flow: "signUp",
           email: "other@example.com",
           password: "sufficient-test-password",
           setupKey: "private-test-setup-key",
@@ -163,35 +159,34 @@ describe("dashboard authorization", () => {
     expect(network).not.toHaveBeenCalled();
   });
 });
-describe("migration", () => {
-  it("preserves imported order, public shape and Cloudflare mappings on replay", async () => {
+describe("existing site data", () => {
+  it("preserves imported logo order, public shape and Cloudflare mappings", async () => {
     const { t, owner, other } = await setup();
     const storageId = await t.run((ctx) =>
       ctx.storage.store(new Blob(["pdf"], { type: "application/pdf" })),
     );
-    const logos = [2, 1].map((id) => ({
-      id,
-      alt: `Logo ${id}`,
-      label: null,
-      description: "description",
-      src: "/logo.svg",
-      active: null,
-      referral_link: null,
-      created: null,
-      updated: null,
-    }));
-    const args = {
-      logos,
-      flags: [{ name: "signup", enabled: true }],
-      resumeStorageId: storageId,
-    };
-    await t.mutation(internal.migrations.importData, args);
-    await t.mutation(internal.migrations.setCloudflareImage, {
-      legacyId: 2,
-      imageId: "cf-2",
-      src: "https://imagedelivery.net/test-hash/cf-2/public",
+    await t.run(async (ctx) => {
+      for (const [sortOrder, legacyId] of [2, 1].entries()) {
+        await ctx.db.insert("brandLogos", {
+          legacyId,
+          sortOrder,
+          alt: `Logo ${legacyId}`,
+          label: null,
+          description: "description",
+          src:
+            legacyId === 2
+              ? "https://imagedelivery.net/test-hash/cf-2/public"
+              : "/logo.svg",
+          ...(legacyId === 2 ? { cloudflareImageId: "cf-2" } : {}),
+          active: null,
+          referral_link: null,
+          created: null,
+          updated: null,
+        });
+      }
+      await ctx.db.insert("featureFlags", { name: "signup", enabled: true });
+      await ctx.db.insert("siteAssets", { name: "resume", storageId });
     });
-    await t.mutation(internal.migrations.importData, args);
     const rows = await t.query(api.brandLogos.list);
     expect(rows.map((row) => row.legacyId)).toEqual([2, 1]);
     expect(rows[0].src).toContain("cf-2");

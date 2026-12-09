@@ -15,6 +15,40 @@ export const logoFields = {
   updated: v.union(v.string(), v.null()),
 };
 
+export const projectStatus = v.union(
+  v.literal("Building"),
+  v.literal("Ideas"),
+  v.literal("Maintaining"),
+);
+
+export const tutoringSubject = v.union(
+  v.literal("math"),
+  v.literal("science"),
+  v.literal("both"),
+);
+export const tutoringStatus = v.union(
+  v.literal("new"),
+  v.literal("contacted"),
+  v.literal("closed"),
+);
+
+export const savedWorkoutFields = {
+  title: v.string(),
+  discipline: v.string(),
+  focus: v.string(),
+  targetMinutes: v.number(),
+  roundLengthMinutes: v.number(),
+  rounds: v.array(
+    v.object({
+      name: v.string(),
+      lengthMinutes: v.number(),
+      objective: v.string(),
+      coachingCue: v.string(),
+      techniqueReminder: v.string(),
+    }),
+  ),
+};
+
 export default defineSchema({
   ...authTables,
   kpopGroups: defineTable({
@@ -55,11 +89,7 @@ export default defineSchema({
     projectDescription: v.string(),
     projectImage: v.string(),
     projectGithub: v.optional(v.string()),
-    status: v.union(
-      v.literal("Building"),
-      v.literal("Ideas"),
-      v.literal("Maintaining"),
-    ),
+    status: projectStatus,
     sortOrder: v.number(),
   })
     .index("by_sortOrder", ["sortOrder"])
@@ -68,34 +98,13 @@ export default defineSchema({
     contactName: v.string(),
     email: v.string(),
     grade: v.number(),
-    subject: v.union(
-      v.literal("math"),
-      v.literal("science"),
-      v.literal("both"),
-    ),
+    subject: tutoringSubject,
     message: v.string(),
-    status: v.union(
-      v.literal("new"),
-      v.literal("contacted"),
-      v.literal("closed"),
-    ),
+    status: tutoringStatus,
   }).index("by_status", ["status"]),
   shadowboxingWorkouts: defineTable({
     ownerId: v.id("users"),
-    title: v.string(),
-    discipline: v.string(),
-    focus: v.string(),
-    targetMinutes: v.number(),
-    roundLengthMinutes: v.number(),
-    rounds: v.array(
-      v.object({
-        name: v.string(),
-        lengthMinutes: v.number(),
-        objective: v.string(),
-        coachingCue: v.string(),
-        techniqueReminder: v.string(),
-      }),
-    ),
+    ...savedWorkoutFields,
     updatedAt: v.number(),
   }).index("by_ownerId_and_updatedAt", ["ownerId", "updatedAt"]),
 });

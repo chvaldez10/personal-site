@@ -1,7 +1,7 @@
-import { ConvexError, v } from "convex/values";
+import { ConvexError, v, type Infer } from "convex/values";
 import { paginationOptsValidator, paginationResultValidator } from "convex/server";
 import { mutation, query, type QueryCtx } from "./_generated/server";
-import schema from "./schema";
+import schema, { projectStatus } from "./schema";
 import { requireOwner } from "./permissions";
 import {
   projectData,
@@ -10,11 +10,6 @@ import {
 } from "../src/constants/projectData";
 
 const sectionName = "home";
-const status = v.union(
-  v.literal(ProjectStatus.InProgress),
-  v.literal(ProjectStatus.Ideation),
-  v.literal(ProjectStatus.Maintenance),
-);
 const result = v.object({
   section: v.union(schema.doc("projectSection"), v.null()),
   projects: v.array(schema.doc("projects")),
@@ -173,7 +168,7 @@ const projectArgs = {
   projectDescription: v.string(),
   projectImage: v.string(),
   projectGithub: v.optional(v.string()),
-  status,
+  status: projectStatus,
 };
 
 function validatedProject(args: {
@@ -181,7 +176,7 @@ function validatedProject(args: {
   projectDescription: string;
   projectImage: string;
   projectGithub?: string;
-  status: "Building" | "Ideas" | "Maintaining";
+  status: Infer<typeof projectStatus>;
 }) {
   return {
     projectName: requiredText(args.projectName, "Name", 120),

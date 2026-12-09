@@ -21,14 +21,6 @@ export const signupSchema = loginSchema
     message: "Passwords do not match.",
   });
 
-export type AuthState = {
-  error?: string;
-  message?: string;
-  fieldErrors?: Partial<
-    Record<"email" | "password" | "confirmPassword", string[]>
-  >;
-};
-
 export function safeNextPath(value: string | null): string {
   if (!value?.startsWith("/") || value.startsWith("//") || /[\\\s]/.test(value))
     return "/";

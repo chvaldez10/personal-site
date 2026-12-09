@@ -6,19 +6,8 @@ import {
 import { HOUR, RateLimiter } from "@convex-dev/rate-limiter";
 import { mutation, query } from "./_generated/server";
 import { components } from "./_generated/api";
-import schema from "./schema";
+import schema, { tutoringStatus, tutoringSubject } from "./schema";
 import { requireOwner } from "./permissions";
-
-const status = v.union(
-  v.literal("new"),
-  v.literal("contacted"),
-  v.literal("closed"),
-);
-const subject = v.union(
-  v.literal("math"),
-  v.literal("science"),
-  v.literal("both"),
-);
 
 const rateLimiter = new RateLimiter(components.rateLimiter, {
   tutoringByEmail: { kind: "fixed window", rate: 3, period: 24 * HOUR },
@@ -30,7 +19,7 @@ export const submit = mutation({
     contactName: v.string(),
     email: v.string(),
     grade: v.number(),
-    subject,
+    subject: tutoringSubject,
     message: v.string(),
     website: v.string(),
   },
@@ -74,7 +63,7 @@ export const submit = mutation({
 });
 
 export const listForOwner = query({
-  args: { status },
+  args: { status: tutoringStatus },
   returns: v.array(schema.doc("tutoringInquiries")),
   handler: async (ctx, args) => {
     await requireOwner(ctx);
@@ -87,7 +76,7 @@ export const listForOwner = query({
 });
 
 export const pageForOwner = query({
-  args: { status, paginationOpts: paginationOptsValidator },
+  args: { status: tutoringStatus, paginationOpts: paginationOptsValidator },
   returns: paginationResultValidator(schema.doc("tutoringInquiries")),
   handler: async (ctx, args) => {
     await requireOwner(ctx);
@@ -100,7 +89,7 @@ export const pageForOwner = query({
 });
 
 export const setStatus = mutation({
-  args: { id: v.id("tutoringInquiries"), status },
+  args: { id: v.id("tutoringInquiries"), status: tutoringStatus },
   returns: v.null(),
   handler: async (ctx, args) => {
     await requireOwner(ctx);

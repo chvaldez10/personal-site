@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { HOUR, RateLimiter } from "@convex-dev/rate-limiter";
-import { internalQuery, mutation, query, env } from "./_generated/server";
+import { mutation, query, env } from "./_generated/server";
 import { components } from "./_generated/api";
 import { currentOwner, ownerEmail, requireOwner } from "./permissions";
 
@@ -64,10 +64,4 @@ export const setupAvailable = query({
       .withIndex("email", (q) => q.eq("email", email))
       .first());
   },
-});
-
-export const requireAccess = internalQuery({
-  args: {},
-  returns: v.id("users"),
-  handler: async (ctx) => (await requireOwner(ctx))._id,
 });

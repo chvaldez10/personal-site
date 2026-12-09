@@ -31,11 +31,12 @@ function OwnerLogin({ setupAvailable }: { setupAvailable: boolean }) {
     }
     setPending(true);
     try {
-      const authenticated = await signIn("password", {
+      const authenticated = await signIn(setup ? "owner-setup" : "password", {
         email: parsed.data.email,
         password: parsed.data.password,
-        flow: setup ? "signUp" : "signIn",
-        ...(setup ? { setupKey: String(data.setupKey ?? "").trim() } : {}),
+        ...(setup
+          ? { setupKey: String(data.setupKey ?? "").trim() }
+          : { flow: "signIn" }),
       });
       if (authenticated.signingIn) {
         router.replace("/dashboard");

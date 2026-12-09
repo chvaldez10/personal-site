@@ -4,25 +4,14 @@ import {
   paginationResultValidator,
 } from "convex/server";
 import { mutation, query } from "./_generated/server";
-import schema from "./schema";
+import schema, { savedWorkoutFields } from "./schema";
 import { requireOwner } from "./permissions";
-
-const round = v.object({
-  name: v.string(),
-  lengthMinutes: v.number(),
-  objective: v.string(),
-  coachingCue: v.string(),
-  techniqueReminder: v.string(),
-});
-
-const details = {
-  title: v.string(),
-  discipline: v.string(),
-  focus: v.string(),
-  targetMinutes: v.number(),
-  roundLengthMinutes: v.number(),
-  rounds: v.array(round),
-};
+import {
+  MAX_PRACTICE_MINUTES,
+  MAX_ROUND_MINUTES,
+  MAX_SESSION_MINUTES,
+  MAX_WORKOUT_ROUNDS,
+} from "../src/lib/workouts/limits.mjs";
 
 function text(value: string, label: string, minimum: number, maximum: number) {
   const trimmed = value.trim();
@@ -103,24 +92,32 @@ export const get = query({
 });
 
 export const save = mutation({
-  args: { id: v.optional(v.id("shadowboxingWorkouts")), ...details },
+  args: { id: v.optional(v.id("shadowboxingWorkouts")), ...savedWorkoutFields },
   returns: v.id("shadowboxingWorkouts"),
   handler: async (ctx, args) => {
     const owner = await requireOwner(ctx);
     const title = text(args.title, "Session name", 2, 80);
     const discipline = text(args.discipline, "Style", 2, 40);
     const focus = text(args.focus, "Focus", 2, 40);
-    const targetMinutes = minutes(args.targetMinutes, "Target", 180);
+    const targetMinutes = minutes(
+      args.targetMinutes,
+      "Target",
+      MAX_PRACTICE_MINUTES,
+    );
     const roundLengthMinutes = minutes(
       args.roundLengthMinutes,
       "Round length",
-      30,
+      MAX_ROUND_MINUTES,
     );
-    if (args.rounds.length < 1 || args.rounds.length > 12)
-      throw new ConvexError("Save 1–12 rounds per session.");
+    if (args.rounds.length < 1 || args.rounds.length > MAX_WORKOUT_ROUNDS)
+      throw new ConvexError(`Save 1–${MAX_WORKOUT_ROUNDS} rounds per session.`);
     const rounds = args.rounds.map((item) => ({
       name: text(item.name, "Round name", 2, 80),
-      lengthMinutes: minutes(item.lengthMinutes, "Round length", 30),
+      lengthMinutes: minutes(
+        item.lengthMinutes,
+        "Round length",
+        MAX_ROUND_MINUTES,
+      ),
       objective: text(item.objective, "Objective", 12, 240),
       coachingCue: text(item.coachingCue, "Coaching cue", 8, 180),
       techniqueReminder: text(
@@ -130,8 +127,13 @@ export const save = mutation({
         160,
       ),
     }));
-    if (rounds.reduce((sum, item) => sum + item.lengthMinutes, 0) > 45)
-      throw new ConvexError("Saved audio sessions can be at most 45 minutes.");
+    if (
+      rounds.reduce((sum, item) => sum + item.lengthMinutes, 0) >
+      MAX_SESSION_MINUTES
+    )
+      throw new ConvexError(
+        `Saved audio sessions can be at most ${MAX_SESSION_MINUTES} minutes.`,
+      );
     const document = {
       ownerId: owner._id,
       title,

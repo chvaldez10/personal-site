@@ -146,7 +146,6 @@ export const completeUpload = action({
   },
   returns: v.id("brandLogos"),
   handler: async (ctx, args): Promise<Id<"brandLogos">> => {
-    await ctx.runQuery(internal.admin.requireAccess, {});
     const pending = await ctx.runQuery(internal.imageRecords.pending, {
       imageId: args.imageId,
     });
@@ -197,7 +196,6 @@ export const completeProjectUpload = action({
   args: { imageId: v.string() },
   returns: v.string(),
   handler: async (ctx, { imageId }): Promise<string> => {
-    await ctx.runQuery(internal.admin.requireAccess, {});
     const pending = await ctx.runQuery(internal.imageRecords.pending, {
       imageId,
     });
@@ -213,64 +211,5 @@ export const completeProjectUpload = action({
     const image = await providerRequest(`v1/${encodeURIComponent(imageId)}`);
     validateCompleted(image, imageId);
     return displayURL(imageId);
-  },
-});
-export const migrateLegacyImage = internalAction({
-  args: { legacyId: v.number() },
-  returns: v.object({
-    legacyId: v.number(),
-    imageId: v.string(),
-    src: v.string(),
-    status: v.union(v.literal("uploaded"), v.literal("existing")),
-  }),
-  handler: async (
-    ctx,
-    args,
-  ): Promise<{
-    legacyId: number;
-    imageId: string;
-    src: string;
-    status: "uploaded" | "existing";
-  }> => {
-    const row = await ctx.runQuery(internal.migrations.legacyImage, args);
-    if (!row) throw new ConvexError("Logo does not exist.");
-    const imageId = row.imageId ?? `personal-site-logo-${args.legacyId}`;
-    let image: ProviderImage;
-    let status: "uploaded" | "existing" = "existing";
-    try {
-      image = await providerRequest(`v1/${encodeURIComponent(imageId)}`);
-      validateCompleted(image, imageId);
-    } catch {
-      if (row.imageId)
-        throw new ConvexError("Existing image could not be verified.");
-      const source = new URL(row.src);
-      if (
-        source.origin !== "https://dvxqlvpokfujnpdwfuom.supabase.co" ||
-        !source.pathname.startsWith("/storage/v1/object/public/meda/logos/")
-      ) {
-        throw new ConvexError(
-          "Legacy source is not an approved image location.",
-        );
-      }
-      const form = new FormData();
-      form.set("url", source.toString());
-      form.set("id", imageId);
-      form.set("requireSignedURLs", "false");
-      try {
-        image = await providerRequest("v1", { method: "POST", body: form });
-        status = "uploaded";
-      } catch {
-        // A retry/concurrent run may have created the deterministic image already.
-        image = await providerRequest(`v1/${encodeURIComponent(imageId)}`);
-      }
-      validateCompleted(image, imageId);
-    }
-    const src = displayURL(image.id);
-    await ctx.runMutation(internal.migrations.setCloudflareImage, {
-      legacyId: args.legacyId,
-      imageId: image.id,
-      src,
-    });
-    return { legacyId: args.legacyId, imageId: image.id, src, status };
   },
 });

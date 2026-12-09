@@ -9,13 +9,14 @@ This site uses one populated Convex deployment for local development, Vercel pre
 | Convex Auth tables           | Password login and owner session                        | Convex Auth; account setup is limited to `OWNER_EMAIL` and the one-time `OWNER_SETUP_KEY`     |
 | `brandLogos`                 | Tech Finds content and Cloudflare image references      | Public list; owner-only admin list and status mutation                                        |
 | `projectSection`, `projects` | Home page Projects copy and cards                       | Public read; owner-only import, edit, order, and delete                                       |
+| `kpopGroups`                 | Featured groups and iTunes tracks                       | Public list and owner-only edits                                                              |
 | `pendingImages`              | Owner-bound direct-upload tickets and completion IDs    | Internal functions only                                                                       |
 | `tutoringInquiries`          | Public form submissions and owner-managed status        | Public submit; owner-only list, status update, and delete                                     |
 | `shadowboxingWorkouts`       | Named practice plans                                    | Owner-only paginated summaries, detail read, save, and delete; records are scoped by owner ID |
-| `siteAssets`                 | Named files in Convex storage, currently the résumé PDF | Public résumé URL query; internal release upload/import                                       |
+| `siteAssets`                 | Named files in Convex storage, currently the résumé PDF | Public résumé URL query and internal résumé updates                                           |
 | `featureFlags`               | Legacy imported flags                                   | The public signup query currently returns `false` without reading this table                  |
 
-The schema and indexes are in `schema.ts`. Auth configuration is in `auth.ts` and `auth.config.ts`. `permissions.ts` resolves the signed-in Convex Auth user and checks its email against `OWNER_EMAIL`; owner access is checked again inside protected backend functions. The dashboard layout also redirects nonowners to login, but that route check is not the data authorization boundary.
+The schema and indexes are in `schema.ts`. Auth configuration is in `auth.ts` and `auth.config.ts`. Convex Auth's Password provider signs in the existing owner. A separate key-gated provider creates the initial account under the same Password provider ID. The Convex Auth proxy refreshes sessions and checks the owner on protected requests. The dashboard layout and protected backend functions also check the account against `OWNER_EMAIL`.
 
 ## Request paths
 
@@ -25,10 +26,10 @@ The schema and indexes are in `schema.ts`. Auth configuration is in `auth.ts` an
 - **Tutoring:** `tutoringInquiries.submit` validates and stores public inquiries; a filled honeypot field is ignored. Submissions are limited to three per email per day and 60 globally per hour using the Convex rate limiter component. `pageForOwner` paginates through the `by_status` index, newest first, with 20 records initially. Owner mutations update status or delete an inquiry.
 - **Saved workouts:** `shadowboxingWorkouts.page` returns 12 summaries initially through `by_ownerId_and_updatedAt`. The builder fetches full round details with the ownership-checked `get` query only when opening a plan. Direct links work beyond the first page; malformed, missing, or foreign IDs return null after authorization. The former 50-session save cap is removed; each plan retains its round/text/duration validation.
 - **External request budgets:** `admin.consumeExternalRequest` derives the owner's ID and consumes shared hourly/daily quotas through the mounted rate limiter. Next AI routes reserve allowance before generation; image actions do so before provider calls. Denied AI requests return 429 with `Retry-After`; quota outages fail closed. See [the quota table and scaling guidance](../docs/architecture.md#expensive-requests-and-background-work). Older bounded list endpoints remain for compatibility; new list UI uses pagination.
-- **Résumé:** `siteAssets.resume` returns a Convex storage URL only for a PDF. Next's `/api/resume` route fetches it and falls back to `public/docs/resume.pdf` if unavailable.
+- **Résumé:** `siteAssets.resume` returns a Convex storage URL only for a PDF. Next's `/api/resume` route fetches it and falls back to `public/docs/resume.pdf` if unavailable. To replace it, upload a PDF of at most 10 MiB to Convex File Storage and run the internal `siteAssets:setResume` function with the new storage ID. `siteAssets:prepareResumeUpload` can issue a temporary upload URL for this workflow.
 - **Signup switch:** `featureFlags.signupEnabled` always returns `false`; public registration remains closed. Owner account setup is controlled in `auth.ts` and `admin.ts`.
 
-`http.ts` registers Convex Auth routes. `migrations.ts` and the migration functions in `images.ts` are internal release tools, not browser APIs. See [the migration guide](../docs/convex-migration/README.md) for setup and preview commands.
+`http.ts` registers Convex Auth routes. The original Supabase import is retired. Historical logo fields and image URLs remain readable. See [the setup guide](../docs/convex-migration/README.md) for preview commands.
 
 ## Configuration
 

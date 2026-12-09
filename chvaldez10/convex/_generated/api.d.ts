@@ -17,7 +17,6 @@ import type * as http from "../http.js";
 import type * as imageRecords from "../imageRecords.js";
 import type * as images from "../images.js";
 import type * as kpop from "../kpop.js";
-import type * as migrations from "../migrations.js";
 import type * as permissions from "../permissions.js";
 import type * as projects from "../projects.js";
 import type * as shadowboxingWorkouts from "../shadowboxingWorkouts.js";
@@ -40,7 +39,6 @@ declare const fullApi: ApiFromModules<{
   imageRecords: typeof imageRecords;
   images: typeof images;
   kpop: typeof kpop;
-  migrations: typeof migrations;
   permissions: typeof permissions;
   projects: typeof projects;
   shadowboxingWorkouts: typeof shadowboxingWorkouts;
