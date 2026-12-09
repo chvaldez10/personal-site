@@ -1,5 +1,4 @@
 [
-  "../.github/workflows/ci.yml",
   ".format-files.json",
   ".prettierrc.json",
   "convex/admin.ts",

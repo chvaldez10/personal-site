@@ -44,6 +44,9 @@ function ImageAttempt({
   return (
     // oxlint-disable-next-line next/no-img-element -- Logos are already served directly by the image host and can have an unknown aspect ratio.
     <img
+      ref={(image) => {
+        if (image?.complete && image.naturalWidth === 0) setFailed(true);
+      }}
       src={src}
       alt={alt}
       width={size}

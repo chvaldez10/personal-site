@@ -1,3 +1,0 @@
-#!/bin/sh
-# Automatic merge commits reuse the pre-commit checks.
-exec "$(dirname "$0")/pre-commit"

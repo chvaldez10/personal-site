@@ -7,28 +7,22 @@ description: Build or substantially revise UI in this personal site, including l
 
 Follow the [project guidance](../../../AGENTS.md) and apply its preservation check to the affected user flow.
 
-## Understand the affected UI
+## Establish the design and behavior
 
-- Read the target component and its parent page or layout. Find a comparable component already in the app, then inspect its controls, variants, styles, tokens, and responsive behavior before creating a new pattern. Look for inherited colors and transparent backgrounds before changing a surface.
-- Identify the interactions and states the change must preserve. Follow how filters, selection, keyboard focus, and loading, empty, and error states work where relevant, including at responsive breakpoints.
-- Identify the user's immediate goal and walk through the task from first view to completion. Decide what information they need at each step, which action should stand out, and how they will know it worked. Consider new and returning users, errors, and content that grows.
-- Before changing shared styles or controls, identify which visible part or state the request targets and inspect the rendered baseline when practical. Check the full interaction, including opened panels, options, selected and focus states, and opening and closing motion. Preserve established behavior unless the user asks to change it; reduced-motion support should not remove ordinary animation.
+- Identify the route, the user's primary task, and what success looks like. For an existing screen, note what must survive the change, such as filters, selection, keyboard focus, or loading, empty, and error states. Preserve visuals and behavior in a code-only refactor.
+- Read the target component and its parent. Find a comparable interaction in the app and inspect its primitives, variants, styles, and breakpoints. Check inherited colors and transparent surfaces before changing shared styles. For a visual fix or substantial refactor, capture the rendered baseline when practical.
 
-## Implement
+## Build the complete interaction
 
-- Reuse project components, existing shadcn/Radix primitives, and established Tailwind or CSS patterns when they fit. Keep one-off styles local.
-- Use the shared `Button` and its variants for app actions and button-shaped links. Reserve `BrandedButton` and `BrandedLink` for prominent page calls to action. Before adding button color, radius, height, or focus classes at a call site, check whether the shared variant already provides them.
-- When a visual behavior should apply to every instance of a shared primitive, update its default instead of relying on each caller to opt in. Keep explicit opt-outs for genuine exceptions.
-- Use semantic HTML and accurate props: links navigate, buttons act, labels name inputs, and focus remains visible. Preserve keyboard access and image fallbacks.
-- Place controls and feedback where people need them in the task flow. Keep the primary action clear and reachable, distinguish secondary and destructive actions, and provide an obvious way back. Group content or reveal details as needed so longer states do not hide essential controls.
-- Check the rendered combination of parent and child styles. Text, placeholders, borders, transparent fields, validation feedback, and disabled or focused controls must be readable on the actual surface.
-- Treat copy as part of the layout. Preserve wording the user has chosen, and check that longer headlines or action labels do not wrap controls into nearby content.
+- Start with a clear reading order, a reachable primary action, and feedback near the controls. Lay out the flow for narrow screens first, then use available width where it helps. Check longer labels and content on the actual surface. Preserve wording the user supplied.
+- Compose from existing shadcn/Radix primitives and established Tailwind or CSS patterns. Use shared `Button` variants for actions and button-shaped links. Reserve `BrandedButton` and `BrandedLink` for prominent page calls to action. Keep feature styles local. Change a shared default only when its affected callers should all receive it, and preserve real exceptions.
+- Wire each control through its typed handler to the visible result. Use links for navigation, buttons for actions, named inputs, and visible focus. Keep state with the component that owns the interaction and derive labels and counts from it. For forms, check pending, validation, and failed submission without losing input. For dialogs, provide a clear way out and restore focus to the trigger.
+- Keep loading, empty, and failure views usable. Preserve access to surrounding content and controls when an image, animation, or WebGL scene fails. Use the existing fallback where one is available.
 
-## Verify the result
+## Verify in the browser
 
-- Review the affected page at desktop and narrow widths when practical. Exercise the whole changed interaction, including opening, selection, keyboard use, and closing where relevant.
-- For viewport-sized scenes, also check a short phone and the longest content state for clipping, overlays, and usable text and controls. A section matching viewport height does not prove its content fits; use a simpler composition or natural scrolling when the request permits.
-- Walk through the real task at short and long content lengths, including the maximum supported item count when relevant. Check reading order, scrolling, action reachability, feedback, and keyboard use on a short phone and desktop. Fix friction found in the flow before calling the UI done.
-- After a UI refactor, compare the changed and preserved interactions with the baseline in the browser. Check hover, click results, and icon placement where affected. When motion matters, check entrance and exit with ordinary and reduced motion settings.
-- For pages with action controls, compare primary, secondary, destructive, disabled, hover, and keyboard focus states with a comparable page. Check button-shaped links alongside buttons so they share the same hierarchy and sizing.
-- Run the checks required by `AGENTS.md`. If browser access is unavailable, inspect the page, parent, and shared styles in code and report that visual behavior was not verified.
+- Run `pnpm dev:web` from `chvaldez10/` for a focused frontend check. It uses the shared Convex deployment. Keep routine checks read-only there. Use the existing local fixture for supported scenarios that need controlled failures or data. [App commands](../../../chvaldez10/README.md#commands)
+- For meaningful layout or shared-control changes, check desktop and short-phone widths, such as 1280 × 800 and 360 × 640. Compare the same route and state before and after for existing UI, or compare a new screen to the established pattern. Check clipping, overflow, contrast, reading order, and action reachability with real content. Exercise the full affected flow with the keyboard and confirm the visible outcome.
+- Match the failure check to the change. For image fixes, check successful loads and an intentionally failed request on first render. For motion, check both ordinary and reduced motion, including how controls and focus behave. Playwright defaults to reduced motion here. For WebGL, also check the fallback with WebGL disabled.
+- Use `pnpm test:e2e` for affected existing browser scenarios or bugs that only reproduce in the production build, such as a hydration failure. Inspect relevant tests and fixtures when altering a covered interaction. Check visible outcomes and use roles and accessible names where they describe the UI. Confirm whether a failing test exposes a regression or an obsolete expectation before changing it. [Playwright spec](../../../chvaldez10/tests/browser/site.spec.ts)
+- Run the code checks in `AGENTS.md`. In the handoff, name the route, viewport, interaction, and result you verified. When browser access is unavailable, inspect the affected code and report which behaviors remain unverified.

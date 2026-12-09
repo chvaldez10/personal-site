@@ -12,4 +12,4 @@ Use Node 24 and the pnpm version in `chvaldez10/package.json`. From the app fold
 
 Start Codex in `chvaldez10/` to discover both the repository's frontend skill and the app's Convex skills. Claude Code versions with project skill support use the app's `.claude/skills/` for Convex. Open the [frontend skill](.agents/skills/frontend-writing/SKILL.md) or the relevant [Convex skill](chvaldez10/.agents/skills/) directly when native discovery is unavailable. Keep the two Convex directories together when updating via the Convex installer.
 
-GitHub Actions runs `pnpm check` and the browser suite. The [optional local hooks](chvaldez10/docs/package-upgrade/git-hooks.md) run a shorter set of checks.
+The [local pre-commit hook](chvaldez10/docs/package-upgrade/git-hooks.md) runs lint and adds typechecking on `main`. Run `pnpm check` and `pnpm test:e2e` from the app folder for broader checks.

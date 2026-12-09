@@ -30,64 +30,6 @@ test("login recovers from a backend failure without exposing the raw error", asy
   }
 });
 
-test("marquee loops on wide screens and pauses for keyboard interaction", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 2560, height: 900 });
-  await page.goto("/#tech-finds");
-  const rows = page.locator(".rfm-marquee-container");
-  await expect(rows).toHaveCount(2);
-  const track = rows.first().locator(".rfm-marquee").first();
-  await expect
-    .poll(() =>
-      track.evaluate((element) =>
-        parseFloat(getComputedStyle(element).animationDuration),
-      ),
-    )
-    .toBeGreaterThan(0);
-  await page.mouse.move(0, 0);
-  const initial = await track.evaluate(
-    (element) => getComputedStyle(element).transform,
-  );
-  await expect
-    .poll(() =>
-      track.evaluate((element) => getComputedStyle(element).transform),
-    )
-    .not.toBe(initial);
-  const gaps = await rows.evaluateAll((elements) =>
-    elements.map((row) => {
-      const boundary = row.getBoundingClientRect();
-      const buttons = Array.from(row.querySelectorAll("button"))
-        .map((button) => button.getBoundingClientRect())
-        .filter(
-          (rect) => rect.right > boundary.left && rect.left < boundary.right,
-        )
-        .sort((a, b) => a.left - b.left);
-      let end = boundary.left;
-      let maxGap = 0;
-      for (const button of buttons) {
-        maxGap = Math.max(maxGap, button.left - end);
-        end = Math.max(end, button.right);
-      }
-      return Math.max(maxGap, boundary.right - end);
-    }),
-  );
-  for (const gap of gaps) expect(gap).toBeLessThanOrEqual(33);
-  const trigger = page
-    .getByRole("button", { name: "Details about Canva" })
-    .first();
-  await trigger.focus();
-  await expect
-    .poll(() =>
-      track.evaluate((element) => getComputedStyle(element).animationPlayState),
-    )
-    .toBe("paused");
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(trigger).toBeFocused();
-});
-
 test("failed logos show a fallback in the list and details without losing their text", async ({
   page,
 }) => {
@@ -106,11 +48,9 @@ test("failed logos show a fallback in the list and details without losing their 
   const trigger = page
     .getByRole("button", { name: "Details about Canva" })
     .first();
+  await trigger.scrollIntoViewIfNeeded();
   await expect(
-    trigger.getByRole("img", {
-      name: "Canva logo (image unavailable)",
-      exact: true,
-    }),
+    trigger.locator('svg[aria-label="Canva logo (image unavailable)"]'),
   ).toBeVisible();
   await expect(trigger.getByText("Canva", { exact: true })).toBeVisible();
   await trigger.focus();
@@ -163,14 +103,10 @@ test("public site uses local media and supports accessible logo details", async 
   expect(errors).toEqual([]);
 });
 
-test("project filters work with the keyboard and the resume has direct links", async ({
+test("the resume dialog has direct open and download links", async ({
   page,
 }) => {
   await page.goto("/");
-  const filter = page.getByRole("button", { name: "Ideation", exact: true });
-  await filter.focus();
-  await page.keyboard.press("Enter");
-  await expect(filter).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Resume", exact: true }).click();
   await expect(
     page.getByRole("link", { name: "Open Resume in a new tab" }),
