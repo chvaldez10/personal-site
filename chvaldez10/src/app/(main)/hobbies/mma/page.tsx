@@ -3,8 +3,8 @@ import ArenaHero from "@/components/hobbies/arena/ArenaHero";
 import {
   OctagonClock,
   OctagonClockProvider,
-} from "@/components/mma/OctagonClock";
-import ShadowboxingWorkoutBuilder from "@/components/mma/ShadowboxingWorkoutBuilder";
+} from "@/components/hobbies/mma/OctagonClock";
+import ShadowboxingWorkoutBuilder from "@/components/hobbies/mma/ShadowboxingWorkoutBuilder";
 import { availableAudioOptions } from "@/lib/workouts/audio/models.server";
 import { availableWorkoutModels } from "@/lib/workouts/models.server";
 import { workoutOwnerAccess } from "@/lib/workouts/owner.server";

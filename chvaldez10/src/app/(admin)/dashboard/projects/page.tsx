@@ -1,4 +1,4 @@
-import ProjectManager from "@/components/dashboard/ProjectManager";
+import ProjectManager from "@/components/dashboard/projects/ProjectManager";
 
 export default function ProjectsPage() {
   return (

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/buttons/button";
 import WorkoutSelectField from "./WorkoutSelectField";
 import SessionPlayer, {
   type PreparedTrack,
-} from "@/components/mma/SessionPlayer";
+} from "./SessionPlayer";
 import {
   audioRequestText,
   type AudioRequest,

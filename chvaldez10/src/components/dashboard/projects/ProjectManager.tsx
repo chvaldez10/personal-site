@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import PaginatedListFooter from "@/components/ui/PaginatedListFooter";
 import ProjectEditor from "./ProjectEditor";
-import { dashboardFieldClass } from "./formStyles";
+import { dashboardFieldClass } from "../formStyles";
 
 const fieldClass = `${dashboardFieldClass} min-h-10`;
 const pageSize = 20;

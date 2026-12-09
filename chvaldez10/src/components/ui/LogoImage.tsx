@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { ImageOff } from "lucide-react";
 
@@ -42,8 +43,7 @@ function ImageAttempt({
     /* eslint-enable jsx-a11y/prefer-tag-over-role */
   }
   return (
-    // oxlint-disable-next-line next/no-img-element -- Logos are already served directly by the image host and can have an unknown aspect ratio.
-    <img
+    <Image
       ref={(image) => {
         if (image?.complete && image.naturalWidth === 0) setFailed(true);
       }}
@@ -51,6 +51,7 @@ function ImageAttempt({
       alt={alt}
       width={size}
       height={size}
+      unoptimized
       style={{ width: size, height: naturalHeight ? "auto" : size }}
       className="shrink-0 object-contain"
       draggable={false}
@@ -63,18 +64,19 @@ function ImageAttempt({
 
 export default function LogoImage({
   src,
+  objectUrl,
   alt,
   size = 36,
   naturalHeight = false,
 }: {
   src?: string | null;
+  objectUrl?: string;
   alt: string;
   size?: number;
   naturalHeight?: boolean;
 }) {
-  const source = imageSource(src);
+  const source = objectUrl?.startsWith("blob:") ? objectUrl : imageSource(src);
   // A changed URL gets a fresh attempt instead of retaining the previous failure.
-  // These small logos load directly from their configured media host.
   return (
     <ImageAttempt
       key={source ?? "missing"}

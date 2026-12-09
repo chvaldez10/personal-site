@@ -74,14 +74,18 @@ export function useLogoUpload(logo?: AdminLogo, onSaved?: () => void) {
     return ticket.imageId;
   }
 
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
+  async function submit(
+    event: SubmitEvent<HTMLFormElement>,
+    croppedImage?: File,
+  ) {
     event.preventDefault();
     if (pending) return;
     setFeedback(null);
     const form = event.currentTarget;
     const values = new FormData(form);
     const image = values.get("image");
-    const file = image instanceof File && image.size ? image : null;
+    const file =
+      croppedImage ?? (image instanceof File && image.size ? image : null);
     if (!file && !logo) {
       setFeedback({ text: "Choose an image.", error: true });
       return;

@@ -11,8 +11,9 @@ vi.mock("convex/react", () => ({
   useConvexAuth: () => mocks.state,
   usePaginatedQuery: mocks.query,
   useAction: () => vi.fn(),
+  useMutation: () => vi.fn(),
 }));
-import LogoManager from "../../src/components/dashboard/LogoManager";
+import LogoManager from "../../src/components/dashboard/tech-finds/LogoManager";
 
 beforeEach(() => {
   mocks.state = {

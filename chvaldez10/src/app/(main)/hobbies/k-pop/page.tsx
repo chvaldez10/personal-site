@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@convex/_generated/api";
-import KpopPlayer from "@/components/hobbies/KpopPlayer";
+import KpopPlayer from "@/components/hobbies/k-pop/KpopPlayer";
 
 export const metadata: Metadata = {
   title: "K-pop | Christian Valdez",

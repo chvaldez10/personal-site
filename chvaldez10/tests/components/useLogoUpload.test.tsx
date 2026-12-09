@@ -2,7 +2,7 @@
 import { createElement, type SubmitEvent } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { useLogoUpload } from "../../src/components/dashboard/useLogoUpload";
+import { useLogoUpload } from "../../src/components/dashboard/tech-finds/useLogoUpload";
 
 const actions = vi.hoisted(() => ({
   request: vi.fn(),

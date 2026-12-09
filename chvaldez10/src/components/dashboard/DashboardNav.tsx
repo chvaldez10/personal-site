@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/buttons/button";
-import SignOut from "@/components/ui/forms/SignOut";
+import SignOut from "@/components/auth/SignOut";
 import {
   Sheet,
   SheetClose,

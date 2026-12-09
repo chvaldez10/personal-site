@@ -29,7 +29,7 @@ Next.js owns URLs, layouts, rendering, and HTTP-specific responses. Convex owns 
 | Layer                  | Location                                                       | Responsibility                                                                     |
 | ---------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Routes and layouts     | `src/app/`                                                     | Server Components by default; public `(main)` and protected `(admin)` route groups |
-| Feature UI             | `src/components/dashboard/`, `tutoring/`, `mma/`, `core/hero/` | Forms, editors, presentation, and client subscriptions                             |
+| Feature UI             | `src/components/`                                             | Home, dashboard, hobbies, tutoring, and authentication                             |
 | UI primitives          | `src/components/ui/`                                           | Buttons, fields, cards, dialogs, typography                                        |
 | Helpers and validation | `src/lib/`                                                     | Zod schemas, server data helpers, URL/file handling, feature logic                 |
 | Static content         | `src/constants/`                                               | Navigation, project defaults, code-defined fallback content                        |
@@ -41,6 +41,7 @@ Route groups organize layouts without adding `(main)` or `(admin)` to URLs. Keep
 
 ## Feature composition
 
+- `src/components/home/` owns the home sections and 3D showcase. `hobbies/` groups MMA and K-pop and keeps the arena shared between them. `dashboard/` groups the Projects and Tech Finds editors with their local dependencies. Keep public navigation and footer in `layout/` and authentication in `auth/`.
 - `ShadowboxingWorkoutBuilder` owns the draft and composes `WorkoutRounds` with the preview and owner controls. `WorkoutRounds` owns pointer interactions and reports edit and reorder intents through typed callbacks. `src/lib/workouts/draft.ts` owns the draft format and pure transformations.
 - The home, MMA, and K-pop previews share `useWebGLPreview` and `CanvasBoundary`. Each scene imports its renderer lazily and supplies its own poster, controls, and visibility needs.
 - The logo and project editors share file validation and direct upload transport in `src/lib/images/upload.client.ts`. Each editor owns its Convex calls, retry state, and feedback.

@@ -5,7 +5,7 @@ import { convexAuthNextjsToken } from "@convex-dev/auth/nextjs/server";
 import { api } from "@convex/_generated/api";
 import DashboardNav from "@/components/dashboard/DashboardNav";
 import DashboardSiteLink from "@/components/dashboard/DashboardSiteLink";
-import SignOut from "@/components/ui/forms/SignOut";
+import SignOut from "@/components/auth/SignOut";
 
 export default async function DashboardLayout({
   children,

@@ -4,7 +4,7 @@ import { api } from "@convex/_generated/api";
 import LogoUploadForm from "./LogoUploadForm";
 import LogoList from "./LogoList";
 import PaginatedListFooter from "@/components/ui/PaginatedListFooter";
-import DashboardSessionStatus from "./DashboardSessionStatus";
+import DashboardSessionStatus from "../DashboardSessionStatus";
 
 export default function LogoManager() {
   const { isLoading, isAuthenticated } = useConvexAuth();

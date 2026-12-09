@@ -16,11 +16,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import PaginatedListFooter from "@/components/ui/PaginatedListFooter";
 import { Textarea } from "@/components/ui/textarea";
-import CoachingAudioBuilder from "@/components/mma/CoachingAudioBuilder";
+import CoachingAudioBuilder from "./CoachingAudioBuilder";
 import WorkoutRounds from "./WorkoutRounds";
 import WorkoutSelectField from "./WorkoutSelectField";
-import WorkoutPreviewDialog from "@/components/mma/WorkoutPreviewDialog";
-import { workoutInputClass } from "@/components/mma/fieldStyles";
+import WorkoutPreviewDialog from "./WorkoutPreviewDialog";
+import { workoutInputClass } from "./fieldStyles";
 import type {
   VoiceModelOption,
   VoiceOption,

@@ -33,11 +33,18 @@ This is a small personal site maintained by one person. Keep the code, workflow,
 
 ## Compose features
 
-- Compose routes from feature components. Keep routes server-rendered by default and put browser state and events in the client components that need them. Keep server-only code out of client components.
+- Compose routes from feature components and keep server-only code out of client components.
+- Group feature components and their styles in `src/components/`. Put public navigation and footer in `layout/`, sign-in and sign-out in `auth/`, and reusable primitives in `ui/`. Give dashboard features a subfolder when several files belong together.
 - Keep feature-specific UI with its feature and compose it from existing `src/components/ui/` primitives. Give components typed values and callbacks. Extract a shared component or hook when independent callers need the same behavior.
 - Keep domain parsing and transformations in `src/lib/<feature>/`. Use pure functions for calculations and derived values, and give browser or server I/O helpers explicit inputs and runtime boundaries.
 - Give each piece of state one owner. Derive labels, totals, order, and availability from that state. Use effects for external systems and clean up listeners, observers, and timers.
 - For growing lists, keep queries bounded or paginated and compute per-group metadata in one pass. Lazy-load heavy interactive UI and provide a fallback that works on its own.
+
+## Next.js workflow
+
+- Check the installed App Router docs before changing a Next.js API. Keep pages and layouts as Server Components by default, with `"use client"` at the smallest practical boundary for state, browser APIs, and interactive dependencies. [Server and Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components)
+- Use `next/image` for rendered images. Supply intrinsic dimensions, use static imports, or use `fill` with a sized, positioned parent. Set `sizes` to match the actual layout for responsive optimized images. Use `unoptimized` for browser-local object URLs and assets already served at the intended size by an image provider. Keep optimized remote hosts and paths scoped in `next.config.mjs`. [Image](https://nextjs.org/docs/app/api-reference/components/image)
+- For image changes, check the real UI at mobile and desktop widths for aspect ratio, clipping, sharpness, and the failed-image fallback. Check the normal route when practical and keep browser verification read-only on the shared backend.
 
 ## Frontend writing
 

@@ -16,7 +16,7 @@ import {
   unsupportedImageMessage,
   uploadImageFile,
 } from "@/lib/images/upload.client";
-import { dashboardFieldClass } from "./formStyles";
+import { dashboardFieldClass } from "../formStyles";
 
 const fieldClass = `${dashboardFieldClass} min-h-10`;
 const statuses = Object.values(ProjectStatus);

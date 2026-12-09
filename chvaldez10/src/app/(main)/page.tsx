@@ -1,10 +1,10 @@
-import Hobbies from "@/components/core/hero/Hobbies";
-import Projects from "@/components/core/hero/Projects";
-import ResumeHighlights from "@/components/core/hero/ResumeHighlights";
-import TechFinds from "@/components/core/hero/TechFinds";
-import AboutMeJumbotron3D from "@/components/core/hero/showcase/AboutMeJumbotron3D";
-import CurrentWorkExperience3D from "@/components/core/hero/showcase/CurrentWorkExperience3D";
-import styles from "@/components/core/hero/studio.module.css";
+import Hobbies from "@/components/home/Hobbies";
+import Projects from "@/components/home/Projects";
+import ResumeHighlights from "@/components/home/ResumeHighlights";
+import TechFinds from "@/components/home/TechFinds";
+import AboutMeJumbotron3D from "@/components/home/showcase/AboutMeJumbotron3D";
+import CurrentWorkExperience3D from "@/components/home/showcase/CurrentWorkExperience3D";
+import styles from "@/components/home/studio.module.css";
 
 export default function Home() {
   return (

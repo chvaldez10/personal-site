@@ -1,4 +1,4 @@
-import { Login } from "@/components/ui/forms";
+import { Login } from "@/components/auth";
 import { convexAuthNextjsToken } from "@convex-dev/auth/nextjs/server";
 import { fetchQuery } from "convex/nextjs";
 import { redirect } from "next/navigation";

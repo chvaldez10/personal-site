@@ -1,5 +1,5 @@
 import { Pause, Play } from "lucide-react";
-import ArenaHero from "./arena/ArenaHero";
+import ArenaHero from "../arena/ArenaHero";
 import type { PreviewStatus } from "./KpopSongPreview";
 import styles from "./kpop-concert.module.css";
 

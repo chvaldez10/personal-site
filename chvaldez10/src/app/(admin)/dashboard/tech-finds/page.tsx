@@ -1,4 +1,4 @@
-import LogoManager from "@/components/dashboard/LogoManager";
+import LogoManager from "@/components/dashboard/tech-finds/LogoManager";
 
 export default function TechFindsPage() {
   return (
