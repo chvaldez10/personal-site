@@ -42,7 +42,7 @@ function LogoForm({
   onCancel?: () => void;
   form: ReturnType<typeof useLogoUpload>;
 }) {
-  const { pending, feedback, submit, resetImage } = form;
+  const { pending, error, submit, resetImage } = form;
   const [selection, setSelection] = useState<ImageSelection | null>(null);
   const [cropping, setCropping] = useState(false);
   const cropButton = useRef<HTMLButtonElement>(null);
@@ -252,20 +252,16 @@ function LogoForm({
       <p
         aria-live="polite"
         aria-atomic="true"
-        className={
-          feedback?.error
-            ? "mt-4 text-sm text-red-700"
-            : "mt-4 text-sm text-gray-700"
-        }
+        className="text-sm text-red-700 not-empty:mt-4"
       >
-        {feedback?.text}
+        {error}
       </p>
     </form>
   );
 }
 
-export default function LogoUploadForm() {
-  const form = useLogoUpload();
+export default function LogoUploadForm({ onAdded }: { onAdded: () => void }) {
+  const form = useLogoUpload(undefined, onAdded);
   return (
     <Card className="border-orange-200 bg-white text-gray-950">
       <CardHeader>
@@ -283,17 +279,25 @@ export default function LogoUploadForm() {
 export function EditLogoDialog({
   logo,
   disabled,
-  onSaved,
+  onComplete,
 }: {
   logo: AdminLogo;
   disabled: boolean;
-  onSaved: () => void;
+  onComplete: (saved: boolean) => void;
 }) {
   const [draft, setDraft] = useState<AdminLogo | null>(null);
-  const form = useLogoUpload(draft ?? logo, () => {
+  const completedEdit = useRef<boolean | null>(null);
+  const form = useLogoUpload(draft ?? logo, (saved) => {
+    completedEdit.current = saved;
     setDraft(null);
-    onSaved();
   });
+
+  function announceCompletedEdit() {
+    const saved = completedEdit.current;
+    if (saved === null) return;
+    completedEdit.current = null;
+    onComplete(saved);
+  }
 
   function changeOpen(open: boolean) {
     if (form.pending) return;
@@ -314,7 +318,10 @@ export function EditLogoDialog({
           Edit
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[calc(100svh_-_2rem)] w-[calc(100%_-_2rem)] overflow-y-auto rounded-lg border-orange-200 bg-white">
+      <DialogContent
+        onCloseAutoFocus={announceCompletedEdit}
+        className="max-h-[calc(100svh_-_2rem)] w-[calc(100%_-_2rem)] overflow-y-auto rounded-lg border-orange-200 bg-white"
+      >
         <DialogHeader>
           <DialogTitle>Edit {draft?.label || draft?.alt || "logo"}</DialogTitle>
           <DialogDescription>

@@ -11,12 +11,18 @@ import { EditLogoDialog } from "./LogoUploadForm";
 
 export default function LogoList({
   logos,
+  onEditComplete,
+  onDeleted,
 }: {
   logos: AdminLogo[] | undefined;
+  onEditComplete: (saved: boolean) => void;
+  onDeleted: () => void;
 }) {
   const remove = useMutation(api.brandLogos.remove);
   const [pendingId, setPendingId] = useState<AdminLogo["id"] | null>(null);
-  const [feedback, setFeedback] = useState<{ text: string; error?: boolean }>();
+  const [failedDeleteId, setFailedDeleteId] = useState<AdminLogo["id"] | null>(
+    null,
+  );
   const heading = useRef<HTMLHeadingElement>(null);
 
   async function deleteLogo(logo: AdminLogo) {
@@ -27,16 +33,13 @@ export default function LogoList({
     )
       return;
     setPendingId(logo.id);
-    setFeedback(undefined);
+    setFailedDeleteId(null);
     try {
       await remove({ id: logo.id });
-      setFeedback({ text: "Logo deleted." });
+      onDeleted();
       heading.current?.focus();
     } catch {
-      setFeedback({
-        text: "Could not delete the logo. Please try again.",
-        error: true,
-      });
+      setFailedDeleteId(logo.id);
     } finally {
       setPendingId(null);
     }
@@ -50,15 +53,6 @@ export default function LogoList({
         </h2>
       </CardHeader>
       <CardContent>
-        <output
-          className={
-            feedback?.error
-              ? "mb-3 block text-sm text-red-700"
-              : "mb-3 block text-sm text-gray-700"
-          }
-        >
-          {feedback?.text}
-        </output>
         {logos === undefined ? (
           <p>Loading logos…</p>
         ) : logos.length === 0 ? (
@@ -86,22 +80,29 @@ export default function LogoList({
                     </p>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <EditLogoDialog
-                    logo={logo}
-                    disabled={pendingId !== null}
-                    onSaved={() => setFeedback({ text: "Logo updated." })}
-                  />
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="destructive"
-                    disabled={pendingId !== null}
-                    aria-label={`Delete ${logo.label || logo.alt || "logo"}`}
-                    onClick={() => void deleteLogo(logo)}
-                  >
-                    {pendingId === logo.id ? "Deleting…" : "Delete"}
-                  </Button>
+                <div>
+                  <div className="flex flex-wrap gap-2">
+                    <EditLogoDialog
+                      logo={logo}
+                      disabled={pendingId !== null}
+                      onComplete={onEditComplete}
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="destructive"
+                      disabled={pendingId !== null}
+                      aria-label={`Delete ${logo.label || logo.alt || "logo"}`}
+                      onClick={() => void deleteLogo(logo)}
+                    >
+                      {pendingId === logo.id ? "Deleting…" : "Delete"}
+                    </Button>
+                  </div>
+                  <output className="block text-sm text-red-700 not-empty:mt-2">
+                    {failedDeleteId === logo.id
+                      ? "Could not delete the logo. Please try again."
+                      : ""}
+                  </output>
                 </div>
               </li>
             ))}

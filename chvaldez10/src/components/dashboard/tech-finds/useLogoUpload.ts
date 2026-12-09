@@ -41,21 +41,21 @@ function changedDetails(values: FormData, logo: AdminLogo) {
   };
 }
 
-export function useLogoUpload(logo?: AdminLogo, onSaved?: () => void) {
+export function useLogoUpload(
+  logo?: AdminLogo,
+  onComplete?: (saved: boolean) => void,
+) {
   const requestUpload = useAction(api.images.requestUpload);
   const completeUpload = useAction(api.images.completeUpload);
   const replaceLogo = useAction(api.images.replaceLogo);
   const updateLogo = useMutation(api.brandLogos.update);
   const uploaded = useRef<{ imageId: string; expiresAt: number } | null>(null);
   const [pending, setPending] = useState(false);
-  const [feedback, setFeedback] = useState<{
-    text: string;
-    error: boolean;
-  } | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   function resetImage() {
     uploaded.current = null;
-    setFeedback(null);
+    setError(null);
   }
 
   async function upload(file: File) {
@@ -80,18 +80,18 @@ export function useLogoUpload(logo?: AdminLogo, onSaved?: () => void) {
   ) {
     event.preventDefault();
     if (pending) return;
-    setFeedback(null);
+    setError(null);
     const form = event.currentTarget;
     const values = new FormData(form);
     const image = values.get("image");
     const file =
       croppedImage ?? (image instanceof File && image.size ? image : null);
     if (!file && !logo) {
-      setFeedback({ text: "Choose an image.", error: true });
+      setError("Choose an image.");
       return;
     }
     if (file && !isSupportedImage(file)) {
-      setFeedback({ text: unsupportedImageMessage, error: true });
+      setError(unsupportedImageMessage);
       return;
     }
     setPending(true);
@@ -100,7 +100,7 @@ export function useLogoUpload(logo?: AdminLogo, onSaved?: () => void) {
         const changed = changedDetails(values, logo);
         const parsed = logoEditSchema.safeParse(changed);
         if (!parsed.success) {
-          setFeedback({ text: parsed.error.issues[0].message, error: true });
+          setError(parsed.error.issues[0].message);
           return;
         }
         const { referralLink, ...details } = parsed.data;
@@ -110,19 +110,23 @@ export function useLogoUpload(logo?: AdminLogo, onSaved?: () => void) {
             ? { referralLink: referralLink ?? "" }
             : {}),
         };
+        if (!file && !Object.keys(changes).length) {
+          onComplete?.(false);
+          return;
+        }
         if (file) {
           await replaceLogo({
             id: logo.id,
             imageId: await upload(file),
             changes,
           });
-        } else if (Object.keys(changes).length) {
+        } else {
           await updateLogo({ id: logo.id, changes });
         }
       } else if (file) {
         const parsed = logoUploadSchema.safeParse(Object.fromEntries(values));
         if (!parsed.success) {
-          setFeedback({ text: parsed.error.issues[0].message, error: true });
+          setError(parsed.error.issues[0].message);
           return;
         }
         const { referralLink, ...details } = parsed.data;
@@ -134,26 +138,20 @@ export function useLogoUpload(logo?: AdminLogo, onSaved?: () => void) {
       }
       form.reset();
       uploaded.current = null;
-      setFeedback({
-        text: logo ? "Logo updated." : "Logo added.",
-        error: false,
-      });
-      onSaved?.();
+      onComplete?.(true);
     } catch (error) {
-      setFeedback({
-        text:
-          error instanceof ConvexError && typeof error.data === "string"
-            ? error.data
-            : uploaded.current
-              ? "The image uploaded, but its details could not be saved. Try again to finish saving."
-              : logo
-                ? "Could not update the logo. Please try again."
-                : "The image could not be uploaded. Please try again.",
-        error: true,
-      });
+      setError(
+        error instanceof ConvexError && typeof error.data === "string"
+          ? error.data
+          : uploaded.current
+            ? "The image uploaded, but its details could not be saved. Try again to finish saving."
+            : logo
+              ? "Could not update the logo. Please try again."
+              : "The image could not be uploaded. Please try again.",
+      );
     } finally {
       setPending(false);
     }
   }
-  return { pending, feedback, submit, resetImage };
+  return { pending, error, submit, resetImage };
 }
