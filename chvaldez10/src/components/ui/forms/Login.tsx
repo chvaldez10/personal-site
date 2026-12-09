@@ -1,6 +1,9 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowLeft, LockKeyhole } from "lucide-react";
+import { FcGoogle } from "react-icons/fc";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { loginSchema, signupSchema } from "@/lib/validation/auth";
 import {
@@ -104,7 +107,7 @@ function OwnerLogin({ setupAvailable }: { setupAvailable: boolean }) {
             </div>
           </>
         )}
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} className="w-full">
           {pending ? "Please wait…" : setup ? "Create owner account" : "Login"}
         </Button>
       </fieldset>
@@ -132,21 +135,86 @@ function OwnerLogin({ setupAvailable }: { setupAvailable: boolean }) {
     </form>
   );
 }
+function GoogleLogin({ failed }: { failed: boolean }) {
+  const { signIn } = useAuthActions();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState(
+    failed ? "Unable to sign in. Choose your owner Google account." : "",
+  );
+
+  async function continueWithGoogle() {
+    setError("");
+    setPending(true);
+    try {
+      const redirectTo = new URL("/login?google=1", window.location.origin)
+        .href;
+      const result = await signIn("google", { redirectTo });
+      if (result.redirect) return;
+    } catch {
+      // The login page reports the same failure for all rejected accounts.
+    }
+    setError("Unable to sign in. Choose your owner Google account.");
+    setPending(false);
+  }
+
+  return (
+    <div className="space-y-3">
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        className="w-full rounded-xl border-[#d9beb1] text-[#34251f]"
+        disabled={pending}
+        onClick={continueWithGoogle}
+      >
+        <FcGoogle aria-hidden="true" className="size-5" />
+        {pending ? "Connecting…" : "Sign in with Google"}
+      </Button>
+      <output className="block text-sm text-destructive">
+        {error}
+      </output>
+    </div>
+  );
+}
+
 export default function Login({
+  google = false,
+  googleFailed = false,
   setupAvailable = false,
 }: {
+  google?: boolean;
+  googleFailed?: boolean;
   setupAvailable?: boolean;
 }) {
   return (
-    <Card className="w-full md:max-w-lg">
-      <CardHeader>
+    <Card className="w-full max-w-md gap-6 rounded-3xl border-[#e7cdbd] bg-[#fffdf9] shadow-[0_1.25rem_4rem_#6a38251a]">
+      <CardHeader className="gap-2">
+        <div className="mb-2 flex size-12 items-center justify-center rounded-2xl bg-orange-100 text-orange-900">
+          <LockKeyhole aria-hidden="true" size={22} />
+        </div>
         <CardTitle>
-          <h1 className="text-2xl">Dashboard login</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-[#34251f]">
+            Dashboard login
+          </h1>
         </CardTitle>
-        <CardDescription>Sign in with your owner account.</CardDescription>
+        <CardDescription className="text-[#60483e]">
+          Sign in with your owner account.
+        </CardDescription>
       </CardHeader>
       <CardContent>
-        <OwnerLogin setupAvailable={setupAvailable} />
+        {google ? (
+          <GoogleLogin failed={googleFailed} />
+        ) : (
+          <OwnerLogin setupAvailable={setupAvailable} />
+        )}
+        <div className="mt-5 border-t border-[#eddbcf] pt-4">
+          <Button asChild variant="link" className="h-auto px-0 py-1">
+            <Link href="/">
+              <ArrowLeft aria-hidden="true" />
+              Back to the site
+            </Link>
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );

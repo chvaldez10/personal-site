@@ -1,8 +1,13 @@
 import { v } from "convex/values";
 import { HOUR, RateLimiter } from "@convex-dev/rate-limiter";
-import { mutation, query, env } from "./_generated/server";
+import { mutation, query, env, type QueryCtx } from "./_generated/server";
 import { components } from "./_generated/api";
-import { currentOwner, ownerEmail, requireOwner } from "./permissions";
+import {
+  currentOwner,
+  ownerEmail,
+  ownerGoogleConfigured,
+  requireOwner,
+} from "./permissions";
 
 const usageLimits = {
   workoutGeneration: { hourly: 10, daily: 60 },
@@ -53,15 +58,26 @@ export const current = query({
   },
 });
 
+async function canSetUpOwner(ctx: QueryCtx) {
+  const email = ownerEmail();
+  if (!email || !env.OWNER_SETUP_KEY || ownerGoogleConfigured()) return false;
+  return !(await ctx.db
+    .query("users")
+    .withIndex("email", (q) => q.eq("email", email))
+    .first());
+}
+
 export const setupAvailable = query({
   args: {},
   returns: v.boolean(),
-  handler: async (ctx) => {
-    const email = ownerEmail();
-    if (!email || !env.OWNER_SETUP_KEY) return false;
-    return !(await ctx.db
-      .query("users")
-      .withIndex("email", (q) => q.eq("email", email))
-      .first());
-  },
+  handler: canSetUpOwner,
+});
+
+export const loginOptions = query({
+  args: {},
+  returns: v.object({ google: v.boolean(), setupAvailable: v.boolean() }),
+  handler: async (ctx) => ({
+    google: ownerGoogleConfigured(),
+    setupAvailable: await canSetUpOwner(ctx),
+  }),
 });

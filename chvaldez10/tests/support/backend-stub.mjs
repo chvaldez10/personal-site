@@ -32,6 +32,7 @@ export async function startBackendStub() {
       }
       const results = {
         "brandLogos:list": logos,
+        "admin:loginOptions": { google: false, setupAvailable: false },
         "admin:setupAvailable": false,
         "admin:current": null,
         "auth:isAuthenticated": false,

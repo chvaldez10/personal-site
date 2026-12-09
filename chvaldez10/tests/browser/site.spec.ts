@@ -8,7 +8,7 @@ test("login recovers from a backend failure without exposing the raw error", asy
   if (!backend || new URL(backend).hostname !== "127.0.0.1")
     throw new Error("Run browser tests with pnpm test:e2e.");
   await request.post(backend + "/__tests/query-failure", {
-    data: { path: "admin:setupAvailable", fail: true },
+    data: { path: "admin:loginOptions", fail: true },
   });
   try {
     await page.goto("/login");
@@ -19,13 +19,13 @@ test("login recovers from a backend failure without exposing the raw error", asy
       page.getByText("Invalid credentials.", { exact: true }),
     ).toHaveCount(0);
     await request.post(backend + "/__tests/query-failure", {
-      data: { path: "admin:setupAvailable", fail: false },
+      data: { path: "admin:loginOptions", fail: false },
     });
     await page.getByRole("button", { name: "Try again" }).click();
     await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
   } finally {
     await request.post(backend + "/__tests/query-failure", {
-      data: { path: "admin:setupAvailable", fail: false },
+      data: { path: "admin:loginOptions", fail: false },
     });
   }
 });

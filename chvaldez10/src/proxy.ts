@@ -23,7 +23,11 @@ const authenticate = convexAuthNextjsMiddleware(
     const owner = await fetchQuery(api.admin.current, {}, { token });
     if (!owner) return nextjsMiddlewareRedirect(request, "/login");
   },
-  { shouldHandleCode: false },
+  {
+    shouldHandleCode: (request) =>
+      request.nextUrl.pathname === "/login" &&
+      request.nextUrl.searchParams.get("google") === "1",
+  },
 );
 export async function proxy(request: NextRequest, event: NextFetchEvent) {
   try {

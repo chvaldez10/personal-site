@@ -30,6 +30,8 @@ import type { DataModel } from "./dataModel.js";
 type Env = {
   readonly CONVEX_CLOUD_URL: string;
   readonly CONVEX_SITE_URL: string;
+  readonly AUTH_GOOGLE_ID: string | undefined;
+  readonly AUTH_GOOGLE_SECRET: string | undefined;
   readonly CLOUDFLARE_ACCOUNT_ID: string;
   readonly CLOUDFLARE_IMAGES_ACCOUNT_HASH: string;
   readonly CLOUDFLARE_IMAGES_API_TOKEN: string;

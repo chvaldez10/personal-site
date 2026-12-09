@@ -31,4 +31,14 @@ The existing Convex database already contains the data and owner account. vercel
 vercel
 ```
 
-Use your existing owner email and password. Preview uploads change the same database used locally. The public domain stays unchanged until you choose to update it.
+Preview uploads change the same database used locally. Google sign-in uses the
+public site's login page or `http://localhost:3000/login`.
+
+## Owner Google sign-in
+
+Create a Google OAuth web client using the existing Convex HTTP Actions URL
+with `/api/auth/callback/google` appended as its authorized redirect URI.
+Set `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` on the Convex deployment. When
+both are set, the login uses Google. The verified Google email must match
+`OWNER_EMAIL`, and the first sign-in links the Google account to the existing
+owner record.
