@@ -456,6 +456,7 @@ Résumé links use `/api/resume`. That Route Handler reads the Convex storage UR
 
 - `ProjectManager` offers an explicit **Import current projects** action when the section is absent. Opening the editor is read-only. The import remains an owner-authorized bootstrap action; a new app can start with its own empty/create flow.
 - Projects can fall back to code-defined cards during a failed read or before import. That is acceptable public portfolio content, but it can be stale. Prefer an explicit unavailable state for operational/private data; never present fallback data as a successful backend read.
+- The homepage's `ProjectBrowser` uses the same keyboard-accessible status filters for live and fallback projects. It shows the selected status, handles empty results, and resets the visible batch when the status changes.
 - Supabase utilities, compatibility exports in `src/actions/`, legacy flags, and release migration scripts remain from earlier work. They are not a second data layer to reproduce. Avoid importing React/UI modules into backend code; only share dependency-free content/contracts where necessary.
 - Keep the public SSR/live dashboard distinction deliberate. Copying a server result into client state does not create a subscription. Conversely, subscribing every public section is unnecessary if updates on navigation are sufficient.
 

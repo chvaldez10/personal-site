@@ -18,10 +18,10 @@ Skip cd if already in the app folder. Copy .env.example to .env.local using your
 
 ```sh
 pnpm run doctor
-pnpm dev
+pnpm dev:web
 ```
 
-Open http://localhost:3000. One runner starts Next and the Convex development watcher. dev:web and dev:backend also work separately. Starting the backend watcher updates the selected cloud development deployment; routine checks do not.
+Open http://localhost:3000. For backend work, confirm the target deployment before running `pnpm dev:backend`. Use `pnpm dev` to start Next.js and the Convex watcher together. The Convex watcher pushes changes to the selected deployment.
 
 Open `/dashboard/k-pop` to add a group, search the Canadian iTunes catalog by song title, and choose a preview to publish. You can rename groups or remove songs there. The public collection lives at `/hobbies/k-pop#songs`.
 

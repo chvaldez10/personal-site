@@ -1,15 +1,11 @@
 # Git Hooks (Optional)
 
-Pre-commit checks with no dependencies: a tracked `.githooks/` directory at the repo
-root plus one local config command.
+The optional hooks live in the repository's `.githooks/` directory and use the app's installed dependencies.
 
 ## Layout
 
-- `.githooks/pre-commit` — on `main`: `pnpm lint` + `pnpm typecheck` (full suite, since
-  commits on main deploy straight to production). On any other branch: `pnpm lint` only,
-  to keep the loop fast. `set -e` aborts the commit on any failure.
-- `.githooks/pre-merge-commit` — delegates to `pre-commit`. Needed because `git merge`
-  does **not** fire `pre-commit`; merge commits fire this hook instead.
+- `.githooks/pre-commit` runs `pnpm lint` and adds `pnpm typecheck` on `main`. A failing check stops the commit.
+- `.githooks/pre-merge-commit` runs the same checks before an automatic merge commit. If you resolve a conflict and run `git commit`, the regular pre-commit hook applies.
 
 ## Activation (once per clone/machine)
 
@@ -18,14 +14,9 @@ git config core.hooksPath .githooks
 git config core.hooksPath   # verify: prints .githooks
 ```
 
-Git config is local and never pushed, so every clone runs this once. That's the tradeoff
-versus Husky, which automates activation via a `prepare` script at the cost of a
-dependency. If a project gets more contributors, switch to Husky.
+Run this from the repository root in each clone where you want the hooks enabled. Check the current `core.hooksPath` before replacing an existing value.
 
 ## Caveats
 
-- **Fast-forward merges run no hook at all** (no commit is created). Use
-  `git merge --no-ff` into `main` when you want the full suite to gate the merge.
-- `git commit --no-verify` bypasses hooks — that's a feature, but know it exists.
-- Hooks run from the repo root; the scripts `cd` into the app directory
-  (`chvaldez10/`) before running pnpm. Adjust that path per project.
+- Fast-forward merges create no commit and run neither hook. `--no-verify` bypasses these checks.
+- GitHub Actions runs the broader `pnpm check` and browser suite. Check its result before reporting that CI passed.

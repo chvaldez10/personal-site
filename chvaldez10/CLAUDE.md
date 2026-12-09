@@ -1,5 +1,7 @@
 @AGENTS.md
 
+Read the repository instructions in [the root AGENTS.md](../AGENTS.md) before editing if they are missing from your context.
+
 <!-- convex-ai-start -->
 
 This project uses [Convex](https://convex.dev) as its backend.
