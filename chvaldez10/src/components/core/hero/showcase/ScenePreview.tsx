@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import {
   lazy,
   Suspense,
@@ -34,7 +34,6 @@ export default function ScenePreview({
   children,
   ...props
 }: ScenePreviewProps & { intro?: ReactNode; children?: ReactNode }) {
-  const [enabled, setEnabled] = useState(true);
   const [canStart, setCanStart] = useState(false);
   const look = useRef<WorkbenchLook | null>(null);
   const registerLook = useCallback((handler: WorkbenchLook | null) => {
@@ -53,7 +52,7 @@ export default function ScenePreview({
   }, []);
 
   const { frame, nearby, shouldRender, ready, failed, onReady, onFailure } =
-    useWebGLPreview({ enabled: enabled && canStart, trackVisibility: true });
+    useWebGLPreview({ enabled: canStart, trackVisibility: true });
   const interactive = props.kind === "workbench" && ready;
 
   return (
@@ -93,26 +92,6 @@ export default function ScenePreview({
         )}
       </div>
       <div className={styles.sceneTools}>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className={styles.sceneButton}
-          aria-label={
-            props.kind === "workbench"
-              ? "3D workbench view"
-              : "3D box office view"
-          }
-          aria-pressed={enabled && !failed}
-          aria-disabled={failed}
-          onClick={() => {
-            if (failed) return;
-            if (enabled) onReady(false);
-            setEnabled(!enabled);
-          }}
-        >
-          <Box aria-hidden="true" /> 3D view
-        </Button>
         {interactive && (
           <fieldset className={styles.viewControls}>
             <legend className="sr-only">Workbench view controls</legend>
@@ -133,7 +112,7 @@ export default function ScenePreview({
         <output className={styles.sceneStatus} data-hint={interactive}>
           {failed
             ? "3D view unavailable."
-            : enabled && !ready
+            : !ready
               ? "Loading 3D…"
               : interactive
                 ? "Drag to look around"

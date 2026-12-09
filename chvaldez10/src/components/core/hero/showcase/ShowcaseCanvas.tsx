@@ -17,15 +17,21 @@ type SceneProps = ScenePreviewProps & {
   onReady: (ready: boolean) => void;
 };
 
-function CameraMotion({
-  kind,
-  frame,
-  registerLook,
-  nearby,
-  onReady,
-}: SceneProps) {
+const mobileWorkbenchAngles = {
+  sketch: { yaw: -0.43, pitch: 0 },
+  build: { yaw: -0.03, pitch: 0.07 },
+  test: { yaw: 0.37, pitch: 0.015 },
+};
+
+function CameraMotion(props: SceneProps) {
+  const { kind, frame, registerLook, nearby, onReady } = props;
   const invalidate = useThree((state) => state.invalidate);
   const canvas = useThree((state) => state.gl.domElement);
+  const narrow = useThree((state) => state.size.width <= 560);
+  const mobileAngle =
+    props.kind === "workbench" && narrow
+      ? mobileWorkbenchAngles[props.selected]
+      : undefined;
   const motion = useRef({
     targetYaw: 0,
     targetPitch: 0,
@@ -37,18 +43,27 @@ function CameraMotion({
   const revealFrame = useRef<number | null>(null);
 
   useEffect(() => {
+    if (kind !== "workbench") return;
+    motion.current.targetYaw = 0;
+    motion.current.targetPitch = 0;
+    invalidate();
+  }, [invalidate, kind, mobileAngle]);
+
+  useEffect(() => {
     const element = frame.current;
     if (!element || !nearby || kind !== "workbench") return;
 
     const state = motion.current;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const centerYaw = mobileAngle?.yaw ?? 0;
+    const yawLimit = mobileAngle ? 0.68 : 0.48;
     let drag: { id: number; x: number; y: number; scale: number } | undefined;
 
     function adjustView(horizontal: number, vertical: number) {
       state.targetYaw = MathUtils.clamp(
         state.targetYaw + horizontal,
-        -0.48,
-        0.48,
+        -yawLimit - centerYaw,
+        yawLimit - centerYaw,
       );
       state.targetPitch = MathUtils.clamp(
         state.targetPitch + vertical,
@@ -151,7 +166,7 @@ function CameraMotion({
         element.releasePointerCapture(drag.id);
       }
     };
-  }, [frame, invalidate, kind, registerLook, nearby]);
+  }, [frame, invalidate, kind, mobileAngle, registerLook, nearby]);
 
   useEffect(() => {
     function cancelReveal() {
@@ -182,18 +197,22 @@ function CameraMotion({
     const workbench = kind === "workbench";
     const still = firstFrame.current || state.reduced || !nearby;
     const step = Math.min(delta, 0.035);
+    const targetYaw = (mobileAngle?.yaw ?? 0) + state.targetYaw;
+    const targetPitch = (mobileAngle?.pitch ?? 0) + state.targetPitch;
     state.yaw = still
-      ? state.targetYaw
-      : MathUtils.damp(state.yaw, state.targetYaw, 11, step);
+      ? targetYaw
+      : MathUtils.damp(state.yaw, targetYaw, 11, step);
     state.pitch = still
-      ? state.targetPitch
-      : MathUtils.damp(state.pitch, state.targetPitch, 11, step);
+      ? targetPitch
+      : MathUtils.damp(state.pitch, targetPitch, 11, step);
 
     const aspect = size.width / size.height;
-    const zoom = Math.min(1.04, aspect / 1.62);
-    // Lift the desk above the stacked controls in a tall viewport.
+    const zoom = Math.min(1.04, aspect / (mobileAngle ? 1.02 : 1.62));
+    // Center the close-up in the mobile scene row, above the controls.
     const offsetY = Math.round(
-      Math.max(0, size.height - size.width / 1.35) * 0.54,
+      mobileAngle
+        ? size.height / 2 - size.width * 0.36
+        : Math.max(0, size.height - size.width / 1.35) * 0.54,
     );
     if (
       workbench &&
@@ -239,8 +258,7 @@ function CameraMotion({
 
     if (
       nearby &&
-      Math.abs(state.yaw - state.targetYaw) +
-        Math.abs(state.pitch - state.targetPitch) >
+      Math.abs(state.yaw - targetYaw) + Math.abs(state.pitch - targetPitch) >
         0.001
     ) {
       invalidate();
@@ -260,7 +278,7 @@ export default function ShowcaseCanvas(props: SceneProps) {
   return (
     <Canvas
       frameloop="demand"
-      dpr={1}
+      dpr={props.kind === "workbench" ? [1, 2] : 1}
       camera={camera}
       gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
       resize={{ scroll: false }}
