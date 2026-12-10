@@ -12,6 +12,15 @@ This is a small personal site maintained by one person. Keep the code, workflow,
 - Answer simple questions directly. When asked whether something is ready, lead with yes or no and mention only actual blockers.
 - Proceed within the user's authorized scope. Ask only for genuinely missing information or necessary approval; avoid repeated confirmations and unnecessary process.
 
+## Carry the work through
+
+- Start from what the user should be able to do. Follow the normal entry point through the owning code, data, and final result. Use the closest working flow and the current implementation to resolve routine design decisions.
+- Treat the obvious requirements of the requested flow as part of the work. Consider what happens before, during, and after the action, including loading, confirmation, failure, and recovery where they apply. Resolve relevant gaps you find in that flow before handing it back. Leave independent improvements for a separate task.
+- Follow each operation through the boundaries it crosses. Keep validation and authorization where they are enforced. Check persisted results, older data, partial failure, retries, and concurrent use when the change affects them.
+- Find an existing owner for behavior before adding another implementation. Reuse it when the contracts match. Separate coordination, presentation, and domain logic when they can change independently. Share the smallest stable contract between real callers and keep feature-specific decisions local.
+- Choose verification that would catch a wrong result from the user's perspective. Check the normal entry point and the affected callers, including a meaningful failure or edge case when practical. Use isolated data for controlled failures and identify which checks used fixtures.
+- Before finishing, compare the actual result with the request and review the diff for missed paths, duplicated logic, and unintended changes. Fix in-scope findings and rerun the relevant check. Report verified outcomes and any material behavior you could not exercise.
+
 ## Change and review
 
 - Before editing, check `git status --short --branch --untracked-files=all`, the baseline revision, and staged and unstaged diffs. Preserve existing staged, unstaged, and untracked work, assets, and data. Do not stash, stage, commit, or discard user work on their behalf without authorization. Prefer an isolated branch or worktree for substantial changes when available.
@@ -62,5 +71,7 @@ This is a small personal site maintained by one person. Keep the code, workflow,
 - After code changes, run pnpm typecheck. Lint only the files changed for the task with `pnpm exec oxlint <files>`; use Oxlint, not ESLint.
 - Do not run `pnpm build` as a routine check. Run it only when requested or when a specific build-only risk needs verification, and explain that reason.
 - Check the requested and affected existing behavior in a browser when practical. A focused manual check is enough for ordinary UI changes.
+- When using the existing browser suite, use Playwright options through `pnpm test:e2e` to target the affected scenarios. `pnpm test:e2e --list` discovers tests without building.
+- When a check fails, compare its expectation with the current contract. Fix incorrect behavior and update obsolete checks when the task affects them. Keep coverage for the behavior users still rely on.
 - Unit tests and full test suites are not routine requirements. Documentation-only edits do not need application tests or builds.
 - Keep maintained formatting consistent. Report what changed and what was checked. Distinguish pre-existing failures from task regressions and report checks that could not run.

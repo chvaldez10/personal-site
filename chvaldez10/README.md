@@ -50,7 +50,9 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-Browser tests start a temporary HTTP backend stub and exercise the real pages, including login errors and private-route protection. Fixtures are used only by tests; the app always uses its configured Convex deployment. After browser tests, run pnpm build before pnpm start so the build uses your real Convex URL. Live owner login, signout, and direct Cloudflare upload still need acceptance with your privately chosen password.
+Use `pnpm test:e2e --list` to discover tests without building. Put `--list` first when combining it with a filter. Use `pnpm test:e2e --grep "anonymous users"` to run a focused check. Browser tests build against a temporary local backend. Check the configured owner sign-in provider and any changed Cloudflare upload flow separately.
+
+After running browser tests, rebuild with your real Convex URL before using `pnpm start`.
 
 ## Media
 

@@ -463,9 +463,7 @@ Résumé links use `/api/resume`. That Route Handler reads the Convex storage UR
 
 ## Add and verify a feature
 
-1. Define the stored fields and lookup index in `convex/schema.ts`. Add validated queries/mutations in the feature file, enforcing access and record ownership. Use an action or Route Handler for external work.
-2. Let the Convex watcher generate the typed API. Choose a server read or client subscription and implement loading, empty, and error behavior. Add the page under `src/app/` and feature UI under `src/components/`.
-3. Build the form with HTML constraints, optional Zod parsing, pending/success/error feedback, and backend validation. Reuse existing primitives and styling.
-4. Run `pnpm typecheck` and `pnpm exec oxlint <changed-code-files>`. For documentation/config changes, check links, paths, and JSON as appropriate. Do not routinely build or add unit tests for a small change in this project.
-5. When practical, check the affected flow in a browser: keyboard/mobile behavior, rejected input, failed submission without losing input, successful update, and signed-out/private access. Use deliberate writes only; do not seed/reset the shared backend for checks.
-6. Publish changed Convex functions and indexes to the intended backend before deploying a frontend that calls them. New indexes require backfill; for a large existing table, stage its index and wait for completion before switching query code. This site's new indexes are additive and require no data reset or import. Build/deploy the frontend against the intended Convex URL. This site's Vercel preview build uses the existing populated backend and does not perform a backend migration.
+1. Start with the existing route, data contract, and closest feature. Reuse the stored fields, queries, and UI primitives that already support the outcome.
+2. When changing data, validate inputs and enforce access at the backend boundary. Choose a server read or client subscription based on when the result must update. Use an action or Route Handler for external work.
+3. Follow the [project workflow](../../AGENTS.md#carry-the-work-through) for implementation and verification. Match browser checks to the changed flow and use the existing fixture for supported controlled failures.
+4. Publish approved Convex changes to the resolved deployment before releasing a frontend that needs them. For large indexes, stage and complete the backfill before switching queries. Vercel previews use the existing populated backend.

@@ -24,11 +24,19 @@ const links = [
   { href: "/dashboard/tutoring-inquiries", label: "Tutoring inquiries" },
 ];
 
-function NavLinks({ mobile = false }: { mobile?: boolean }) {
+type DashboardNavProps = { mobile?: boolean; className?: string };
+
+function NavLinks({ mobile = false, className }: DashboardNavProps) {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Dashboard" className="flex flex-col gap-1">
+    <nav
+      aria-label="Dashboard"
+      className={cn(
+        "-mx-1 flex min-h-16 flex-1 flex-col gap-1 overflow-y-auto p-1",
+        className,
+      )}
+    >
       {links.map(({ href, label }) => {
         const active = pathname === href;
         const link = (
@@ -57,8 +65,11 @@ function NavLinks({ mobile = false }: { mobile?: boolean }) {
   );
 }
 
-export default function DashboardNav({ mobile = false }: { mobile?: boolean }) {
-  if (!mobile) return <NavLinks />;
+export default function DashboardNav({
+  mobile = false,
+  className,
+}: DashboardNavProps) {
+  if (!mobile) return <NavLinks className={className} />;
 
   return (
     <Sheet>
@@ -74,13 +85,13 @@ export default function DashboardNav({ mobile = false }: { mobile?: boolean }) {
       </SheetTrigger>
       <SheetContent
         side="left"
-        className="flex flex-col overflow-y-auto bg-white text-gray-950"
+        className="flex h-dvh w-64 max-w-[calc(100%_-_2rem)] flex-col overflow-y-auto bg-white text-gray-950 [@media(max-height:36rem)]:py-4"
       >
-        <SheetHeader className="mb-8 text-left">
+        <SheetHeader className="mb-8 shrink-0 text-left [@media(max-height:36rem)]:mb-0">
           <SheetTitle>Dashboard</SheetTitle>
         </SheetHeader>
-        <NavLinks mobile />
-        <div className="mt-auto border-t border-orange-100 pt-5">
+        <NavLinks mobile className={className} />
+        <div className="shrink-0 border-t border-orange-100 pt-5 [@media(max-height:36rem)]:pt-3">
           <SignOut />
         </div>
       </SheetContent>
