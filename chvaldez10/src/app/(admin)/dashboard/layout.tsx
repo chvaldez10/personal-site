@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { fetchQuery } from "convex/nextjs";
 import { convexAuthNextjsToken } from "@convex-dev/auth/nextjs/server";
+import { Toaster } from "sonner";
 import { api } from "@convex/_generated/api";
 import DashboardNav from "@/components/dashboard/DashboardNav";
 import DashboardSiteLink from "@/components/dashboard/DashboardSiteLink";
@@ -51,6 +52,17 @@ export default async function DashboardLayout({
           {children}
         </main>
       </div>
+      <Toaster
+        position="top-right"
+        duration={8000}
+        className="[--dashboard-toast-top:calc(4rem_+_env(safe-area-inset-top))] lg:[--dashboard-toast-top:max(1rem,env(safe-area-inset-top))]"
+        offset={{ top: "var(--dashboard-toast-top, 4rem)", right: 24 }}
+        mobileOffset={{
+          top: "var(--dashboard-toast-top, 4rem)",
+          right: 16,
+          left: 16,
+        }}
+      />
     </div>
   );
 }

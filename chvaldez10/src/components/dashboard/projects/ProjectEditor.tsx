@@ -11,12 +11,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ProjectStatus } from "@/constants/projectData";
 import {
+  getImageFile,
   IMAGE_TYPES,
   isSupportedImage,
   unsupportedImageMessage,
-  uploadImageFile,
 } from "@/lib/images/upload.client";
 import { dashboardFieldClass } from "../formStyles";
+import { useImageUpload } from "../useImageUpload";
 
 const fieldClass = `${dashboardFieldClass} min-h-10`;
 const statuses = Object.values(ProjectStatus);
@@ -34,19 +35,23 @@ export default function ProjectEditor({
 }) {
   const create = useMutation(api.projects.create);
   const update = useMutation(api.projects.update);
-  const requestUpload = useAction(api.images.requestUpload);
+  const { upload, resetUpload } = useImageUpload();
   const completeUpload = useAction(api.images.completeProjectUpload);
   const verifiedUpload = useRef<string | null>(null);
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState("");
+
+  function resetImage() {
+    resetUpload();
+    verifiedUpload.current = null;
+  }
 
   async function save(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
     const form = event.currentTarget;
     const values = new FormData(form);
-    const file = values.get("imageFile");
-    const imageFile = file instanceof File && file.size ? file : null;
+    const imageFile = getImageFile(values, "imageFile");
     if (imageFile && !isSupportedImage(imageFile)) {
       setFeedback(unsupportedImageMessage);
       return;
@@ -68,10 +73,8 @@ export default function ProjectEditor({
     try {
       if (imageFile) {
         if (!verifiedUpload.current) {
-          const ticket = await requestUpload({ filename: imageFile.name });
-          await uploadImageFile(imageFile, ticket.uploadURL);
           verifiedUpload.current = await completeUpload({
-            imageId: ticket.imageId,
+            imageId: await upload(imageFile),
           });
         }
         projectImage = verifiedUpload.current;
@@ -89,7 +92,7 @@ export default function ProjectEditor({
       if (project) await update({ id: project._id, ...details });
       else await create(details);
       form.reset();
-      verifiedUpload.current = null;
+      resetImage();
       onSaved();
     } catch (error) {
       setFeedback(
@@ -175,9 +178,7 @@ export default function ProjectEditor({
                 name="imageFile"
                 type="file"
                 accept={IMAGE_TYPES.join(",")}
-                onChange={() => {
-                  verifiedUpload.current = null;
-                }}
+                onChange={resetImage}
                 className={fieldClass}
               />
               <p className="mt-1 text-xs text-gray-600">

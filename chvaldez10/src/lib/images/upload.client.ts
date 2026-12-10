@@ -11,6 +11,11 @@ export const IMAGE_TYPES = [
 export const unsupportedImageMessage =
   "Choose a PNG, JPEG, GIF, WebP, or SVG up to 10 MB.";
 
+export function getImageFile(formData: FormData, field: string) {
+  const file = formData.get(field);
+  return file instanceof File && file.size ? file : null;
+}
+
 export function isSupportedImage(file: File) {
   return IMAGE_TYPES.includes(file.type) && file.size <= MAX_IMAGE_BYTES;
 }

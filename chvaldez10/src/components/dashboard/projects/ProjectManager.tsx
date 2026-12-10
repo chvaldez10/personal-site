@@ -3,6 +3,7 @@
 import { useRef, useState, type SubmitEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { toast } from "sonner";
 import {
   useConvexAuth,
   useMutation,
@@ -38,7 +39,7 @@ function SectionEditor({ section }: { section: Doc<"projectSection"> }) {
         heading: String(values.get("heading") ?? "").trim(),
         description: String(values.get("description") ?? "").trim(),
       });
-      setFeedback("Section copy saved.");
+      toast.success("Section copy saved.");
     } catch {
       setFeedback("Could not save the section copy. Check both fields and try again.");
     } finally {
@@ -79,7 +80,7 @@ function SectionEditor({ section }: { section: Doc<"projectSection"> }) {
             </div>
             <Button type="submit">{pending ? "Saving…" : "Save section"}</Button>
           </fieldset>
-          <output className="block text-sm text-gray-700">{feedback}</output>
+          <output className="block text-sm text-red-700">{feedback}</output>
         </form>
       </CardContent>
     </Card>
@@ -142,7 +143,7 @@ export default function ProjectManager() {
     try {
       await remove({ id });
       if (editingId === id) setEditingId(null);
-      setFeedback("Project deleted.");
+      toast.success("Project deleted.");
     } catch {
       setFeedback("Could not delete the project. Please try again.");
     } finally {
@@ -178,7 +179,7 @@ export default function ProjectManager() {
       <Card ref={listRef} id="project-list" className="border-orange-200 bg-white text-gray-950">
         <CardHeader><h2 className="text-xl font-semibold">Current projects</h2></CardHeader>
         <CardContent>
-          <output className="mb-4 block text-sm text-gray-700">{feedback}</output>
+          <output className="mb-4 block text-sm text-red-700">{feedback}</output>
           {projects.length === 0 ? <p className="text-sm text-gray-700">No projects yet. Add one below.</p> : (
             <ul className="space-y-3">
               {projects.map((project) => {
@@ -222,7 +223,8 @@ export default function ProjectManager() {
         project={editing}
         onSaved={() => {
           setEditingId(null);
-          setFeedback("Project saved.");
+          setFeedback("");
+          toast.success(editing ? "Project updated." : "Project added.");
           listRef.current?.scrollIntoView();
         }}
         onCancel={() => setEditingId(null)}

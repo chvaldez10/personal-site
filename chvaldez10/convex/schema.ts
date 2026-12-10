@@ -4,7 +4,6 @@ import { v } from "convex/values";
 import { itunesTrack } from "../src/lib/itunes/track";
 
 export const logoFields = {
-  legacyId: v.union(v.number(), v.null()),
   alt: v.string(),
   label: v.union(v.string(), v.null()),
   description: v.string(),
@@ -61,7 +60,6 @@ export default defineSchema({
     sortOrder: v.number(),
     cloudflareImageId: v.optional(v.string()),
   })
-    .index("by_legacyId", ["legacyId"])
     .index("by_sortOrder", ["sortOrder"])
     .index("by_active_and_sortOrder", ["active", "sortOrder"])
     .index("by_cloudflareImageId", ["cloudflareImageId"]),

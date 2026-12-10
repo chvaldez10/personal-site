@@ -63,7 +63,6 @@ export const complete = internalMutation({
       .first();
     const now = new Date().toISOString();
     const logoId = await ctx.db.insert("brandLogos", {
-      legacyId: null,
       sortOrder: (latest?.sortOrder ?? -1) + 1,
       alt: args.alt,
       label: args.label,

@@ -1,16 +1,17 @@
 "use client";
 
-import { useRef, useState, type SubmitEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { useAction, useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
 import { api } from "@convex/_generated/api";
 import {
+  getImageFile,
   isSupportedImage,
   unsupportedImageMessage,
-  uploadImageFile,
 } from "@/lib/images/upload.client";
 import { logoEditSchema, logoUploadSchema } from "@/lib/validation/logoUpload";
 import type { AdminLogo } from "@/types/media";
+import { useImageUpload } from "../useImageUpload";
 
 const detailFields = ["label", "alt", "description", "referralLink"] as const;
 
@@ -45,33 +46,16 @@ export function useLogoUpload(
   logo?: AdminLogo,
   onComplete?: (saved: boolean) => void,
 ) {
-  const requestUpload = useAction(api.images.requestUpload);
+  const { upload, resetUpload, hasUpload } = useImageUpload();
   const completeUpload = useAction(api.images.completeUpload);
   const replaceLogo = useAction(api.images.replaceLogo);
   const updateLogo = useMutation(api.brandLogos.update);
-  const uploaded = useRef<{ imageId: string; expiresAt: number } | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   function resetImage() {
-    uploaded.current = null;
+    resetUpload();
     setError(null);
-  }
-
-  async function upload(file: File) {
-    // Keep the verified ticket available when saving fails after the upload.
-    if (uploaded.current && uploaded.current.expiresAt > Date.now())
-      return uploaded.current.imageId;
-
-    uploaded.current = null;
-    const issuedAt = Date.now();
-    const ticket = await requestUpload({ filename: file.name });
-    await uploadImageFile(file, ticket.uploadURL);
-    uploaded.current = {
-      imageId: ticket.imageId,
-      expiresAt: issuedAt + 14 * 60 * 1000,
-    };
-    return ticket.imageId;
   }
 
   async function submit(
@@ -83,9 +67,7 @@ export function useLogoUpload(
     setError(null);
     const form = event.currentTarget;
     const values = new FormData(form);
-    const image = values.get("image");
-    const file =
-      croppedImage ?? (image instanceof File && image.size ? image : null);
+    const file = croppedImage ?? getImageFile(values, "image");
     if (!file && !logo) {
       setError("Choose an image.");
       return;
@@ -137,13 +119,13 @@ export function useLogoUpload(
         });
       }
       form.reset();
-      uploaded.current = null;
+      resetUpload();
       onComplete?.(true);
     } catch (error) {
       setError(
         error instanceof ConvexError && typeof error.data === "string"
           ? error.data
-          : uploaded.current
+          : hasUpload()
             ? "The image uploaded, but its details could not be saved. Try again to finish saving."
             : logo
               ? "Could not update the logo. Please try again."

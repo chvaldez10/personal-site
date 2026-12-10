@@ -2,46 +2,114 @@
 
 import { useRef, useState } from "react";
 import { useMutation } from "convex/react";
+import { ConvexError } from "convex/values";
 import { api } from "@convex/_generated/api";
-import { Button } from "@/components/ui/buttons/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import LogoImage from "@/components/ui/LogoImage";
+import { SortableList } from "@/components/ui/SortableList";
 import type { AdminLogo } from "@/types/media";
-import { EditLogoDialog } from "./LogoUploadForm";
+import LogoCard from "./LogoCard";
+import LogoCardActions from "./LogoCardActions";
+
+type LogoId = AdminLogo["id"];
+type Move = {
+  id: LogoId;
+  targetId: LogoId;
+  placement: "before" | "after";
+};
+
+function applyMove(logos: AdminLogo[], { id, targetId, placement }: Move) {
+  const source = logos.find((logo) => logo.id === id);
+  if (!source) return logos;
+  const next = logos.filter((logo) => logo.id !== id);
+  const targetIndex = next.findIndex((logo) => logo.id === targetId);
+  if (targetIndex === -1) return logos;
+  next.splice(targetIndex + (placement === "after" ? 1 : 0), 0, source);
+  return next;
+}
 
 export default function LogoList({
   logos,
   onEditComplete,
   onDeleted,
+  onMoved,
 }: {
   logos: AdminLogo[] | undefined;
   onEditComplete: (saved: boolean) => void;
   onDeleted: () => void;
+  onMoved: () => void;
 }) {
   const remove = useMutation(api.brandLogos.remove);
-  const [pendingId, setPendingId] = useState<AdminLogo["id"] | null>(null);
-  const [failedDeleteId, setFailedDeleteId] = useState<AdminLogo["id"] | null>(
+  const move = useMutation(api.brandLogos.move);
+  const [pending, setPending] = useState<
+    ({ kind: "move" } & Move) | { id: LogoId; kind: "delete" } | null
+  >(null);
+  const [feedback, setFeedback] = useState<{ id: LogoId; text: string } | null>(
     null,
   );
+  const [dragging, setDragging] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const busy = pending !== null || dragging;
+  const visibleLogos =
+    logos && pending?.kind === "move" ? applyMove(logos, pending) : logos;
+  const reorderable = (visibleLogos?.length ?? 0) > 1;
+
+  async function moveLogo(
+    id: LogoId,
+    targetId: LogoId,
+    button?: HTMLButtonElement,
+  ) {
+    if (pending || id === targetId || !logos) return;
+    const sourceIndex = logos.findIndex((logo) => logo.id === id);
+    const targetIndex = logos.findIndex((logo) => logo.id === targetId);
+    if (sourceIndex === -1 || targetIndex === -1) return;
+
+    const restoreFocus = button && document.activeElement === button;
+    const placement = sourceIndex < targetIndex ? "after" : "before";
+    setPending({ id, targetId, placement, kind: "move" });
+    setFeedback(null);
+    try {
+      const moved = await move({
+        id,
+        targetId,
+        placement,
+      });
+      if (moved) onMoved();
+    } catch (error) {
+      setFeedback({
+        id,
+        text:
+          error instanceof ConvexError && typeof error.data === "string"
+            ? error.data
+            : "Could not change the logo order. Please try again.",
+      });
+    } finally {
+      setPending(null);
+      if (restoreFocus) {
+        requestAnimationFrame(() => {
+          if (button.isConnected && document.activeElement === document.body)
+            button.focus({ preventScroll: true });
+        });
+      }
+    }
+  }
 
   async function deleteLogo(logo: AdminLogo) {
     const name = logo.label || logo.alt || "this logo";
-    if (
-      pendingId ||
-      !window.confirm(`Delete ${name} permanently from Tech Finds?`)
-    )
+    if (busy || !window.confirm(`Delete ${name} permanently from Tech Finds?`))
       return;
-    setPendingId(logo.id);
-    setFailedDeleteId(null);
+    setPending({ id: logo.id, kind: "delete" });
+    setFeedback(null);
     try {
       await remove({ id: logo.id });
       onDeleted();
       heading.current?.focus();
     } catch {
-      setFailedDeleteId(logo.id);
+      setFeedback({
+        id: logo.id,
+        text: "Could not delete the logo. Please try again.",
+      });
     } finally {
-      setPendingId(null);
+      setPending(null);
     }
   }
 
@@ -51,62 +119,60 @@ export default function LogoList({
         <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold">
           Current logos
         </h2>
+        {reorderable && (
+          <p className="text-sm text-gray-600">
+            Drag by the handle or use the arrows to change the order.
+          </p>
+        )}
       </CardHeader>
       <CardContent>
-        {logos === undefined ? (
+        {visibleLogos === undefined ? (
           <p>Loading logos…</p>
-        ) : logos.length === 0 ? (
+        ) : visibleLogos.length === 0 ? (
           <p>No logos yet.</p>
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {logos.map((logo) => (
-              <li
-                key={logo.id}
-                className="flex min-w-0 flex-col justify-between gap-3 rounded-md border border-orange-200 bg-[#fffbf5] p-3"
-              >
-                <div className="flex items-start gap-3">
-                  <LogoImage src={logo.src} alt={logo.alt} />
-                  <div className="min-w-0 [overflow-wrap:anywhere]">
-                    <p className="font-medium">
-                      {logo.label || logo.alt || "Untitled logo"}
-                    </p>
-                    <p className="text-xs text-gray-600">
-                      {logo.active === false
-                        ? "Hidden"
-                        : "Visible on the home page"}
-                    </p>
-                    <p className="mt-1 text-sm text-gray-700">
-                      {logo.description}
-                    </p>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex flex-wrap gap-2">
-                    <EditLogoDialog
-                      logo={logo}
-                      disabled={pendingId !== null}
-                      onComplete={onEditComplete}
-                    />
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="destructive"
-                      disabled={pendingId !== null}
-                      aria-label={`Delete ${logo.label || logo.alt || "logo"}`}
-                      onClick={() => void deleteLogo(logo)}
-                    >
-                      {pendingId === logo.id ? "Deleting…" : "Delete"}
-                    </Button>
-                  </div>
-                  <output className="block text-sm text-red-700 not-empty:mt-2">
-                    {failedDeleteId === logo.id
-                      ? "Could not delete the logo. Please try again."
-                      : ""}
-                  </output>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <SortableList
+            ids={visibleLogos.map((logo) => logo.id)}
+            layout="grid"
+            className="grid gap-3 sm:grid-cols-2"
+            onDragChange={setDragging}
+            onMove={(id, targetId) => void moveLogo(id, targetId)}
+          >
+            {visibleLogos.map((logo, index) => {
+              const name = logo.label || logo.alt || "Untitled logo";
+              return (
+                <LogoCard
+                  key={logo.id}
+                  logo={logo}
+                  name={name}
+                  reorderable={reorderable}
+                  pending={pending !== null}
+                >
+                  <LogoCardActions
+                    logo={logo}
+                    name={name}
+                    disabled={busy}
+                    deleting={
+                      pending?.kind === "delete" && pending.id === logo.id
+                    }
+                    error={feedback?.id === logo.id ? feedback.text : undefined}
+                    reorder={
+                      reorderable
+                        ? {
+                            previousId: visibleLogos[index - 1]?.id,
+                            nextId: visibleLogos[index + 1]?.id,
+                            onMove: (targetId, button) =>
+                              void moveLogo(logo.id, targetId, button),
+                          }
+                        : undefined
+                    }
+                    onEditComplete={onEditComplete}
+                    onDelete={() => void deleteLogo(logo)}
+                  />
+                </LogoCard>
+              );
+            })}
+          </SortableList>
         )}
       </CardContent>
     </Card>

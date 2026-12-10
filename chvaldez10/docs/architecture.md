@@ -42,9 +42,9 @@ Route groups organize layouts without adding `(main)` or `(admin)` to URLs. Keep
 ## Feature composition
 
 - `src/components/home/` owns the home sections and 3D showcase. `hobbies/` groups MMA and K-pop and keeps the arena shared between them. `dashboard/` groups the Projects and Tech Finds editors with their local dependencies. Keep public navigation and footer in `layout/` and authentication in `auth/`.
-- `ShadowboxingWorkoutBuilder` owns the draft and composes `WorkoutRounds` with the preview and owner controls. `WorkoutRounds` owns pointer interactions and reports edit and reorder intents through typed callbacks. `src/lib/workouts/draft.ts` owns the draft format and pure transformations.
+- `ShadowboxingWorkoutBuilder` owns the draft and composes `WorkoutRounds` with the preview and owner controls. Tech Finds and `WorkoutRounds` use `SortableList` and `SortableListItem` for drag handles and live placement. Each feature handles its own reorder callback and keyboard controls. `src/lib/workouts/draft.ts` owns the draft format and pure transformations.
 - The home, MMA, and K-pop previews share `useWebGLPreview` and `CanvasBoundary`. Each scene imports its renderer lazily and supplies its own poster, controls, and visibility needs.
-- The logo and project editors share file validation and direct upload transport in `src/lib/images/upload.client.ts`. Each editor owns its Convex calls, retry state, and feedback.
+- The logo and project editors share file validation in `src/lib/images/upload.client.ts` and upload-ticket reuse in `useImageUpload`. Each editor owns its save calls and feedback. Tech Finds uses one image picker for both adding and editing logos.
 - Use these boundaries when adding features. Start with the existing primitives and keep feature state and helpers local until another caller needs the same contract.
 
 ## Packages and what each contributes
@@ -445,7 +445,7 @@ Use this brief when asking an agent to build with this architecture:
 
 ## Images, files, and external services
 
-Logo upload is a useful multi-step pattern: owner authorization → short-lived Cloudflare URL and owner-bound ticket → browser upload → backend verification → transactional logo/ticket completion. The API token stays in Convex. `useLogoUpload` retains a completed upload ID briefly so a failed metadata save can retry without uploading another image. An hourly cron removes expired tickets. Database mutations are transactional; the entire external upload workflow is not one transaction.
+Logo upload is a multi-step pattern: owner authorization → short-lived Cloudflare URL and owner-bound ticket → browser upload → backend verification → transactional logo/ticket completion. The API token stays in Convex. `useImageUpload` retains a completed upload ID briefly so a failed save can retry with the same upload. An hourly cron removes expired tickets. Database mutations are transactional; the entire external upload workflow is not one transaction.
 
 Project images use the same upload ticket flow and save the verified image URL with the project. The editor retains that URL for a retry if the project save fails and clears it when the selected file changes. Files are checked for type and size in the browser and verified by the backend before records are saved.
 

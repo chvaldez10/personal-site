@@ -13,7 +13,6 @@ export async function startBackendStub() {
   const logos = fixtures.map((row) => ({
     ...row,
     id: String(row.id),
-    legacyId: row.id,
     description: "Fixture content for browser tests.",
   }));
   const failedQueries = new Set();

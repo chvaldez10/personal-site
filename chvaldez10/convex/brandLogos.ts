@@ -10,6 +10,7 @@ import { requireOwner } from "./permissions";
 import type { QueryCtx } from "./_generated/server";
 import { logoEditSchema } from "../src/lib/validation/logoUpload";
 
+const maxMoveRows = 1000;
 const dto = v.object({ id: v.string(), ...logoFields });
 const adminDto = dto.extend({ id: v.id("brandLogos") });
 
@@ -35,7 +36,6 @@ export function logoPatch(changes: Infer<typeof logoChanges>) {
 }
 function logoDTO({
   _id,
-  legacyId,
   alt,
   label,
   description,
@@ -47,7 +47,6 @@ function logoDTO({
 }: Doc<"brandLogos">) {
   return {
     id: _id,
-    legacyId,
     alt,
     label,
     description,
@@ -110,6 +109,7 @@ export const listForAdmin = query({
     return readLogos(ctx);
   },
 });
+
 export const setActive = mutation({
   args: { id: v.id("brandLogos"), active: v.boolean() },
   returns: v.null(),
@@ -132,6 +132,73 @@ export const update = mutation({
       throw new ConvexError("This logo no longer exists.");
     await ctx.db.patch("brandLogos", id, logoPatch(changes));
     return null;
+  },
+});
+
+export const move = mutation({
+  args: {
+    id: v.id("brandLogos"),
+    targetId: v.id("brandLogos"),
+    placement: v.union(v.literal("before"), v.literal("after")),
+  },
+  returns: v.boolean(),
+  handler: async (ctx, { id, targetId, placement }) => {
+    await requireOwner(ctx);
+    if (id === targetId) return false;
+
+    const [source, target] = await Promise.all([
+      ctx.db.get("brandLogos", id),
+      ctx.db.get("brandLogos", targetId),
+    ]);
+    if (!source || !target)
+      throw new ConvexError("A logo in this move no longer exists.");
+
+    const first = Math.min(source.sortOrder, target.sortOrder);
+    const last = Math.max(source.sortOrder, target.sortOrder);
+    const rows = await ctx.db
+      .query("brandLogos")
+      .withIndex("by_sortOrder", (q) =>
+        q.gte("sortOrder", first).lte("sortOrder", last),
+      )
+      .take(maxMoveRows + 1);
+    if (rows.length > maxMoveRows)
+      throw new ConvexError("Move this logo in smaller steps.");
+
+    const reordered = rows.filter((row) => row._id !== id);
+    const targetIndex = reordered.findIndex((row) => row._id === targetId);
+    reordered.splice(targetIndex + (placement === "after" ? 1 : 0), 0, source);
+    if (reordered.every((row, index) => row._id === rows[index]._id))
+      return false;
+
+    let slots = rows.map((row) => row.sortOrder);
+    if (slots.some((slot, index) => index > 0 && slot === slots[index - 1])) {
+      // Include every row at a tied rank and space them before the next rank.
+      const next = await ctx.db
+        .query("brandLogos")
+        .withIndex("by_sortOrder", (q) => q.gt("sortOrder", last))
+        .first();
+      const end = next?.sortOrder ?? last + rows.length;
+      const step = (end - first) / rows.length;
+      slots = rows.map((_, index) => first + index * step);
+      if (
+        slots.some(
+          (slot, index) =>
+            !Number.isFinite(slot) ||
+            slot >= end ||
+            (index > 0 && slot <= slots[index - 1]),
+        )
+      )
+        throw new ConvexError("These logos are too close together to reorder.");
+    }
+
+    await Promise.all(
+      reordered.map((row, index) =>
+        row.sortOrder === slots[index]
+          ? undefined
+          : ctx.db.patch("brandLogos", row._id, { sortOrder: slots[index] }),
+      ),
+    );
+    return true;
   },
 });
 

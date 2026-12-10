@@ -166,18 +166,17 @@ describe("existing site data", () => {
       ctx.storage.store(new Blob(["pdf"], { type: "application/pdf" })),
     );
     await t.run(async (ctx) => {
-      for (const [sortOrder, legacyId] of [2, 1].entries()) {
+      for (const [sortOrder, logoNumber] of [2, 1].entries()) {
         await ctx.db.insert("brandLogos", {
-          legacyId,
           sortOrder,
-          alt: `Logo ${legacyId}`,
+          alt: `Logo ${logoNumber}`,
           label: null,
           description: "description",
           src:
-            legacyId === 2
+            logoNumber === 2
               ? "https://imagedelivery.net/test-hash/cf-2/public"
               : "/logo.svg",
-          ...(legacyId === 2 ? { cloudflareImageId: "cf-2" } : {}),
+          ...(logoNumber === 2 ? { cloudflareImageId: "cf-2" } : {}),
           active: null,
           referral_link: null,
           created: null,
@@ -188,12 +187,11 @@ describe("existing site data", () => {
       await ctx.db.insert("siteAssets", { name: "resume", storageId });
     });
     const rows = await t.query(api.brandLogos.list);
-    expect(rows.map((row) => row.legacyId)).toEqual([2, 1]);
+    expect(rows.map((row) => row.alt)).toEqual(["Logo 2", "Logo 1"]);
     expect(rows[0].src).toContain("cf-2");
     expect(Object.keys(rows[0]).sort()).toEqual(
       [
         "id",
-        "legacyId",
         "alt",
         "label",
         "description",
@@ -215,8 +213,8 @@ describe("existing site data", () => {
       active: false,
     });
     expect(
-      (await t.query(api.brandLogos.list)).map((logo) => logo.legacyId),
-    ).toEqual([1]);
+      (await t.query(api.brandLogos.list)).map((logo) => logo.alt),
+    ).toEqual(["Logo 1"]);
     expect((await owner.query(api.brandLogos.listForAdmin))[0].active).toBe(
       false,
     );
