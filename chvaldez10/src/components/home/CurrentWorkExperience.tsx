@@ -21,12 +21,10 @@ export default function CurrentWorkExperience() {
         <div className={styles.layout}>
           <div className={styles.story}>
             <p className={styles.eyebrow}>Now showing / What I do at work</p>
-            <h2 id="experience-heading">
-              I help make ticketing work.
-            </h2>
+            <h2 id="experience-heading">I help make ticketing work.</h2>
             <p className={styles.description}>
-              I’m a Software QA Analyst at Showpass. I test ticketing so it works
-              reliably when people need it.
+              I'm a Software QA Analyst at Showpass. I test ticketing so it
+              works reliably when people need it.
             </p>
             <div className={styles.roleSlip}>
               <span className={styles.roleDot} aria-hidden="true" />

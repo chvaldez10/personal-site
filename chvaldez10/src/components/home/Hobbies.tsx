@@ -7,7 +7,7 @@ const hobbies = [
   {
     title: "MMA",
     imageSrc: "/images/showcase/hobby-octagon.webp",
-    description: "The technique, strategy, and energy of mixed martial arts.",
+    description: "A round timer and a place to put together shadowboxing sessions.",
     href: "/hobbies/mma",
   },
   {
@@ -28,10 +28,10 @@ export default function Hobbies() {
       <div className={styles.inner}>
         <div className={styles.splitHeading}>
           <h2 id="hobbies-heading" className={styles.sectionTitle}>
-            What I enjoy outside of work
+            Outside of work
           </h2>
           <p className={styles.sectionCopy}>
-            MMA and K-pop are two interests I keep coming back to.
+            MMA and K-pop. Pretty different playlists.
           </p>
         </div>
         <div className={styles.hobbyDoors}>

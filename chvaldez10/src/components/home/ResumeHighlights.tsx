@@ -54,12 +54,12 @@ export default function ResumeHighlights() {
           <div>
             <p className={styles.kicker}>How I got here</p>
             <h2 id="background-heading" className={styles.sectionTitle}>
-              I learned by building and testing.
+              From engineering to software
             </h2>
           </div>
           <p className={styles.sectionCopy}>
-            My background in engineering, research, and QA shapes how I work:
-            make something useful, check it carefully, and keep improving it.
+            I've worked with breathing sensors in a research lab and ticketing
+            software for live events.
           </p>
         </div>
 
@@ -106,7 +106,7 @@ export default function ResumeHighlights() {
             <p className={styles.kicker}>Math and science · Grades 7–12</p>
             <h3>I help students make sense of math and science.</h3>
             <p>
-              We work through what they’re learning in class with clear
+              We work through what they're learning in class with clear
               explanations and practice.
             </p>
           </div>

@@ -9,16 +9,15 @@ export default function Footer() {
     >
       <div className="home-container py-16 sm:py-20">
         <p className="text-xs font-bold tracking-[0.18em] text-orange-800 uppercase">
-          Let&apos;s keep in touch
+          Contact
         </p>
         <div className="mt-4 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             <h2 className="text-3xl font-bold tracking-tight text-gray-950 sm:text-5xl">
-              Good things start with a hello.
+              Got something I should try?
             </h2>
             <p className="mt-4 max-w-xl text-base leading-7 text-gray-700">
-              Have a question about QA, an idea to share, or just want to chat?
-              I&apos;d be happy to hear from you.
+              Send me a tool, an idea, or a bug you found while clicking around.
             </p>
           </div>
           <a
@@ -31,7 +30,7 @@ export default function Footer() {
           </a>
         </div>
         <div className="mt-14 flex flex-col gap-4 border-t border-orange-200 pt-6 text-sm text-gray-700 sm:flex-row sm:items-center sm:justify-between">
-          <p>Christian Valdez · Building and testing useful things.</p>
+          <p>Christian Valdez</p>
           <nav aria-label="Contact links" className="flex flex-wrap gap-x-5 gap-y-3">
             <Link
               href="https://www.linkedin.com/in/chvaldez10/"

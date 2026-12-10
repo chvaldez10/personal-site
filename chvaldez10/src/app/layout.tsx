@@ -3,15 +3,16 @@ import "@/styles/globals.css";
 import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
 import ConvexClientProvider from "@/components/providers/ConvexClientProvider";
 
+const siteDescription =
+  "Christian Valdez's side projects, AI experiments, and a few things that still need testing.";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://chvaldez10.vercel.app"),
-  title: "Christian Valdez | Software QA Analyst",
-  description:
-    "Christian Valdez is a software QA analyst who builds, tests, and improves useful things. Explore his work, interests, and ideas in progress.",
+  title: "Christian Valdez",
+  description: siteDescription,
   openGraph: {
-    title: "Christian Valdez | Software QA Analyst",
-    description:
-      "A personal workspace for building useful things, testing the details, and sharing ideas in progress.",
+    title: "Christian Valdez",
+    description: siteDescription,
     type: "website",
   },
 };

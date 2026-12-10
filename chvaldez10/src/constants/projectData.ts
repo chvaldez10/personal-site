@@ -8,9 +8,9 @@ export enum ProjectStatus {
 }
 
 export const projectSectionDefaults = {
-  heading: "Things I’m working on",
+  heading: "Projects",
   description:
-    "Some are in progress, some are still ideas, and some I keep improving.",
+    "A few things I've built, plus a few I'm still talking myself into.",
 };
 
 export interface ProjectDataCollection {

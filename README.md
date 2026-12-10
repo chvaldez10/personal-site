@@ -1,6 +1,6 @@
 # Personal site
 
-Christian Valdez’s personal site. The app lives in [`chvaldez10/`](chvaldez10/).
+Christian Valdez's personal site. The app lives in [`chvaldez10/`](chvaldez10/).
 
 Start with the [app guide](chvaldez10/README.md) for local setup, a visual map of the Next.js and Convex architecture, and examples of forms, retrieval, validation, authentication, and media uploads.
 

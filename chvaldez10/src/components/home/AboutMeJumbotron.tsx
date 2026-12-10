@@ -36,7 +36,7 @@ const AboutDescription = () => {
 
       <Typography
         variant="p"
-        text="I’m a software QA analyst who likes making useful things. I build, test, and improve ideas as I go. Welcome to my workspace."
+        text="I tried AI. Now I have more to test."
         className="mx-auto mt-4 max-w-xl leading-7 text-gray-800"
       />
 

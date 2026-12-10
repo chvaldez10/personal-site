@@ -14,11 +14,11 @@ export default async function TechFinds() {
       <div className={styles.inner}>
         <div className={styles.splitHeading}>
           <h2 id="tools-heading" className={styles.sectionTitle}>
-            Tools I use every day
+            Tools I keep coming back to
           </h2>
           <p className={styles.sectionCopy}>
-            The apps and tools I reach for when I’m building, testing, or
-            figuring something out.
+            What I open to build something, try an idea with AI, or figure out
+            what broke.
           </p>
         </div>
         {logos?.length ? (
@@ -26,7 +26,7 @@ export default async function TechFinds() {
         ) : (
           <p className={styles.empty}>
             {logos
-              ? "I haven’t added any tools here yet."
+              ? "I haven't added any tools here yet."
               : "My tools are temporarily unavailable. Please try again later."}
           </p>
         )}

@@ -1,6 +1,6 @@
 ---
 name: frontend-writing
-description: Build or substantially revise UI in this personal site, including layouts, forms, navigation, and visual fixes. Use for frontend work where composition or rendered appearance matters; skip trivial copy edits.
+description: Build or revise this personal site's interface when layout or rendered behavior can change, including copy edits that affect wrapping or spacing. Skip trivial copy edits.
 ---
 
 # Frontend writing
@@ -9,8 +9,8 @@ Follow the [project guidance](../../../AGENTS.md) and apply its preservation che
 
 ## Establish the design and behavior
 
-- Identify the route, the user's primary task, and what success looks like. For an existing screen, note what must survive the change, such as filters, selection, keyboard focus, or loading, empty, and error states. Preserve visuals and behavior in a code-only refactor.
-- Read the target component and its parent. Find a comparable interaction in the app and inspect its primitives, variants, styles, and breakpoints. Check inherited colors and transparent surfaces before changing shared styles. For a visual fix or substantial refactor, capture the rendered baseline when practical.
+- Identify the route, the user's task, and what must stay usable. For layout work, name the affected boundaries and what should hold at each size. For example, a viewport-height hero may fill the space below the header and grow with its content, with its controls reachable at every size. Preserve visuals and behavior in a code-only refactor.
+- Read the target component and its parent. Find a comparable interaction and inspect the relevant styles and breakpoints. Check inherited colors and transparent surfaces before changing shared styles. When a change can affect layout, capture the relevant browser baseline before editing if available. Include copy changes that remove visible text or can change wrapping in a heading, label, or button.
 
 ## Build the complete interaction
 
@@ -22,7 +22,7 @@ Follow the [project guidance](../../../AGENTS.md) and apply its preservation che
 ## Verify in the browser
 
 - Run `pnpm dev:web` from `chvaldez10/` for a focused frontend check. It uses the shared Convex deployment. Keep routine checks read-only there. Use the existing local fixture for supported scenarios that need controlled failures or data. [App commands](../../../chvaldez10/README.md#commands)
-- For meaningful layout or shared-control changes, check desktop and short-phone widths, such as 1280 × 800 and 360 × 640. Compare the same route and state before and after for existing UI, or compare a new screen to the established pattern. Check clipping, overflow, contrast, reading order, and action reachability with real content. Exercise the full affected flow with the keyboard and confirm the visible outcome.
+- For layout or shared-control changes, check desktop and a short phone, such as 1280 × 800 and 360 × 640. Include a taller phone, such as 390 × 844, when sizing depends on viewport height. Compare the same route, viewport, and state with the baseline. Check the edited area and adjacent sections for clipping and horizontal overflow. Verify the intended sizes, contrast, reading order, and action reachability with real content. Exercise the affected flow with the keyboard and confirm the visible result.
 - Match the failure check to the change. For image fixes, check successful loads and an intentionally failed request on first render. For motion, check both ordinary and reduced motion, including how controls and focus behave. Playwright defaults to reduced motion here. For WebGL, also check the fallback with WebGL disabled.
 - Use `pnpm test:e2e` for affected existing browser scenarios or bugs that only reproduce in the production build, such as a hydration failure. Inspect relevant tests and fixtures when altering a covered interaction. Check visible outcomes and use roles and accessible names where they describe the UI. Confirm whether a failing test exposes a regression or an obsolete expectation before changing it. [Playwright spec](../../../chvaldez10/tests/browser/site.spec.ts)
 - Run the code checks in `AGENTS.md`. In the handoff, name the route, viewport, interaction, and result you verified. When browser access is unavailable, inspect the affected code and report which behaviors remain unverified.

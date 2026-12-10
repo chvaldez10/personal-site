@@ -10,21 +10,19 @@ export default function AboutMeJumbotron3D() {
       <WorkbenchPreview
         intro={
           <div className={styles.intro}>
-            <p className={styles.eyebrow}>Software QA Analyst</p>
             <h1 id="about-heading">
               I&apos;m <span>Christian.</span>
             </h1>
             <p className={styles.description}>
-              I like making useful things. I build, test, and improve ideas as I
-              go. Welcome to my workspace.
+              I tried AI. Now I have more to test.
             </p>
           </div>
         }
       >
         <div className={styles.contact}>
           <Button asChild size="lg" className={styles.primary}>
-            <a href="#tech-finds">
-              Explore the workspace <ArrowDown aria-hidden="true" />
+            <a href="#projects">
+              See my projects <ArrowDown aria-hidden="true" />
             </a>
           </Button>
           <div className={styles.introLinks}>

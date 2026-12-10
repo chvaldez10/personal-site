@@ -11,17 +11,17 @@ const steps = [
   {
     id: "sketch",
     label: "Sketch",
-    note: "I sketch the idea before I get attached to the details.",
+    note: "This is usually where I say, 'It should be pretty simple.'",
   },
   {
     id: "build",
     label: "Build",
-    note: "I build a version I can actually use, then improve it.",
+    note: "I make just enough of it to see if the idea works.",
   },
   {
     id: "test",
     label: "Test",
-    note: "I test the details, learn from using it, and keep improving.",
+    note: "I click things in the order nobody's supposed to.",
   },
 ] as const;
 
