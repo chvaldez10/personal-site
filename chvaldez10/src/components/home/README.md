@@ -1,6 +1,6 @@
 # Home sections
 
-`src/app/(main)/page.tsx` composes the active sections exported from `index.tsx`.
+`src/app/(main)/page.tsx` imports each active home section directly.
 
 ## Layout
 
@@ -9,4 +9,4 @@ Keep scene-specific styling in its CSS module.
 
 ## Retained explorations
 
-`MainHeader`, `ProcessCardStack`, `ThermalTicket`, `HeroStack`, and `BreadCrumbWithChangingContainers` are not mounted on the current home page. They remain available as references rather than alternate shared UI components.
+`MainHeader`, `ThermalTicket`, `HeroStack`, and `BreadCrumbWithChangingContainers` are not mounted on the current home page. They remain available as references rather than alternate shared UI components.

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { scroller } from "react-scroll";
 import { RiMenu5Fill } from "react-icons/ri";
 import { Button } from "@/components/ui/buttons/button";
@@ -15,6 +16,15 @@ import {
 } from "@/components/ui/sheet";
 import { navlinks } from "@/constants/navlinks";
 import styles from "./navbar.module.css";
+
+function subscribeScroll(notify: () => void) {
+  window.addEventListener("scroll", notify, { passive: true });
+  return () => window.removeEventListener("scroll", notify);
+}
+
+function isScrolled() {
+  return window.scrollY > 0;
+}
 
 function NavbarLogo() {
   return (
@@ -36,6 +46,13 @@ function NavbarLogo() {
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
+  const scrolled = useSyncExternalStore(
+    subscribeScroll,
+    isScrolled,
+    () => false,
+  );
+  const overEntrance = pathname === "/" && !scrolled;
   function scrollToSection(
     event: { preventDefault: () => void },
     section: string,
@@ -48,10 +65,17 @@ export default function Navbar() {
     scroller.scrollTo(section, { smooth: true, duration, offset: -80 });
   }
   return (
-    <header className="fixed top-0 z-50 flex h-20 w-full shrink-0 items-center border-b border-orange-100/80 bg-[#fffaf1]/90 px-4 shadow-sm shadow-orange-950/5 backdrop-blur-md md:px-6">
+    <header
+      data-over-entrance={overEntrance}
+      className={`${styles.navbar} fixed top-0 z-50 flex h-20 w-full shrink-0 items-center border-b border-orange-100/80 bg-[#fffaf1]/90 px-4 shadow-sm shadow-orange-950/5 backdrop-blur-md md:px-6`}
+    >
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetTrigger asChild>
-          <Button variant="outline" size="icon" className="md:hidden">
+          <Button
+            variant="outline"
+            size="icon"
+            className={`${styles.mobileTrigger} md:hidden`}
+          >
             <RiMenu5Fill className="h-6 w-6" aria-hidden="true" />
             <span className="sr-only">Toggle navigation menu</span>
           </Button>

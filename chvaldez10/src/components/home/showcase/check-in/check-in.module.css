@@ -1,0 +1,487 @@
+.hero {
+  --ink: #fff8f4;
+  --muted: #eadcda;
+  --accent: #ff9ba4;
+  --admitted: #b7f7cd;
+  --gutter: clamp(1.125rem, 5vw, 5.5rem);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 1fr);
+  align-items: end;
+  gap: 2rem;
+  min-height: 100svh;
+  margin-top: calc(-1 * var(--studio-nav-height, 5rem));
+  padding: calc(var(--studio-nav-height, 5rem) + 0.75rem) var(--gutter)
+    clamp(2rem, 5vw, 4.25rem);
+  background: #191014;
+  color: var(--ink);
+}
+
+.view {
+  --position: 50%;
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+
+.view[data-ready="true"] {
+  cursor: grab;
+}
+
+.view[data-ready="true"]:active {
+  cursor: grabbing;
+}
+
+.view:focus-visible {
+  outline: 2px solid #ffd4d4;
+  outline-offset: -5px;
+}
+
+.still,
+.poster,
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.still,
+.poster {
+  transform: scale(1.035);
+}
+
+.still {
+  background-position: var(--position) center;
+  background-size: cover;
+}
+
+.poster {
+  object-fit: cover;
+  object-position: var(--position) center;
+}
+
+.canvas {
+  visibility: hidden;
+}
+
+.view[data-ready="true"] .canvas {
+  visibility: visible;
+}
+
+.fallbackLights {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.035);
+  pointer-events: none;
+}
+
+.fallbackPhoto {
+  /* Match the photograph's cover crop so the beams stay behind the doors. */
+  position: absolute;
+  top: 50%;
+  left: var(--position);
+  width: max(100%, 177.69cqh);
+  aspect-ratio: 1672 / 941;
+  transform: translate(calc(-1 * var(--position)), -50%);
+}
+
+.fallbackDoorway {
+  position: absolute;
+  top: 16.7%;
+  left: 58.8%;
+  width: 21.8%;
+  height: 23.9%;
+  overflow: hidden;
+}
+
+.fallbackDoorway::before,
+.fallbackDoorway::after {
+  content: "";
+  position: absolute;
+  top: 18%;
+  width: 36%;
+  height: 95%;
+  margin-inline-start: -18%;
+  transform-origin: top center;
+  clip-path: polygon(49% 0, 51% 0, 100% 100%, 0 100%);
+  animation: sweep-beam 3.7s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+.fallbackDoorway::before {
+  --from: -54deg;
+  --to: -15deg;
+  left: 11%;
+  background: radial-gradient(ellipse at 50% 49%, #ff404b98, transparent 72%);
+}
+
+.fallbackDoorway::after {
+  --from: 10deg;
+  --to: 48deg;
+  top: 8%;
+  left: 89%;
+  background: radial-gradient(ellipse at 50% 47%, #fff5eb78, transparent 72%);
+  animation-delay: -1.5s;
+}
+
+@keyframes sweep-beam {
+  from {
+    transform: rotate(var(--from));
+  }
+  to {
+    transform: rotate(var(--to));
+  }
+}
+
+.fallbackLights[data-playing="true"] .fallbackDoorway::before,
+.fallbackLights[data-playing="true"] .fallbackDoorway::after {
+  animation-play-state: running;
+}
+
+.view::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #0b080b8c, transparent 6rem),
+    linear-gradient(90deg, #0b080bd9, #150d1080 27%, transparent 60%),
+    linear-gradient(0deg, #0c080bd9, transparent 53%);
+}
+
+.intro,
+.admission {
+  position: relative;
+  z-index: 1;
+}
+
+.intro {
+  max-width: 41rem;
+}
+
+.intro h1 {
+  margin: 0 0 0.85rem;
+  color: var(--ink);
+  font-family: var(--font-archivo-black), "Arial Black", sans-serif;
+  font-size: clamp(3rem, 7.3vw, 7.65rem);
+  font-weight: 900;
+  letter-spacing: -0.073em;
+  line-height: 0.94;
+}
+
+.intro h1 span {
+  color: var(--accent);
+}
+
+.role,
+.description {
+  margin: 0.3rem 0;
+  font-size: clamp(1rem, 1.45vw, 1.28rem);
+}
+
+.role {
+  font-weight: 700;
+}
+
+.description {
+  color: var(--muted);
+}
+
+.primary,
+.scan,
+.enter {
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 750;
+}
+
+.primary {
+  margin-top: 1.3rem;
+  background: #fff5ed;
+  color: #25171c;
+}
+
+.primary:hover {
+  background: #ffdfd7;
+  color: #25171c;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+  margin-top: 0.55rem;
+}
+
+.actions a,
+.actions button {
+  height: auto;
+  min-height: 2.75rem;
+  padding: 0;
+  border-radius: 0.25rem;
+  color: #f7e8e5;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.actions a:hover,
+.actions button:hover {
+  color: #ffc0c2;
+}
+
+.admission {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-self: end;
+  width: min(100%, 14.5rem);
+  margin-inline-end: calc(1.125rem - var(--gutter));
+  gap: 0.55rem;
+  pointer-events: none;
+}
+
+.admission > :is(.pass, .result, .viewControls) {
+  pointer-events: auto;
+}
+
+.pass {
+  width: min(100%, 10rem);
+  padding: 0.45rem;
+  transform: rotate(5deg);
+  transform-origin: bottom right;
+  border: 1px solid #a07179;
+  border-radius: 1.5rem;
+  background: #130e12;
+  box-shadow: 0 15px 40px #070307b0;
+}
+
+.passScreen {
+  padding: 0.8rem;
+  border-radius: 1.18rem;
+  background: #252024;
+}
+
+.passHeading {
+  margin: 0;
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.passCode {
+  display: block;
+  width: 4.6rem;
+  height: 4.6rem;
+  margin: 0.65rem auto;
+  padding: 0.5rem;
+  border-radius: 0.35rem;
+  background: #fff7f0;
+  color: #1b1519;
+}
+
+.scan {
+  width: 100%;
+  height: auto;
+  padding: 0.45rem 0.25rem;
+  background: var(--accent);
+  color: #2f0d19;
+  font-size: 0.83rem;
+  line-height: 1.15;
+  white-space: normal;
+}
+
+.scan:hover {
+  background: #ffd2d6;
+  color: #2f0d19;
+}
+
+.viewControls {
+  display: flex;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0.15rem;
+  border: 1px solid #e7c6c04d;
+  border-radius: 999px;
+  background: #160e13e8;
+}
+
+.viewControls button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  color: #fbede8;
+}
+
+.viewControls button:hover {
+  background: #683742;
+  color: #fbede8;
+}
+
+.enter {
+  width: 100%;
+  justify-content: space-between;
+  margin-block: 0.35rem 0.7rem;
+  padding-inline: 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--admitted);
+  color: #142720;
+}
+
+.enter:hover {
+  background: #e2ffe9;
+  color: #142720;
+}
+
+.result {
+  width: 100%;
+  padding: 0.9rem;
+  border: 1px solid #921e3280;
+  border-radius: 1rem;
+  background: #191014f5;
+  box-shadow: 0 10px 38px #0008;
+  font-size: 0.9rem;
+}
+
+.resultHeading {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0 0 0.32rem;
+  color: var(--admitted);
+  font-size: 1.08rem;
+  font-weight: 750;
+}
+
+.resultHeading svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.result p {
+  margin: 0 0 0.65rem;
+  padding-top: 0.63rem;
+  border-top: 1px solid #edb7bf29;
+  color: var(--muted);
+  line-height: 1.36;
+}
+
+.answers {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.answers button {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  height: auto;
+  padding: 0.4rem 0.55rem;
+  border-color: #89565b;
+  border-radius: 0.4rem;
+  background: #2c1b23;
+  color: #fff2ed;
+  text-align: left;
+  white-space: normal;
+}
+
+.answers button:hover,
+.answers button[aria-pressed="true"] {
+  border-color: #f8b9bd;
+  background: #f8b9bd;
+  color: #2f0d19;
+}
+
+.feedback:not(:empty) {
+  display: block;
+  margin-top: 0.5rem;
+  line-height: 1.35;
+}
+
+.retry {
+  min-height: 2.75rem;
+  padding-inline: 0;
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.hero :is(button, a):focus-visible {
+  outline: 2px solid #ffd4d4;
+  outline-offset: 3px;
+}
+
+@media (min-width: 701px) and (max-aspect-ratio: 5 / 4) {
+  .view {
+    --position: 66%;
+  }
+}
+
+@media (max-width: 700px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 1.5rem;
+    padding-block: calc(var(--studio-nav-height, 5rem) + 1rem) 1rem;
+  }
+
+  .view {
+    --position: 86%;
+  }
+
+  .view::after {
+    background: linear-gradient(
+      180deg,
+      #110809d9,
+      #170b1090 27%,
+      transparent 54%,
+      #1108095e
+    );
+  }
+
+  .intro h1 {
+    margin-bottom: 0.45rem;
+    font-size: clamp(2.35rem, 11vw, 4rem);
+  }
+
+  .primary {
+    margin-top: 0.62rem;
+  }
+
+  .actions {
+    margin-top: 0.1rem;
+  }
+
+  .admission {
+    align-items: flex-start;
+    width: min(100%, 13.6rem);
+    margin-top: clamp(0.75rem, 3svh, 2rem);
+    margin-inline-end: 0;
+  }
+
+  .pass {
+    width: 8.7rem;
+    transform: none;
+  }
+
+  .passScreen {
+    padding: 0.65rem;
+  }
+
+  .passCode {
+    width: 3.8rem;
+    height: 3.8rem;
+    margin: 0.5rem auto;
+  }
+
+  .hero:has(.result) .admission {
+    margin-top: 0;
+  }
+}

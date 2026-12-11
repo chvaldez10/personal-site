@@ -50,3 +50,27 @@
 .clientNavbar:hover span {
   transform: translate3d(-300%, 0, 0);
 }
+
+.navbar[data-over-entrance="true"] {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.navbar[data-over-entrance="true"] .clientNavbar {
+  --brand-primary-300: #ffbec0;
+  color: #fff8f4;
+  text-shadow: 0 1px 5px #100608;
+}
+
+.navbar[data-over-entrance="true"] .mobileTrigger {
+  border-color: #f9d9da80;
+  background: #1e1319aa;
+  color: #fff8f4;
+}
+
+.navbar[data-over-entrance="true"] .mobileTrigger:hover {
+  background: #452532e0;
+  color: #fff8f4;
+}
