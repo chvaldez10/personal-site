@@ -1,3 +1,13 @@
+import { floorArrows } from "./scenario";
+
+const arrowLights = floorArrows
+  .map(({ left, top, width, height }, index) => {
+    const center = `vec2(${(left / 100).toFixed(3)}, ${(1 - top / 100).toFixed(3)})`;
+    const size = `vec2(${(width / 200).toFixed(3)}, ${(height / 200).toFixed(3)})`;
+    return `smoothstep(${index}.0, ${index + 1}.0, floorProgress) * floorArrow(point, ${center}, ${size})`;
+  })
+  .join("\n      + ");
+
 export const venueVertex = `
   varying vec2 imageUv;
 
@@ -10,7 +20,8 @@ export const venueVertex = `
 export const venueFragment = `
   uniform sampler2D photograph;
   uniform float elapsed;
-  uniform bool admitted;
+  uniform float floorProgress;
+  uniform float edgeBlend;
   varying vec2 imageUv;
 
   float beam(vec2 point, vec2 source, vec2 target) {
@@ -58,18 +69,45 @@ export const venueFragment = `
   }
 
   vec3 admissionLights(vec2 point) {
-    if (!admitted || point.x < 0.695 || point.x > 0.757
+    if (floorProgress <= 0.0 || point.x < 0.695 || point.x > 0.757
         || point.y < 0.38 || point.y > 0.595) return vec3(0.0);
-    float path = floorArrow(point, vec2(0.722, 0.413), vec2(0.014, 0.010));
-    path += floorArrow(point, vec2(0.723, 0.486), vec2(0.011, 0.008));
-    path += floorArrow(point, vec2(0.722, 0.564), vec2(0.008, 0.006));
+    float path = ${arrowLights};
     return path * vec3(0.13, 0.55, 0.30);
   }
 
   void main() {
     vec3 scene = texture2D(photograph, imageUv).rgb;
     scene += stageLight(imageUv) + admissionLights(imageUv);
-    gl_FragColor = vec4(scene, 1.0);
+    vec2 margin = min(imageUv, 1.0 - imageUv);
+    float edge = smoothstep(0.0, 0.095, margin.x)
+      * smoothstep(0.0, 0.13, margin.y);
+    gl_FragColor = vec4(scene, mix(1.0, edge, edgeBlend));
+    #include <colorspace_fragment>
+  }
+`;
+
+export const panoramaVertex = `
+  varying vec3 direction;
+
+  void main() {
+    direction = position;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+export const panoramaFragment = `
+  uniform sampler2D panorama;
+  uniform float heading;
+  varying vec3 direction;
+
+  void main() {
+    vec3 ray = normalize(direction);
+    float longitude = atan(ray.x, -ray.z) - heading;
+    // Match the doorway's apparent width where the panorama meets the photo.
+    longitude += 0.85 * clamp(longitude, -0.7, 0.7);
+    float latitude = asin(ray.y);
+    vec2 uv = vec2(fract(0.55 + longitude / 6.2831853), 0.5 + latitude / 3.1415927);
+    gl_FragColor = texture2D(panorama, uv);
     #include <colorspace_fragment>
   }
 `;

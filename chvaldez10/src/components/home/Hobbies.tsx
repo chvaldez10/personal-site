@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ChevronsRight } from "lucide-react";
 import styles from "./studio.module.css";
 
 const hobbies = [
@@ -56,7 +56,7 @@ export default function Hobbies() {
                 <p>{description}</p>
               </div>
               <span className={styles.hobbyArrow}>
-                <ArrowUpRight aria-hidden="true" />
+                <ChevronsRight aria-hidden="true" />
               </span>
             </Link>
           ))}

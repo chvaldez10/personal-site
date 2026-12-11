@@ -1,9 +1,9 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useRef, type RefObject } from "react";
+import { lazy, Suspense, useEffect, useRef, type RefObject } from "react";
 import { MathUtils, PerspectiveCamera } from "three";
-import { BoxOfficeModel, WorkbenchModel } from "./ShowcaseModels";
+import { BoxOfficeModel } from "./ShowcaseModels";
 import type {
   ScenePreviewProps,
   WorkbenchLook,
@@ -16,6 +16,8 @@ type SceneProps = ScenePreviewProps & {
   nearby: boolean;
   onReady: (ready: boolean) => void;
 };
+
+const WorkbenchModel = lazy(() => import("./WorkbenchModel"));
 
 const mobileWorkbenchAngles = {
   sketch: { yaw: -0.43, pitch: 0 },
@@ -293,12 +295,14 @@ export default function ShowcaseCanvas(props: SceneProps) {
         <planeGeometry args={[28, 28]} />
         <shadowMaterial transparent opacity={0.16} />
       </mesh>
-      <CameraMotion {...props} />
-      {props.kind === "workbench" ? (
-        <WorkbenchModel selected={props.selected} />
-      ) : (
-        <BoxOfficeModel show={props.show} printCount={props.printCount} />
-      )}
+      <Suspense fallback={null}>
+        <CameraMotion {...props} />
+        {props.kind === "workbench" ? (
+          <WorkbenchModel selected={props.selected} />
+        ) : (
+          <BoxOfficeModel show={props.show} printCount={props.printCount} />
+        )}
+      </Suspense>
     </Canvas>
   );
 }

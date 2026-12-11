@@ -1,7 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, ChevronsUp, RotateCcw } from "lucide-react";
+import {
+  ArrowDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsUp,
+  RotateCcw,
+} from "lucide-react";
 import {
   lazy,
   Suspense,
@@ -21,14 +27,19 @@ import EventDetails from "./EventDetails";
 import styles from "./check-in.module.css";
 import still from "./entrance-still.json";
 import {
+  entranceStepDuration,
+  floorArrows,
   scanDuration,
   venueImage,
   type ScanState,
-  type Sign,
-  type VenueView,
+  type VenueCamera,
 } from "./scenario";
 
 const CheckInCanvas = lazy(() => import("./CheckInCanvas"));
+const lookStep = 0.12;
+const maxPanLead = 0.14;
+const panResponse = 13;
+const panSpeed = 0.6;
 
 const viewActions = [
   { label: "Look left", Icon: ChevronLeft, direction: -1 },
@@ -36,13 +47,40 @@ const viewActions = [
   { label: "Look right", Icon: ChevronRight, direction: 1 },
 ] as const;
 
-export default function CheckInPreview({ children }: { children: ReactNode }) {
+function clampLook(angle: number, displayed: number) {
+  return Math.max(
+    -1,
+    displayed - maxPanLead,
+    Math.min(1, displayed + maxPanLead, angle),
+  );
+}
+
+function easeView(current: number, target: number, delta: number) {
+  const remaining = target - current;
+  if (Math.abs(remaining) < 0.0005) return target;
+  const movement = remaining * (1 - Math.exp(-panResponse * delta));
+  const limit = panSpeed * delta;
+  return current + Math.max(-limit, Math.min(limit, movement));
+}
+
+export default function CheckInPreview({
+  intro,
+  actions,
+}: {
+  intro: ReactNode;
+  actions: ReactNode;
+}) {
   const [scanState, setScanState] = useState<ScanState>("ready");
-  const [choice, setChoice] = useState<Sign | null>(null);
+  const [entranceStep, setEntranceStep] = useState(0);
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [contextLost, setContextLost] = useState(false);
-  const viewTarget = useRef<VenueView>({ x: 0, y: 0 });
+  const viewAngles = useRef<VenueCamera>({
+    target: { x: 0, y: 0 },
+    displayed: { x: 0, y: 0 },
+  });
+  const canvasLayer = useRef<HTMLDivElement>(null);
+  const resetFade = useRef<Animation | null>(null);
   const scanButton = useRef<HTMLButtonElement>(null);
   const enterLink = useRef<HTMLAnchorElement>(null);
   const entryTrack = useRef<HTMLDivElement>(null);
@@ -60,10 +98,22 @@ export default function CheckInPreview({ children }: { children: ReactNode }) {
     useWebGLPreview({ trackVisibility: true, rootMargin: "-81px 0px 0px" });
 
   const scanned = scanState === "admitted";
+  const visibleFloorArrows = Math.min(entranceStep, floorArrows.length);
+  const entranceOpen = scanned && entranceStep > floorArrows.length;
   const showFallbackLights = !ready && (failed || contextLost || imageFailed);
+
+  const advanceView = useCallback((delta: number) => {
+    const { target, displayed } = viewAngles.current;
+    displayed.x = easeView(displayed.x, target.x, delta);
+    displayed.y = easeView(displayed.y, target.y, delta);
+    return displayed;
+  }, []);
 
   const reportFrame = useCallback(
     (usable: boolean) => {
+      if (!usable) {
+        entryTrack.current?.parentElement?.removeAttribute("data-offscreen");
+      }
       onReady(usable);
       setContextLost(!usable);
     },
@@ -71,27 +121,52 @@ export default function CheckInPreview({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    if (scanned) {
-      enterLink.current?.focus({ preventScroll: true });
+    if (entranceOpen) {
+      const link = enterLink.current;
+      const active = document.activeElement;
+      if (
+        link &&
+        !entranceAnimations.current.length &&
+        (active === document.body || link.closest("section")?.contains(active))
+      ) {
+        link.focus({ preventScroll: true });
+      }
     } else if (restoreScanFocus.current) {
       restoreScanFocus.current = false;
       scanButton.current?.focus({ preventScroll: true });
     }
-  }, [scanned]);
+  }, [entranceOpen, scanState]);
 
   useEffect(() => {
     if (scanState !== "scanning") return;
-    const timer = window.setTimeout(
-      () => setScanState("admitted"),
-      scanDuration,
-    );
+    const timer = window.setTimeout(() => {
+      setScanState("admitted");
+      setEntranceStep(1);
+    }, scanDuration);
     return () => window.clearTimeout(timer);
   }, [scanState]);
 
   useEffect(() => {
+    if (!scanned || entranceOpen) return;
+    const timer = window.setTimeout(
+      () => setEntranceStep(entranceStep + 1),
+      entranceStepDuration,
+    );
+    return () => window.clearTimeout(timer);
+  }, [entranceOpen, entranceStep, scanned]);
+
+  useEffect(() => {
     const animations = entranceAnimations.current;
-    return () =>
+    function cancelEntrance() {
       animations.splice(0).forEach((animation) => animation.cancel());
+    }
+
+    window.addEventListener("popstate", cancelEntrance);
+    return () => {
+      window.removeEventListener("popstate", cancelEntrance);
+      cancelEntrance();
+      resetFade.current?.cancel();
+    };
   }, []);
 
   function usePhoto(event: SyntheticEvent<HTMLImageElement>) {
@@ -112,12 +187,12 @@ export default function CheckInPreview({ children }: { children: ReactNode }) {
     }
     if (entranceAnimations.current.length) return;
     restoreScanFocus.current = true;
-    setChoice(null);
+    setEntranceStep(0);
     setScanState("ready");
     resetView();
   }
 
-  async function enterSite(event: MouseEvent<HTMLAnchorElement>) {
+  async function transitionToSection(event: MouseEvent<HTMLAnchorElement>) {
     if (
       event.button !== 0 ||
       event.metaKey ||
@@ -136,6 +211,7 @@ export default function CheckInPreview({ children }: { children: ReactNode }) {
     event.preventDefault();
     const animations = entranceAnimations.current;
     if (animations.length) return;
+    stopPanning();
 
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const duration = reduce ? 340 : 500;
@@ -145,32 +221,50 @@ export default function CheckInPreview({ children }: { children: ReactNode }) {
     );
     animations.push(departure);
 
+    let approach: Animation | undefined;
     if (frame.current) {
       const stage = frame.current.getBoundingClientRect();
-      const entrance = event.currentTarget.getBoundingClientRect();
-      const originX = entrance.left + entrance.width / 2 - stage.left;
-      const originY = entrance.top + entrance.height / 2 - stage.top;
+      const gate = enterLink.current;
+      const entrance =
+        gate && getComputedStyle(gate).position === "absolute"
+          ? gate.getBoundingClientRect()
+          : null;
+      const originX = entrance
+        ? entrance.left + entrance.width / 2 - stage.left
+        : stage.width * 0.55;
+      const originY = entrance
+        ? entrance.top + entrance.height / 2 - stage.top
+        : stage.height * 0.5;
       const transformOrigin = `${originX}px ${originY}px`;
-      animations.push(
-        frame.current.animate(
-          [
-            { transform: "scale(1)", transformOrigin },
-            {
-              transform: reduce ? "scale(1.06)" : "scale(1.42)",
-              transformOrigin,
-            },
-          ],
-          { duration, easing: "ease-in", fill: "both" },
-        ),
+      approach = frame.current.animate(
+        [
+          { transform: "scale(1)", transformOrigin },
+          {
+            transform: reduce ? "scale(1.02)" : "scale(1.12)",
+            transformOrigin,
+          },
+        ],
+        { duration, easing: "ease-in", fill: "both" },
       );
+      animations.push(approach);
     }
 
     try {
       await departure.finished;
+      approach?.cancel();
       if (window.location.hash !== hash)
         window.history.pushState(null, "", hash);
-      destination.scrollIntoView({ behavior: "instant", block: "start" });
       destination.focus({ preventScroll: true });
+      const scrollPadding = Number.parseFloat(
+        getComputedStyle(document.documentElement).scrollPaddingTop,
+      );
+      window.scrollTo({
+        top:
+          window.scrollY +
+          destination.getBoundingClientRect().top -
+          (scrollPadding || 0),
+        behavior: "instant",
+      });
 
       const arrival = curtain.animate([{ opacity: 1 }, { opacity: 0 }], {
         duration: reduce ? 200 : 320,
@@ -188,30 +282,88 @@ export default function CheckInPreview({ children }: { children: ReactNode }) {
     }
   }
 
-  function resetView() {
-    viewTarget.current = { x: 0, y: 0 };
+  function stopPanning() {
+    const { target, displayed } = viewAngles.current;
+    target.x = displayed.x;
+    target.y = displayed.y;
+  }
+
+  async function resetView() {
+    if (resetFade.current) return;
+    stopPanning();
+    const { displayed, target } = viewAngles.current;
+    const layer = canvasLayer.current;
+
+    function centerView() {
+      displayed.x = target.x = 0;
+      displayed.y = target.y = 0;
+    }
+
+    if (!ready || !layer?.animate || (!displayed.x && !displayed.y)) {
+      centerView();
+      return;
+    }
+
+    // The still photo behind the canvas already shows the centered entrance.
+    const fadeOut = layer.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 120,
+      easing: "ease-out",
+      fill: "both",
+    });
+    resetFade.current = fadeOut;
+    try {
+      await fadeOut.finished;
+      centerView();
+      const fadeIn = layer.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 160,
+        easing: "ease-in-out",
+        fill: "both",
+      });
+      resetFade.current = fadeIn;
+      fadeOut.cancel();
+      await fadeIn.finished;
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        throw error;
+      }
+    } finally {
+      resetFade.current?.cancel();
+      resetFade.current = null;
+    }
+  }
+
+  function resetAfterTouch(event: PointerEvent<HTMLButtonElement>) {
+    if (
+      event.pointerType === "touch" &&
+      event.currentTarget.contains(
+        document.elementFromPoint(event.clientX, event.clientY),
+      )
+    ) {
+      resetView();
+    }
   }
 
   function look(x: number, y = 0) {
-    const target = viewTarget.current;
-    target.x = Math.max(-1, Math.min(1, target.x + x));
-    target.y = Math.max(-1, Math.min(1, target.y + y));
+    if (resetFade.current || entranceAnimations.current.length) return;
+    const { target, displayed } = viewAngles.current;
+    target.x = clampLook(target.x + x, displayed.x);
+    target.y = clampLook(target.y + y, displayed.y);
   }
 
   function useKeys(event: KeyboardEvent<HTMLDivElement>) {
     if (!ready) return;
     switch (event.key) {
       case "ArrowLeft":
-        look(-0.4);
+        look(-lookStep);
         break;
       case "ArrowRight":
-        look(0.4);
+        look(lookStep);
         break;
       case "ArrowUp":
-        look(0, 0.4);
+        look(0, lookStep);
         break;
       case "ArrowDown":
-        look(0, -0.4);
+        look(0, -lookStep);
         break;
       case "Home":
         resetView();
@@ -223,12 +375,15 @@ export default function CheckInPreview({ children }: { children: ReactNode }) {
   }
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
-    if (!ready || !event.isPrimary || event.button !== 0) return;
+    if (!ready || resetFade.current || !event.isPrimary || event.button !== 0)
+      return;
+    const { clientWidth, clientHeight } = event.currentTarget;
+    const scale = 0.85 / Math.max(1, Math.min(clientWidth, clientHeight));
     drag.current = {
       id: event.pointerId,
       x: event.clientX,
       y: event.clientY,
-      scale: 4 / event.currentTarget.clientHeight,
+      scale,
       moved: false,
     };
   }
@@ -240,26 +395,34 @@ export default function CheckInPreview({ children }: { children: ReactNode }) {
     const y = event.clientY - pointer.y;
     const touch = event.pointerType === "touch";
     if (!pointer.moved) {
-      if (Math.hypot(x, y) < 5) return;
-      if (touch && Math.abs(y) >= Math.abs(x)) {
-        drag.current = null;
-        return;
-      }
+      if (Math.hypot(x, y) < (touch ? 8 : 5)) return;
       pointer.moved = true;
+      stopPanning();
       event.currentTarget.setPointerCapture(event.pointerId);
     }
-    look(-x * pointer.scale, touch ? 0 : y * pointer.scale);
+    look(-x * pointer.scale, y * pointer.scale * 0.65);
     pointer.x = event.clientX;
     pointer.y = event.clientY;
   }
 
   function endDrag(event: PointerEvent<HTMLDivElement>) {
-    if (drag.current?.id === event.pointerId) drag.current = null;
+    const pointer = drag.current;
+    if (pointer?.id !== event.pointerId) return;
+    drag.current = null;
+    if (pointer.moved) stopPanning();
   }
 
   return (
     <>
-      {children}
+      <div className={styles.intro}>
+        {intro}
+        <Button asChild size="lg" className={styles.primary}>
+          <a href="#projects" onClick={transitionToSection}>
+            See my projects <ArrowDown aria-hidden="true" />
+          </a>
+        </Button>
+        {actions}
+      </div>
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The venue view supports pointer and keyboard camera controls. */}
       <div
         ref={frame}
@@ -271,7 +434,7 @@ export default function CheckInPreview({ children }: { children: ReactNode }) {
         aria-hidden={!ready}
         aria-label={
           ready
-            ? "Arena entrance. Use arrow keys to look around and Home to reset."
+            ? "Arena entrance. Drag or use arrow keys to look around. Press Home to reset."
             : undefined
         }
         onKeyDown={useKeys}
@@ -283,7 +446,10 @@ export default function CheckInPreview({ children }: { children: ReactNode }) {
             endDrag(event);
         }}
         onPointerCancel={endDrag}
-        onLostPointerCapture={endDrag}
+        onLostPointerCapture={(event) => {
+          // Touch can release the canvas's implicit capture as the view takes over.
+          if (event.target === event.currentTarget) endDrag(event);
+        }}
       >
         <div
           className={styles.still}
@@ -301,26 +467,42 @@ export default function CheckInPreview({ children }: { children: ReactNode }) {
           onLoad={usePhoto}
           onError={() => setImageFailed(true)}
         />
-        {showFallbackLights && (
+        {!ready && (showFallbackLights || visibleFloorArrows > 0) && (
           <div
             className={styles.fallbackLights}
             data-playing={nearby}
             aria-hidden="true"
           >
             <div className={styles.photoBounds}>
-              <div className={styles.fallbackDoorway} />
+              {showFallbackLights && <div className={styles.fallbackDoorway} />}
+              <div className={styles.fallbackPath}>
+                {floorArrows
+                  .slice(0, visibleFloorArrows)
+                  .map(({ left, top, width, height }) => (
+                    <span
+                      key={top}
+                      style={{
+                        left: `${left}%`,
+                        top: `${top}%`,
+                        width: `${width}%`,
+                        height: `${height * 0.775}%`,
+                      }}
+                    />
+                  ))}
+              </div>
             </div>
           </div>
         )}
         {shouldRender && photo && (
-          <div className={styles.canvas} aria-hidden="true">
+          <div ref={canvasLayer} className={styles.canvas} aria-hidden="true">
             <CanvasBoundary onFailure={onFailure}>
               <Suspense fallback={null}>
                 <CheckInCanvas
                   photo={photo}
-                  viewTarget={viewTarget}
+                  advanceView={advanceView}
                   entryTrack={entryTrack}
                   scanState={scanState}
+                  visibleFloorArrows={visibleFloorArrows}
                   animate={ready && nearby}
                   onEnter={() => enterLink.current?.click()}
                   onReady={reportFrame}
@@ -331,26 +513,27 @@ export default function CheckInPreview({ children }: { children: ReactNode }) {
           </div>
         )}
       </div>
-      {scanned && (
-        <div className={styles.entryLayer} data-tracking={ready}>
-          <div ref={entryTrack} className={styles.entryTrack}>
-            <div className={styles.entryCrop}>
-              <div className={styles.photoBounds}>
-                <a
-                  ref={enterLink}
-                  href="#current-work-experience"
-                  className={styles.entryGate}
-                  onClick={enterSite}
-                >
-                  <ChevronsUp aria-hidden="true" />
-                  Enter the site
-                </a>
+      {ready && <div className={styles.scrollEdge} aria-hidden="true" />}
+      <div className={styles.admission}>
+        {entranceOpen && (
+          <div className={styles.entryLayer} data-tracking={ready}>
+            <div ref={entryTrack} className={styles.entryTrack}>
+              <div className={styles.entryCrop}>
+                <div className={styles.photoBounds}>
+                  <a
+                    ref={enterLink}
+                    href="#current-work-experience"
+                    className={styles.entryGate}
+                    onClick={transitionToSection}
+                  >
+                    <ChevronsUp aria-hidden="true" />
+                    Enter the site
+                  </a>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
-      <div className={styles.admission}>
+        )}
         <output className="sr-only">
           {scanned
             ? "Ticket scanned."
@@ -360,10 +543,8 @@ export default function CheckInPreview({ children }: { children: ReactNode }) {
         </output>
         <EventDetails
           scanState={scanState}
-          choice={choice}
           scanButton={scanButton}
           onToggleScan={toggleScan}
-          onChoose={setChoice}
         />
         <fieldset className={styles.viewControls}>
           <legend className="sr-only">Venue view controls</legend>
@@ -375,8 +556,9 @@ export default function CheckInPreview({ children }: { children: ReactNode }) {
               variant="ghost"
               disabled={!ready}
               aria-label={label}
+              onPointerUp={direction === 0 ? resetAfterTouch : undefined}
               onClick={() =>
-                direction === 0 ? resetView() : look(direction * 0.4)
+                direction === 0 ? resetView() : look(direction * lookStep)
               }
             >
               <Icon aria-hidden="true" />

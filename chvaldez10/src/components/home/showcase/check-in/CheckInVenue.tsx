@@ -1,26 +1,49 @@
-import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import {
+  useFrame,
+  useLoader,
+  useThree,
+  type ThreeEvent,
+} from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import {
+  BackSide,
+  ImageLoader,
   MathUtils,
-  type Group,
+  Vector3,
   type MeshBasicMaterial,
   type ShaderMaterial,
 } from "three";
-import { venueFragment, venueVertex } from "./venueLighting";
-import type { ScanState, VenueView } from "./scenario";
+import {
+  panoramaFragment,
+  panoramaVertex,
+  venueFragment,
+  venueVertex,
+} from "./venueLighting";
+import {
+  entrance,
+  getVenueFraming,
+  venueDepth,
+  venueFov,
+  venuePanorama,
+  type ScanState,
+  type VenueView,
+} from "./scenario";
 import { readerGlowTexture, venueTexture } from "./venueTextures";
 
-const photoAspect = 16 / 9;
-const zoom = 1.035;
-const panResponse = 24;
 // Image coordinates, measured from the lower-left corner of the lit reader.
 const reader = { x: 0.814, y: 0.308 };
+// Keep the sign's full tap target in view when the lane pans toward an edge.
+const gateEdgeInset = 64;
+const yawLimit = Math.PI / 2;
+const pitchLimit = Math.PI / 4;
+const viewHeight = 2 * venueDepth * Math.tan(MathUtils.degToRad(venueFov / 2));
 
 export type VenueProps = {
   photo: HTMLImageElement;
-  viewTarget: RefObject<VenueView>;
+  advanceView: (delta: number) => VenueView;
   entryTrack: RefObject<HTMLDivElement | null>;
   scanState: ScanState;
+  visibleFloorArrows: number;
   animate: boolean;
   onEnter: () => void;
   onScan: () => void;
@@ -56,11 +79,36 @@ function ReaderLight({ admitted }: { admitted: boolean }) {
   );
 }
 
+function VenueSurround({ heading }: { heading: number }) {
+  const image = useLoader(ImageLoader, venuePanorama);
+  const panorama = useMemo(() => venueTexture(image), [image]);
+  useEffect(() => () => panorama.dispose(), [panorama]);
+  const uniforms = useMemo(
+    () => ({ panorama: { value: panorama }, heading: { value: heading } }),
+    [panorama, heading],
+  );
+
+  return (
+    <mesh renderOrder={-1}>
+      <sphereGeometry args={[24, 48, 32]} />
+      <shaderMaterial
+        uniforms={uniforms}
+        vertexShader={panoramaVertex}
+        fragmentShader={panoramaFragment}
+        side={BackSide}
+        depthWrite={false}
+        toneMapped={false}
+      />
+    </mesh>
+  );
+}
+
 export default function CheckInVenue({
   photo,
-  viewTarget,
+  advanceView,
   entryTrack,
   scanState,
+  visibleFloorArrows,
   animate,
   onEnter,
   onScan,
@@ -70,52 +118,79 @@ export default function CheckInVenue({
   const texture = useMemo(() => venueTexture(photo), [photo]);
   useEffect(() => () => texture.dispose(), [texture]);
 
-  const scene = useRef<Group>(null);
-  const offset = useRef<VenueView>({ x: 0, y: 0 });
   const elapsed = useRef(0);
+  const projection = useMemo(() => new Vector3(), []);
   const uniforms = useMemo(
     () => ({
       photograph: { value: texture },
       elapsed: { value: 0 },
-      admitted: { value: false },
+      floorProgress: { value: 0 },
+      edgeBlend: { value: 0 },
     }),
     [texture],
   );
   const material = useRef<ShaderMaterial & { uniforms: typeof uniforms }>(null);
 
-  // Mirror the still's object-fit, object-position, and zoom at a neutral view.
-  const fit = Math.max(width / photoAspect, height);
-  const frameWidth = fit * photoAspect * zoom;
-  const frameHeight = fit * zoom;
-  const position = width <= 700 ? 0.86 : width / height <= 1.25 ? 0.66 : 0.5;
-  const centerX = (width - fit * photoAspect) * (position - 0.5) * zoom;
-  const roomX = Math.max(0, (frameWidth - width) / 2 - Math.abs(centerX));
-  const roomY = Math.max(0, (frameHeight - height) / 2);
-  const travelX = Math.min(roomX, width * 0.12);
-  const travelY = Math.min(roomY, height * 0.1);
+  const { centerX, frameWidth, frameHeight } = getVenueFraming(width, height);
+  const units = viewHeight / Math.max(1, height);
+  const entranceX = centerX + (entrance.x - 0.5) * frameWidth;
+  const entranceY = (entrance.y - 0.5) * frameHeight;
+  const heading = Math.atan2(entranceX * units, venueDepth);
 
-  useFrame((_, delta) => {
-    const step = Math.min(delta, 0.035);
-    const target = viewTarget.current;
-    const current = offset.current;
-    current.x = MathUtils.damp(current.x, target.x, panResponse, step);
-    current.y = MathUtils.damp(current.y, target.y, panResponse, step);
-    const panX = -current.x * travelX;
-    const panY = current.y * travelY;
-    scene.current?.position.set(centerX + panX, panY, 0);
+  useFrame(({ camera }, delta) => {
+    const current = advanceView(Math.min(delta, 0.035));
+    camera.rotation.set(
+      current.y * pitchLimit,
+      -current.x * yawLimit,
+      0,
+      "YXZ",
+    );
 
     const gate = entryTrack.current;
     if (gate) {
-      const pan = `${panX.toFixed(1)}px ${(-panY).toFixed(1)}px`;
-      if (gate.style.getPropertyValue("--entry-pan") !== pan) {
-        gate.style.setProperty("--entry-pan", pan);
+      camera.updateMatrixWorld();
+      projection
+        .set(entranceX * units, entranceY * units, -venueDepth)
+        .project(camera);
+      const screenX = (projection.x * 0.5 + 0.5) * width;
+      const screenY = (0.5 - projection.y * 0.5) * height;
+      const visible =
+        projection.z >= -1 &&
+        projection.z <= 1 &&
+        screenX >= 0 &&
+        screenX <= width &&
+        screenY >= 140 &&
+        screenY <= height;
+      gate.parentElement?.toggleAttribute("data-offscreen", !visible);
+      if (visible) {
+        const x = MathUtils.clamp(
+          screenX,
+          gateEdgeInset,
+          width - gateEdgeInset,
+        );
+        const pan = `${(x - width / 2 - entranceX).toFixed(1)}px ${(screenY - height / 2 + entranceY).toFixed(1)}px`;
+        if (gate.style.getPropertyValue("--entry-pan") !== pan) {
+          gate.style.setProperty("--entry-pan", pan);
+        }
       }
     }
 
     if (!material.current) return;
     if (animate) elapsed.current += Math.min(delta, 0.05);
-    material.current.uniforms.elapsed.value = elapsed.current;
-    material.current.uniforms.admitted.value = scanned;
+    const {
+      elapsed: stageTime,
+      floorProgress,
+      edgeBlend,
+    } = material.current.uniforms;
+    stageTime.value = elapsed.current;
+    edgeBlend.value = MathUtils.smoothstep(
+      Math.max(Math.abs(current.x), Math.abs(current.y)),
+      0.008,
+      0.14,
+    );
+    floorProgress.value = animate
+      ? Math.min(visibleFloorArrows, floorProgress.value + delta / 0.1)
+      : visibleFloorArrows;
   });
 
   function pickEntrance(event: ThreeEvent<MouseEvent>) {
@@ -140,18 +215,25 @@ export default function CheckInVenue({
   }
 
   return (
-    <group ref={scene} scale={[frameWidth, frameHeight, 1]}>
-      <mesh onClick={pickEntrance}>
-        <planeGeometry args={[1, 1]} />
-        <shaderMaterial
-          ref={material}
-          uniforms={uniforms}
-          vertexShader={venueVertex}
-          fragmentShader={venueFragment}
-          toneMapped={false}
-        />
-      </mesh>
-      {scanState !== "ready" && <ReaderLight admitted={scanned} />}
-    </group>
+    <>
+      <VenueSurround heading={heading} />
+      <group
+        position={[centerX * units, 0, -venueDepth]}
+        scale={[frameWidth * units, frameHeight * units, 1]}
+      >
+        <mesh onClick={pickEntrance}>
+          <planeGeometry args={[1, 1]} />
+          <shaderMaterial
+            ref={material}
+            uniforms={uniforms}
+            vertexShader={venueVertex}
+            fragmentShader={venueFragment}
+            transparent
+            toneMapped={false}
+          />
+        </mesh>
+        {scanState !== "ready" && <ReaderLight admitted={scanned} />}
+      </group>
+    </>
   );
 }

@@ -3,6 +3,14 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import CheckInVenue, { type VenueProps } from "./CheckInVenue";
+import { venueFov } from "./scenario";
+
+const camera = {
+  fov: venueFov,
+  position: [0, 0, 0] as [number, number, number],
+  near: 0.1,
+  far: 40,
+};
 
 function FirstFrame({ onReady }: { onReady: (ready: boolean) => void }) {
   const gl = useThree((state) => state.gl);
@@ -62,8 +70,7 @@ export default function CheckInCanvas({
 }) {
   return (
     <Canvas
-      orthographic
-      camera={{ position: [0, 0, 4], near: 0.1, far: 10 }}
+      camera={camera}
       frameloop={animate ? "always" : "demand"}
       dpr={[1, 2]}
       gl={{ alpha: false, antialias: false, powerPreference: "low-power" }}

@@ -85,7 +85,7 @@
   min-width: 0;
   overflow: clip;
   border: 1px solid #e7cabb;
-  border-radius: clamp(1rem, 2vw, 1.65rem);
+  border-radius: var(--studio-console-radius);
   background: #fffdf8;
   box-shadow: 0 1.15rem 2.5rem #5e35251a;
 }
@@ -128,7 +128,9 @@
 
 .preview[data-scene="box-office"] {
   min-height: 12rem;
-  background: radial-gradient(ellipse at 56% 51%, #fff3da, #e7a999);
+  background:
+    radial-gradient(ellipse at 87% 0%, #bd395a8c, transparent 51%),
+    radial-gradient(ellipse at 51% 66%, #fff0d5, #e5a291);
 }
 
 .preview[data-scene="workbench"] {
@@ -286,7 +288,9 @@
 }
 
 .experience {
-  background: #f8e1d7;
+  background:
+    radial-gradient(ellipse at 72% 0%, #c958622e, transparent 52%),
+    linear-gradient(180deg, #3c1c25, #e9b5ac 1.8rem, #f8e1d7 6rem, #fff4e9);
 }
 
 .experienceCopy p + p {
@@ -298,6 +302,9 @@
   min-width: 0;
   gap: 0.85rem;
   padding: clamp(0.9rem, 2vw, 1.45rem);
+  border-top: 1px solid #debdb4;
+  background: linear-gradient(155deg, #fffaf4, #fffdf8 62%);
+  box-shadow: inset 0 1px 0 #ffffff;
 }
 
 .showChoices {
@@ -320,11 +327,12 @@
 .showChoices button {
   padding-inline: 0.45rem;
   border-color: #e1b8a6;
+  border-radius: 0.36rem;
 }
 
 .showChoices button[aria-pressed="true"] {
-  border-color: #82374a;
-  background: #82374a;
+  border-color: var(--studio-signal-red);
+  background: var(--studio-signal-red);
   color: white;
 }
 
@@ -342,6 +350,26 @@
   background: #fff5e4;
   color: #472b31;
   animation: slide-ticket 390ms ease-out;
+}
+
+.ticket[data-state="admitted"] {
+  border-color: #84a891;
+  background: #e8f8ed;
+  color: #214738;
+}
+
+.ticket[data-state="admitted"] .ticketLabel {
+  color: #315745;
+}
+
+.ticket[data-state="admitted"] .stub {
+  --barcode: #315745;
+  border-color: #84a891;
+  background: var(--studio-signal-green);
+}
+
+.ticket[data-state="duplicate"] {
+  border-color: var(--studio-signal-red);
 }
 
 .ticket > div {
@@ -384,6 +412,15 @@
   padding-inline: 0.6rem;
 }
 
+.ticketActions button:first-child {
+  background: var(--studio-signal-red);
+  color: #fff7f3;
+}
+
+.ticketActions button:first-child:hover {
+  background: #873340;
+}
+
 .ticketStatus {
   min-height: 2.85em;
   color: #634138;
@@ -402,6 +439,7 @@
 }
 
 .stub {
+  --barcode: #703246;
   display: grid;
   min-width: 3.15rem;
   place-content: center;
@@ -416,9 +454,9 @@
   height: 1.25rem;
   background: repeating-linear-gradient(
     90deg,
-    #703246 0 1px,
+    var(--barcode) 0 1px,
     transparent 1px 3px,
-    #703246 3px 5px,
+    var(--barcode) 3px 5px,
     transparent 5px 7px
   );
 }
@@ -451,6 +489,8 @@
 
   .boxOfficeControls {
     align-content: center;
+    border-top: 0;
+    border-inline-start: 1px solid #debdb4;
   }
 }
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Plus } from "lucide-react";
+import { ChevronsRight, Plus } from "lucide-react";
 import styles from "./studio.module.css";
 
 const skillGroups = [
@@ -111,7 +111,7 @@ export default function ResumeHighlights() {
             </p>
           </div>
           <span>
-            View tutoring <ArrowUpRight size={18} aria-hidden="true" />
+            View tutoring <ChevronsRight size={18} aria-hidden="true" />
           </span>
         </Link>
       </div>

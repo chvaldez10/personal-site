@@ -10,8 +10,8 @@ export default function Home() {
   return (
     <div className={styles.home}>
       <AboutMeJumbotron3D />
-      <TechFinds />
       <CurrentWorkExperience3D />
+      <TechFinds />
       <ResumeHighlights />
       <Projects />
       <Hobbies />

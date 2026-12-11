@@ -6,6 +6,10 @@
   --studio-copy: #644d42;
   --studio-clay: #a13b28;
   --studio-line: #e6cdbd;
+  --studio-signal-red: #a64452;
+  --studio-signal-light: #f5a1a5;
+  --studio-signal-green: #b7f7cd;
+  --studio-console-radius: 0.7rem;
   padding-top: var(--studio-nav-height);
   color: var(--studio-ink);
 }
@@ -84,6 +88,8 @@
   font-weight: 750;
   text-underline-offset: 0.25rem;
   text-decoration: underline;
+  text-decoration-color: var(--studio-signal-red);
+  text-decoration-thickness: 2px;
 }
 
 .toolSection {
@@ -100,9 +106,12 @@
   min-width: 0;
   padding: clamp(0.8rem, 2.2vw, 1.65rem);
   border: 1px solid var(--studio-line);
-  border-radius: 1.2rem;
-  background: #f8eee2;
-  box-shadow: 0 0.42rem #e7c9b3;
+  border-radius: var(--studio-console-radius);
+  background: linear-gradient(145deg, #fff3eb, #f8eee2 56%);
+  box-shadow:
+    inset 0 1px #fffdf8,
+    inset 0 -2px #e6cbbc,
+    0 0.28rem #e6cabb;
 }
 
 .drawerHeader {
@@ -157,11 +166,12 @@
   overflow-x: auto;
   padding: 0.6rem;
   border: 1px solid #e0c3ad;
-  border-radius: 0.8rem;
+  border-radius: 0.44rem;
   background:
     repeating-linear-gradient(0deg, #e4c7ad55 0 1px, transparent 1px 18px),
     #f0dfce;
   overscroll-behavior-inline: contain;
+  box-shadow: inset 0 1px 3px #69443b1c;
   scroll-padding-inline: 0.6rem;
   scrollbar-color: #b17a5b #f0dfce;
   scrollbar-width: thin;
@@ -418,6 +428,9 @@
   color: #843821;
   font-size: 0.9rem;
   font-weight: 800;
+  text-decoration: underline;
+  text-decoration-color: var(--studio-signal-red);
+  text-underline-offset: 0.24rem;
 }
 
 .projectSection {
@@ -565,14 +578,16 @@
   width: 2.75rem;
   height: 2.75rem;
   place-items: center;
-  border: 1px solid #ffdbc5;
-  border-radius: 50%;
-  background: #fff4e4;
-  color: #6e3025;
+  border: 1px solid #f2c4bc;
+  border-bottom: 2px solid var(--studio-signal-light);
+  border-radius: 0.38rem;
+  background: #25171cea;
+  color: #fff2e9;
+  box-shadow: 0 0.32rem 1rem #a33b5080;
 }
 
 .hobbyDoor:hover .hobbyArrow {
-  background: #ecb29b;
+  background: #63313d;
 }
 
 .hobbyDoor:focus-visible,

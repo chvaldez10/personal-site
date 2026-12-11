@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ChevronsRight } from "lucide-react";
 import type { ProjectData } from "@/types/Profile";
 import { publicWebUrl } from "@/lib/links";
 import styles from "../studio.module.css";
@@ -37,7 +37,8 @@ export default function ProjectGallery({
                     className={styles.textLink}
                     aria-label={`View ${project.projectName} on GitHub`}
                   >
-                    View on GitHub <ArrowUpRight size={16} aria-hidden="true" />
+                    View on GitHub{" "}
+                    <ChevronsRight size={16} aria-hidden="true" />
                   </Link>
                 )}
               </div>

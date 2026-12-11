@@ -21,12 +21,12 @@ enum NavLinkHref {
 
 export const navlinks: NavbarLinks[] = [
   {
-    label: NavLinkLabel.TechFinds,
-    href: NavLinkHref.TechFinds,
-  },
-  {
     label: NavLinkLabel.Experience,
     href: NavLinkHref.Experience,
+  },
+  {
+    label: NavLinkLabel.TechFinds,
+    href: NavLinkHref.TechFinds,
   },
   {
     label: NavLinkLabel.Background,

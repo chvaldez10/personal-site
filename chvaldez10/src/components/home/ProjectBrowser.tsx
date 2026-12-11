@@ -29,6 +29,7 @@ export default function ProjectBrowser({
     <section
       id="projects"
       aria-labelledby="projects-heading"
+      tabIndex={-1}
       className={`${styles.section} ${styles.projectSection}`}
     >
       <div className={styles.inner}>

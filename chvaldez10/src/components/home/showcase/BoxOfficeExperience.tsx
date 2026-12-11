@@ -52,7 +52,11 @@ export default function BoxOfficeExperience() {
           </div>
         </fieldset>
         <div className={styles.ticketWell}>
-          <div key={printCount} className={styles.ticket}>
+          <div
+            key={printCount}
+            className={styles.ticket}
+            data-state={ticketState}
+          >
             <div>
               <span className={styles.ticketLabel}>
                 {show.type} · Sample ticket
