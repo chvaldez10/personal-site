@@ -1373,19 +1373,3 @@
     height: 15px;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .marqueeStar,
-  .roleDot,
-  .openLight,
-  .windowReflection,
-  .boardContent,
-  .ticket {
-    animation: none;
-  }
-
-  .showChoice,
-  .printButton {
-    transition: none;
-  }
-}

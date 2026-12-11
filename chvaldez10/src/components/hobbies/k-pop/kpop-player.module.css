@@ -44,16 +44,11 @@
     transparent 67%
   );
   opacity: 0;
+  transition: opacity 350ms ease-out;
 }
 
 .art[data-playing="true"]::after {
   opacity: 1;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .art::after {
-    transition: opacity 350ms ease-out;
-  }
 }
 
 .expanded {

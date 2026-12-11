@@ -45,7 +45,7 @@ const PdfDialogButton = React.forwardRef<
       </DialogTrigger>
       <DialogContent
         disableDefaultAnimation
-        overlayClassName="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 duration-200 motion-reduce:animate-none!"
+        overlayClassName="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 duration-200"
         className="flex h-[85dvh] max-w-200 flex-col"
       >
         <DialogHeader>
@@ -91,7 +91,7 @@ const PdfDialogButton = React.forwardRef<
                 title={label}
                 inert={!previewReady}
                 onLoad={() => setPreviewReady(true)}
-                className={`absolute inset-0 h-full w-full border-0 transition-opacity duration-200 motion-reduce:transition-none ${previewReady ? "opacity-100" : "opacity-0"}`}
+                className={`absolute inset-0 h-full w-full border-0 transition-opacity duration-200 ${previewReady ? "opacity-100" : "opacity-0"}`}
               />
             </div>
           </>

@@ -104,7 +104,6 @@ export function SortableListItem({
       ref={setNodeRef}
       className={cn(
         className,
-        "motion-reduce:transition-none!",
         isDragging && "relative z-10 pointer-events-none shadow-lg",
       )}
       style={{

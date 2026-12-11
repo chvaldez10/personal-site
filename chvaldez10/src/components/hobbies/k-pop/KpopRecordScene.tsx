@@ -4,7 +4,6 @@ import { Box, ChevronLeft, ChevronRight, Expand, Shrink } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/buttons/button";
 import { CanvasBoundary, useWebGLPreview } from "@/components/ui/WebGLPreview";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import styles from "./kpop-player.module.css";
 
@@ -27,7 +26,6 @@ export default function KpopRecordScene({
   const [enabled, setEnabled] = useState(false);
   const { frame, nearby, shouldRender, ready, failed, onReady, onFailure } =
     useWebGLPreview({ enabled, trackVisibility: true });
-  const reducedMotion = useReducedMotion();
   const [orbit, setOrbit] = useState(initialOrbit);
   const nextOrbit = useRef(initialOrbit);
   const animationFrame = useRef<number | null>(null);
@@ -77,7 +75,7 @@ export default function KpopRecordScene({
         <div
           aria-hidden="true"
           className={cn(
-            "absolute inset-0 touch-pan-y motion-safe:transition-opacity",
+            "absolute inset-0 touch-pan-y transition-opacity",
             ready
               ? "cursor-grab opacity-100 active:cursor-grabbing"
               : "pointer-events-none opacity-0",
@@ -105,7 +103,7 @@ export default function KpopRecordScene({
                 color={color}
                 name={name}
                 orbit={orbit}
-                spinning={nearby && !reducedMotion && playing}
+                spinning={nearby && playing}
                 onReady={onReady}
               />
             </Suspense>

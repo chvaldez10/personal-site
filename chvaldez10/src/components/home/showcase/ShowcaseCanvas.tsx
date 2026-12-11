@@ -37,7 +37,6 @@ function CameraMotion(props: SceneProps) {
     targetPitch: 0,
     yaw: 0,
     pitch: 0,
-    reduced: false,
   });
   const firstFrame = useRef(true);
   const revealFrame = useRef<number | null>(null);
@@ -54,7 +53,6 @@ function CameraMotion(props: SceneProps) {
     if (!element || !nearby || kind !== "workbench") return;
 
     const state = motion.current;
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const centerYaw = mobileAngle?.yaw ?? 0;
     const yawLimit = mobileAngle ? 0.68 : 0.48;
     let drag: { id: number; x: number; y: number; scale: number } | undefined;
@@ -143,21 +141,13 @@ function CameraMotion(props: SceneProps) {
       event.preventDefault();
     }
 
-    function updatePreference() {
-      state.reduced = media.matches;
-      invalidate();
-    }
-
-    updatePreference();
     registerLook(lookAround);
-    media.addEventListener("change", updatePreference);
     element.addEventListener("pointerdown", start);
     element.addEventListener("pointermove", move);
     element.addEventListener("lostpointercapture", end);
     element.addEventListener("keydown", useKeys);
     return () => {
       registerLook(null);
-      media.removeEventListener("change", updatePreference);
       element.removeEventListener("pointerdown", start);
       element.removeEventListener("pointermove", move);
       element.removeEventListener("lostpointercapture", end);
@@ -195,7 +185,7 @@ function CameraMotion(props: SceneProps) {
   useFrame(({ camera, size }, delta) => {
     const state = motion.current;
     const workbench = kind === "workbench";
-    const still = firstFrame.current || state.reduced || !nearby;
+    const still = firstFrame.current || !nearby;
     const step = Math.min(delta, 0.035);
     const targetYaw = (mobileAngle?.yaw ?? 0) + state.targetYaw;
     const targetPitch = (mobileAngle?.pitch ?? 0) + state.targetPitch;

@@ -598,25 +598,17 @@
   text-wrap: balance;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .hobbyDoor img {
-    transition: transform 350ms ease-out;
-  }
+.hobbyDoor img {
+  transition: transform 350ms ease-out;
+}
 
-  .hobbyDoor:hover img {
-    transform: scale(1.035);
-  }
+.hobbyDoor:hover img {
+  transform: scale(1.035);
 }
 
 @media (max-width: 860px) {
   .splitHeading {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shelfMotionButton {
-    display: none;
   }
 }
 

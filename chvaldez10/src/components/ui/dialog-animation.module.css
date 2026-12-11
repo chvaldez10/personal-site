@@ -53,10 +53,3 @@
     scale: 0.99;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .overlay[data-state],
-  .content[data-state] {
-    animation: none;
-  }
-}

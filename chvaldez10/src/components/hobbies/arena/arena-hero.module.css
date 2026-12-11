@@ -85,7 +85,7 @@
 .openingLight {
   position: absolute;
   inset: 12% -8% 25%;
-  display: none;
+  animation: openingLight 3.8s ease-out both;
   background:
     radial-gradient(
       ellipse 32% 26% at var(--arena-opening-focus) 64%,
@@ -102,6 +102,7 @@
 
 .scene {
   opacity: 0;
+  transition: opacity 280ms ease-out;
   pointer-events: none;
   touch-action: pan-y;
 }
@@ -314,19 +315,8 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .openingLight {
-    display: block;
-    animation: openingLight 3.8s ease-out both;
-  }
-
-  .openingComplete {
-    animation-play-state: paused;
-  }
-
-  .scene {
-    transition: opacity 280ms ease-out;
-  }
+.openingComplete {
+  animation-play-state: paused;
 }
 
 @keyframes openingLight {

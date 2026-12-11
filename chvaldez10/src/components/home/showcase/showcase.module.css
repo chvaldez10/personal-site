@@ -497,9 +497,3 @@
     font-size: clamp(2.7rem, 11.4vw, 4rem);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .ticket {
-    animation: none;
-  }
-}

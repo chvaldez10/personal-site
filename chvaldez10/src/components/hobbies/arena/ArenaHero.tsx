@@ -23,7 +23,6 @@ import {
 } from "react";
 import { Button } from "@/components/ui/buttons/button";
 import { CanvasBoundary, useWebGLPreview } from "@/components/ui/WebGLPreview";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import type { ArenaView } from "./ArenaCanvas";
 import {
@@ -74,7 +73,6 @@ export default function ArenaHero({
     "--arena-portrait-pan": framing.portraitPan,
     "--arena-max-pan": maxPortraitPan,
   };
-  const reducedMotion = useReducedMotion();
   const hintId = useId();
   const view = useRef<ArenaView>({ yaw: 0, pitch: 0 });
   const requestFrame = useRef<(() => void) | null>(null);
@@ -163,7 +161,7 @@ export default function ArenaHero({
                   view={view}
                   onFrameRequest={onFrameRequest}
                   effects={effects}
-                  animate={nearby && effects && !reducedMotion}
+                  animate={nearby && effects}
                   onReady={onReady}
                   onFailure={onFailure}
                 />

@@ -5,7 +5,6 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/buttons/button";
 import styles from "./studio.module.css";
 
-const motionPreference = "(prefers-reduced-motion: reduce)";
 const pixelsPerSecond = 30;
 
 export default function ToolShelf({
@@ -57,7 +56,6 @@ export default function ToolShelf({
     )
       return;
 
-    const motion = window.matchMedia(motionPreference);
     const duration = (maximum / pixelsPerSecond) * 1000;
     let inView = false;
     let animation: Animation | null = null;
@@ -78,7 +76,7 @@ export default function ToolShelf({
     }
 
     function syncMotion() {
-      if (!inView || motion.matches || document.hidden) {
+      if (!inView || document.hidden) {
         stop();
         return;
       }
@@ -107,13 +105,11 @@ export default function ToolShelf({
     );
     observer.observe(viewport);
     stopMotion.current = stop;
-    motion.addEventListener("change", syncMotion);
     document.addEventListener("visibilitychange", syncMotion);
     return () => {
       stop();
       stopMotion.current = null;
       observer.disconnect();
-      motion.removeEventListener("change", syncMotion);
       document.removeEventListener("visibilitychange", syncMotion);
     };
   }, [focused, hovered, maximum, paused, playing]);
@@ -130,9 +126,7 @@ export default function ToolShelf({
     direction.current = step;
     viewport.scrollBy({
       left: step * viewport.clientWidth * 0.8,
-      behavior: window.matchMedia(motionPreference).matches
-        ? "instant"
-        : "smooth",
+      behavior: "smooth",
     });
   }
 
@@ -197,7 +191,6 @@ export default function ToolShelf({
                 type="button"
                 size="sm"
                 variant="outline"
-                className={styles.shelfMotionButton}
                 aria-controls={shelfId}
                 onClick={() =>
                   playing ? pauseBrowsing() : onPlayingChange(true)
@@ -208,7 +201,7 @@ export default function ToolShelf({
                 ) : (
                   <Play aria-hidden="true" />
                 )}
-                {playing ? "Pause motion" : "Resume motion"}
+                {playing ? "Pause motion" : "Play motion"}
               </Button>
               <Button
                 type="button"

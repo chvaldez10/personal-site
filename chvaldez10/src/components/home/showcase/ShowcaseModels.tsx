@@ -213,19 +213,7 @@ function BenchProp({
 }) {
   const group = useRef<Group>(null);
   const positioned = useRef(false);
-  const reducedMotion = useRef(false);
   const invalidate = useThree((state) => state.invalidate);
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    function update() {
-      reducedMotion.current = media.matches;
-      invalidate();
-    }
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, [invalidate]);
 
   useEffect(() => {
     // A lift change needs a first frame even when the canvas is idle.
@@ -240,8 +228,7 @@ function BenchProp({
       13,
       Math.min(delta, 0.035),
     );
-    group.current.position.y =
-      reducedMotion.current || !positioned.current ? lift : height;
+    group.current.position.y = !positioned.current ? lift : height;
     positioned.current = true;
     if (Math.abs(group.current.position.y - lift) > 0.001) invalidate();
   });
@@ -375,11 +362,7 @@ function PrintedTicket({
   const invalidate = useThree((state) => state.invalidate);
 
   useEffect(() => {
-    elapsed.current =
-      printCount > 0 &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? 0
-        : 1;
+    elapsed.current = printCount > 0 ? 0 : 1;
     invalidate();
   }, [invalidate, printCount]);
 

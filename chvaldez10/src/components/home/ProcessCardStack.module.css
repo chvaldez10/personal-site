@@ -524,14 +524,3 @@
     display: none;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .scene {
-    transform: none;
-    transition: none;
-  }
-  .card,
-  .stageButton {
-    transition: none;
-  }
-}

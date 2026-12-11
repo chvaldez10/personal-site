@@ -354,7 +354,6 @@ export default function MakersBench() {
     const stageElement = stage;
     const objects = stageElement.querySelectorAll<HTMLButtonElement>("button");
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let currentX = 0;
     let currentY = 0;
@@ -390,7 +389,7 @@ export default function MakersBench() {
     }
 
     function onPointerMove(event: globalThis.PointerEvent) {
-      if (event.pointerType !== "mouse" || reducedMotion.matches) return;
+      if (event.pointerType !== "mouse") return;
       const hoveredButton =
         event.target instanceof Element ? event.target.closest("button") : null;
       if (hoveredButton && stageElement.contains(hoveredButton)) {
@@ -419,27 +418,14 @@ export default function MakersBench() {
     function resetMotion() {
       targetX = 0;
       targetY = 0;
-      if (reducedMotion.matches) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-        currentX = 0;
-        currentY = 0;
-        stageElement.style.transform = "none";
-        objects.forEach((object) => {
-          object.style.translate = "none";
-        });
-      } else {
-        schedule();
-      }
+      schedule();
     }
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("blur", resetMotion);
-    reducedMotion.addEventListener("change", resetMotion);
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("blur", resetMotion);
-      reducedMotion.removeEventListener("change", resetMotion);
       cancelAnimationFrame(frame);
     };
   }, []);
