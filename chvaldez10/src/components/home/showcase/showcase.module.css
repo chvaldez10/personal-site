@@ -10,24 +10,12 @@
   text-align: center;
 }
 
-.eyebrow {
-  color: #884630;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
-
-.intro h1,
-.story h2 {
+.intro h1 {
   margin-top: 0.75rem;
+  font-size: clamp(2.7rem, 8.1vw, 7.25rem);
   font-weight: 900;
   letter-spacing: -0.075em;
   line-height: 0.95;
-}
-
-.intro h1 {
-  font-size: clamp(2.7rem, 8.1vw, 7.25rem);
 }
 
 .intro h1 span {
@@ -301,17 +289,8 @@
   background: #f8e1d7;
 }
 
-.experienceLayout {
-  display: grid;
-  grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
-  align-items: center;
-  gap: clamp(1.5rem, 4vw, 4rem);
-}
-
-.story h2 {
-  max-width: 12ch;
-  font-size: clamp(2.8rem, 4.8vw, 5.5rem);
-  text-wrap: balance;
+.experienceCopy p + p {
+  margin-top: 0.5rem;
 }
 
 .boxOfficeControls {
@@ -451,22 +430,27 @@
   }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 651px) and (max-width: 860px) and (orientation: portrait) {
+  .boxOffice .preview {
+    aspect-ratio: 1.75;
+  }
+}
+
+@media (min-width: 861px), (min-width: 544px) and (orientation: landscape) {
   .boxOffice {
     display: grid;
-    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
     align-items: stretch;
   }
 
   .boxOffice .preview {
     height: 100%;
+    min-height: clamp(14rem, 47svh, 29rem);
     aspect-ratio: auto;
   }
-}
 
-@media (max-width: 860px) {
-  .experienceLayout {
-    grid-template-columns: minmax(0, 1fr);
+  .boxOfficeControls {
+    align-content: center;
   }
 }
 

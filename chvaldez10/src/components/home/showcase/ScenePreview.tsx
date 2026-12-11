@@ -78,7 +78,7 @@ export default function ScenePreview({
             src="/images/showcase/box-office.webp"
             alt=""
             fill
-            sizes="(max-width: 860px) 90vw, (max-width: 1199px) 60vw, (max-width: 112rem) 32vw, 35rem"
+            sizes="(min-width: 112rem) 54rem, (min-width: 861px) 49vw, (min-width: 544px) and (orientation: landscape) 49vw, 90vw"
             quality={85}
             className={styles.poster}
           />

@@ -3,7 +3,7 @@
   --muted: #eadcda;
   --accent: #ff9ba4;
   --admitted: #b7f7cd;
-  --gutter: clamp(1.125rem, 5vw, 5.5rem);
+  --gutter: var(--studio-gutter, clamp(1.125rem, 5vw, 5.5rem));
   position: relative;
   isolation: isolate;
   display: grid;
@@ -12,18 +12,26 @@
   gap: 2rem;
   min-height: 100svh;
   margin-top: calc(-1 * var(--studio-nav-height, 5rem));
-  padding: calc(var(--studio-nav-height, 5rem) + 0.75rem) var(--gutter)
+  padding-block: calc(var(--studio-nav-height, 5rem) + 0.75rem)
     clamp(2rem, 5vw, 4.25rem);
+  padding-inline: max(
+    var(--gutter),
+    calc((100% - var(--studio-width, 112rem)) / 2 + var(--gutter))
+  );
   background: #191014;
   color: var(--ink);
 }
 
-.view {
+.view,
+.entryLayer {
   --position: 50%;
   container-type: size;
   position: absolute;
   inset: 0;
   overflow: hidden;
+}
+
+.view {
   touch-action: pan-y pinch-zoom;
 }
 
@@ -77,13 +85,13 @@
   pointer-events: none;
 }
 
-.fallbackPhoto {
+.photoBounds {
   /* Match the photograph's cover crop so the beams stay behind the doors. */
   position: absolute;
   top: 50%;
   left: var(--position);
-  width: max(100%, 177.69cqh);
-  aspect-ratio: 1672 / 941;
+  width: max(100%, calc(100cqh * 16 / 9));
+  aspect-ratio: 16 / 9;
   transform: translate(calc(-1 * var(--position)), -50%);
 }
 
@@ -151,6 +159,89 @@
     linear-gradient(0deg, #0c080bd9, transparent 53%);
 }
 
+.entryLayer {
+  pointer-events: none;
+}
+
+.entryTrack,
+.entryCrop {
+  position: absolute;
+  inset: 0;
+}
+
+.entryLayer[data-tracking="true"] .entryTrack {
+  translate: var(--entry-pan, none);
+}
+
+.entryCrop {
+  transform: scale(1.035);
+}
+
+.entryGate {
+  position: absolute;
+  top: 53%;
+  left: 72.2%;
+  display: grid;
+  min-height: 2.75rem;
+  width: max-content;
+  place-items: center;
+  padding: 0.18rem 0.65rem 0.4rem;
+  transform: translate(-50%, -50%);
+  border-bottom: 2px solid #b7f7cd;
+  border-radius: 0.22rem;
+  background: linear-gradient(#0e161ceb, #0b2218f5);
+  color: #e9fff0;
+  font-size: 0.78rem;
+  font-weight: 750;
+  text-shadow: 0 0 0.7rem #90ffba;
+  box-shadow:
+    0 0.32rem 1.5rem #6fffaa46,
+    0 0.35rem 0.8rem #040a07ae;
+  animation: entry-sign-on 280ms ease-out both;
+  pointer-events: auto;
+}
+
+.entryGate svg {
+  width: 1.14rem;
+  height: 1.14rem;
+  color: var(--admitted);
+}
+
+.entryGate::after {
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  height: 1.35rem;
+  background: linear-gradient(#9ffcb642, transparent);
+  clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
+  content: "";
+  pointer-events: none;
+}
+
+.entryGate:hover {
+  background: #254c37;
+}
+
+@keyframes entry-sign-on {
+  from {
+    opacity: 0;
+    filter: brightness(0.6);
+  }
+  to {
+    opacity: 1;
+    filter: brightness(1);
+  }
+}
+
+.entranceCurtain {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  background: radial-gradient(ellipse at 65% 45%, #291417, #0a080c 73%);
+  opacity: 0;
+  pointer-events: none;
+}
+
 .intro,
 .admission {
   position: relative;
@@ -159,6 +250,11 @@
 
 .intro {
   max-width: 41rem;
+  pointer-events: none;
+}
+
+.intro :is(h1, p, a, button) {
+  pointer-events: auto;
 }
 
 .intro h1 {
@@ -190,8 +286,7 @@
 }
 
 .primary,
-.scan,
-.enter {
+.scan {
   min-height: 2.75rem;
   border: 0;
   border-radius: 999px;
@@ -244,58 +339,196 @@
   pointer-events: none;
 }
 
-.admission > :is(.pass, .result, .viewControls) {
+.admission > :is(.kiosk, .viewControls) {
   pointer-events: auto;
 }
 
-.pass {
-  width: min(100%, 10rem);
-  padding: 0.45rem;
-  transform: rotate(5deg);
-  transform-origin: bottom right;
-  border: 1px solid #a07179;
-  border-radius: 1.5rem;
-  background: #130e12;
-  box-shadow: 0 15px 40px #070307b0;
+.kiosk {
+  --indicator: #ffb77e;
+  --finder-height: 4.3rem;
+  position: relative;
+  width: min(100%, 11.25rem);
+  padding: 0.4rem;
+  border: 1px solid #797278;
+  border-radius: 1rem;
+  background: linear-gradient(142deg, #4d474e, #1f1e24 24%, #121117 70%);
+  box-shadow:
+    inset 0 1px #ffffff28,
+    inset 0 -3px #0008,
+    0 0.3rem #09080a,
+    0 1rem 2rem #090507b3;
 }
 
-.passScreen {
-  padding: 0.8rem;
-  border-radius: 1.18rem;
-  background: #252024;
+.kiosk[data-scan-state="scanning"] {
+  --indicator: #ff686e;
+}
+
+.kiosk[data-scan-state="admitted"] {
+  --indicator: var(--admitted);
+}
+
+.kioskHardware {
+  position: relative;
+  height: 0.57rem;
+  margin-bottom: 0.24rem;
+}
+
+.kioskHardware::before,
+.kioskHardware::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+
+.kioskHardware::before {
+  left: calc(50% - 0.22rem);
+  width: 0.44rem;
+  height: 0.44rem;
+  border: 1px solid #59545e;
+  background: radial-gradient(
+    circle at 38% 30%,
+    #8185a6 7%,
+    #2c3045 23%,
+    #06070d 66%
+  );
+}
+
+.kioskHardware::after {
+  right: 0.42rem;
+  width: 0.25rem;
+  height: 0.25rem;
+  background: var(--indicator);
+  box-shadow: 0 0 0.48rem var(--indicator);
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.kioskScreen {
+  padding: 0.52rem;
+  border: 1px solid #38343c;
+  border-radius: 0.6rem;
+  background: linear-gradient(145deg, #20232b 0%, #101217 46%, #111316 100%);
 }
 
 .passHeading {
   margin: 0;
+  color: #f2efee;
+  font-size: 0.76rem;
   font-weight: 750;
   line-height: 1.15;
 }
 
-.passCode {
-  display: block;
-  width: 4.6rem;
-  height: 4.6rem;
-  margin: 0.65rem auto;
-  padding: 0.5rem;
+.viewfinder {
+  position: relative;
+  display: grid;
+  height: var(--finder-height);
+  place-items: center;
+  margin-block: 0.37rem;
+  overflow: hidden;
+  border: 1px solid #4a434b;
   border-radius: 0.35rem;
-  background: #fff7f0;
-  color: #1b1519;
+  background: radial-gradient(
+    ellipse at 50% 65%,
+    #3a2935 0%,
+    #151820 66%,
+    #101215
+  );
+}
+
+.viewfinderCorners {
+  position: absolute;
+  inset: 0.14rem;
+  width: calc(100% - 0.28rem);
+  height: calc(100% - 0.28rem);
+  color: var(--indicator);
+  stroke-width: 1.15;
+  opacity: 0.8;
+}
+
+.passCode {
+  width: calc(var(--finder-height) * 0.69);
+  height: calc(var(--finder-height) * 0.69);
+  padding: 0.2rem;
+  border-radius: 0.2rem;
+  background: #fff3ec;
+  color: #18161b;
+  box-shadow: 0 0 0.7rem #dc9daa4c;
+}
+
+.scanBeam {
+  position: absolute;
+  inset-inline: 0.28rem;
+  height: 2px;
+  border-radius: 1px;
+  background: #ffe2e5;
+  box-shadow:
+    0 0 0.3rem 1px #ff4b5b,
+    0 0 0.9rem 0.2rem #ff2b42;
+  animation: read-pass linear both;
+}
+
+@keyframes read-pass {
+  from {
+    top: 9%;
+    opacity: 0.4;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    top: 90%;
+    opacity: 0.3;
+  }
+}
+
+.kiosk[data-scan-state="admitted"] .viewfinder {
+  background: radial-gradient(ellipse, #224538, #121c1c 75%);
+}
+
+.scanResult {
+  display: grid;
+  place-items: center;
+  gap: 0.1rem;
+  color: var(--admitted);
+  font-size: 0.76rem;
+  font-weight: 750;
+  animation: entry-sign-on 260ms ease-out both;
 }
 
 .scan {
   width: 100%;
   height: auto;
   padding: 0.45rem 0.25rem;
-  background: var(--accent);
-  color: #2f0d19;
+  border: 1px solid #d88e99;
+  border-radius: 0.32rem;
+  background: #a24958;
+  color: #fff9f6;
   font-size: 0.83rem;
   line-height: 1.15;
-  white-space: normal;
 }
 
 .scan:hover {
   background: #ffd2d6;
   color: #2f0d19;
+}
+
+.scan[aria-disabled="true"] {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.kiosk[data-scan-state="admitted"] .scan {
+  border-color: #658b77;
+  background: #1d322a;
+  color: #e1f5e9;
+}
+
+.kiosk[data-scan-state="admitted"] .scan:hover {
+  background: #315344;
 }
 
 .viewControls {
@@ -320,51 +553,21 @@
   color: #fbede8;
 }
 
-.enter {
-  width: 100%;
-  justify-content: space-between;
-  margin-block: 0.35rem 0.7rem;
-  padding-inline: 0.75rem;
-  border-radius: 0.5rem;
-  background: var(--admitted);
-  color: #142720;
-}
-
-.enter:hover {
-  background: #e2ffe9;
-  color: #142720;
-}
-
-.result {
-  width: 100%;
-  padding: 0.9rem;
-  border: 1px solid #921e3280;
-  border-radius: 1rem;
-  background: #191014f5;
-  box-shadow: 0 10px 38px #0008;
-  font-size: 0.9rem;
-}
-
-.resultHeading {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  margin: 0 0 0.32rem;
-  color: var(--admitted);
-  font-size: 1.08rem;
-  font-weight: 750;
-}
-
-.resultHeading svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-.result p {
-  margin: 0 0 0.65rem;
-  padding-top: 0.63rem;
-  border-top: 1px solid #edb7bf29;
+.kioskCheck {
   color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.kioskCheck summary {
+  min-height: 2rem;
+  padding-block: 0.48rem 0.25rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.18rem;
+}
+
+.kioskCheck p {
+  margin-bottom: 0.45rem;
   line-height: 1.36;
 }
 
@@ -404,20 +607,14 @@
   line-height: 1.35;
 }
 
-.retry {
-  min-height: 2.75rem;
-  padding-inline: 0;
-  color: var(--ink);
-  text-decoration: underline;
-}
-
-.hero :is(button, a):focus-visible {
+.hero :is(button, a, summary):focus-visible {
   outline: 2px solid #ffd4d4;
   outline-offset: 3px;
 }
 
 @media (min-width: 701px) and (max-aspect-ratio: 5 / 4) {
-  .view {
+  .view,
+  .entryLayer {
     --position: 66%;
   }
 }
@@ -432,7 +629,8 @@
     padding-block: calc(var(--studio-nav-height, 5rem) + 1rem) 1rem;
   }
 
-  .view {
+  .view,
+  .entryLayer {
     --position: 86%;
   }
 
@@ -466,22 +664,54 @@
     margin-inline-end: 0;
   }
 
-  .pass {
-    width: 8.7rem;
-    transform: none;
+  .kiosk {
+    --finder-height: 3.5rem;
+    width: min(100%, 9.6rem);
+  }
+}
+
+@media (max-width: 340px) {
+  .entryGate {
+    left: calc(72.2% + 6.1rem);
+  }
+}
+
+@media (min-width: 34rem) and (max-height: 30rem) and (orientation: landscape) {
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(36%, 13.6rem);
+    align-content: start;
+    align-items: start;
+    gap: clamp(1rem, 3vw, 2rem);
+    padding-block: calc(var(--studio-nav-height, 5rem) + 0.5rem) 0.5rem;
   }
 
-  .passScreen {
-    padding: 0.65rem;
+  .intro h1 {
+    margin-bottom: 0.45rem;
+    font-size: clamp(2.35rem, 6vw, 4.25rem);
   }
 
-  .passCode {
-    width: 3.8rem;
-    height: 3.8rem;
-    margin: 0.5rem auto;
+  .primary {
+    margin-top: 0.62rem;
   }
 
-  .hero:has(.result) .admission {
-    margin-top: 0;
+  .actions {
+    margin-top: 0.1rem;
+  }
+
+  .admission {
+    align-items: flex-end;
+    width: 100%;
+    margin: 0;
+  }
+
+  .kiosk {
+    --finder-height: clamp(2.75rem, 14svh, 3.5rem);
+    width: min(100%, 9rem);
+  }
+
+  .entryGate {
+    top: 62%;
+    left: calc(72.2% - clamp(2.75rem, 11vw, 4.5rem));
   }
 }

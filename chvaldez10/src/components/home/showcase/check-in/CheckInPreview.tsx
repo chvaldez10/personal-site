@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronsUp, RotateCcw } from "lucide-react";
 import {
   lazy,
   Suspense,
@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type MouseEvent,
   type PointerEvent,
   type ReactNode,
   type SyntheticEvent,
@@ -17,16 +18,17 @@ import {
 import { Button } from "@/components/ui/buttons/button";
 import { CanvasBoundary, useWebGLPreview } from "@/components/ui/WebGLPreview";
 import EventDetails from "./EventDetails";
+import styles from "./check-in.module.css";
+import still from "./entrance-still.json";
 import {
+  scanDuration,
   venueImage,
+  type ScanState,
   type Sign,
-  type VenuePhoto,
   type VenueView,
 } from "./scenario";
-import styles from "./check-in.module.css";
 
 const CheckInCanvas = lazy(() => import("./CheckInCanvas"));
-const centered: VenueView = { x: 0, y: 0 };
 
 const viewActions = [
   { label: "Look left", Icon: ChevronLeft, direction: -1 },
@@ -34,31 +36,30 @@ const viewActions = [
   { label: "Look right", Icon: ChevronRight, direction: 1 },
 ] as const;
 
-export default function CheckInPreview({
-  children,
-  still,
-}: {
-  children: ReactNode;
-  still: string;
-}) {
-  const [scanned, setScanned] = useState(false);
+export default function CheckInPreview({ children }: { children: ReactNode }) {
+  const [scanState, setScanState] = useState<ScanState>("ready");
   const [choice, setChoice] = useState<Sign | null>(null);
-  const [view, setView] = useState(centered);
-  const [photo, setPhoto] = useState<VenuePhoto | null>(null);
+  const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [contextLost, setContextLost] = useState(false);
+  const viewTarget = useRef<VenueView>({ x: 0, y: 0 });
   const scanButton = useRef<HTMLButtonElement>(null);
   const enterLink = useRef<HTMLAnchorElement>(null);
+  const entryTrack = useRef<HTMLDivElement>(null);
+  const entranceCurtain = useRef<HTMLDivElement>(null);
+  const entranceAnimations = useRef<Animation[]>([]);
   const restoreScanFocus = useRef(false);
   const drag = useRef<{
     id: number;
     x: number;
     y: number;
+    scale: number;
     moved: boolean;
   } | null>(null);
   const { frame, nearby, shouldRender, ready, failed, onReady, onFailure } =
     useWebGLPreview({ trackVisibility: true, rootMargin: "-81px 0px 0px" });
 
+  const scanned = scanState === "admitted";
   const showFallbackLights = !ready && (failed || contextLost || imageFailed);
 
   const reportFrame = useCallback(
@@ -78,32 +79,123 @@ export default function CheckInPreview({
     }
   }, [scanned]);
 
+  useEffect(() => {
+    if (scanState !== "scanning") return;
+    const timer = window.setTimeout(
+      () => setScanState("admitted"),
+      scanDuration,
+    );
+    return () => window.clearTimeout(timer);
+  }, [scanState]);
+
+  useEffect(() => {
+    const animations = entranceAnimations.current;
+    return () =>
+      animations.splice(0).forEach((animation) => animation.cancel());
+  }, []);
+
   function usePhoto(event: SyntheticEvent<HTMLImageElement>) {
     const element = event.currentTarget;
-    const src = element.currentSrc;
     if (!element.naturalWidth) return;
-    setPhoto((previous) =>
-      previous?.src === src ? previous : { element, src },
-    );
+    setPhoto(element);
     setImageFailed(false);
   }
 
   function scanTicket() {
-    setScanned(true);
+    setScanState((state) => (state === "ready" ? "scanning" : state));
   }
 
-  function retry() {
+  function toggleScan() {
+    if (!scanned) {
+      scanTicket();
+      return;
+    }
+    if (entranceAnimations.current.length) return;
     restoreScanFocus.current = true;
     setChoice(null);
-    setScanned(false);
-    setView(centered);
+    setScanState("ready");
+    resetView();
+  }
+
+  async function enterSite(event: MouseEvent<HTMLAnchorElement>) {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    const { hash } = event.currentTarget;
+    const destination = document.getElementById(hash.slice(1));
+    const curtain = entranceCurtain.current;
+    if (!destination || !curtain?.animate) return;
+
+    event.preventDefault();
+    const animations = entranceAnimations.current;
+    if (animations.length) return;
+
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = reduce ? 340 : 500;
+    const departure = curtain.animate(
+      [{ opacity: 0 }, { opacity: 0, offset: 0.16 }, { opacity: 1 }],
+      { duration, easing: "ease-in-out", fill: "both" },
+    );
+    animations.push(departure);
+
+    if (frame.current) {
+      const stage = frame.current.getBoundingClientRect();
+      const entrance = event.currentTarget.getBoundingClientRect();
+      const originX = entrance.left + entrance.width / 2 - stage.left;
+      const originY = entrance.top + entrance.height / 2 - stage.top;
+      const transformOrigin = `${originX}px ${originY}px`;
+      animations.push(
+        frame.current.animate(
+          [
+            { transform: "scale(1)", transformOrigin },
+            {
+              transform: reduce ? "scale(1.06)" : "scale(1.42)",
+              transformOrigin,
+            },
+          ],
+          { duration, easing: "ease-in", fill: "both" },
+        ),
+      );
+    }
+
+    try {
+      await departure.finished;
+      if (window.location.hash !== hash)
+        window.history.pushState(null, "", hash);
+      destination.scrollIntoView({ behavior: "instant", block: "start" });
+      destination.focus({ preventScroll: true });
+
+      const arrival = curtain.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: reduce ? 200 : 320,
+        easing: "ease-out",
+        fill: "both",
+      });
+      animations.push(arrival);
+      await arrival.finished;
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        throw error;
+      }
+    } finally {
+      animations.splice(0).forEach((animation) => animation.cancel());
+    }
+  }
+
+  function resetView() {
+    viewTarget.current = { x: 0, y: 0 };
   }
 
   function look(x: number, y = 0) {
-    setView((previous) => ({
-      x: Math.max(-1, Math.min(1, previous.x + x)),
-      y: Math.max(-1, Math.min(1, previous.y + y)),
-    }));
+    const target = viewTarget.current;
+    target.x = Math.max(-1, Math.min(1, target.x + x));
+    target.y = Math.max(-1, Math.min(1, target.y + y));
   }
 
   function useKeys(event: KeyboardEvent<HTMLDivElement>) {
@@ -122,7 +214,7 @@ export default function CheckInPreview({
         look(0, -0.4);
         break;
       case "Home":
-        setView(centered);
+        resetView();
         break;
       default:
         return;
@@ -136,6 +228,7 @@ export default function CheckInPreview({
       id: event.pointerId,
       x: event.clientX,
       y: event.clientY,
+      scale: 4 / event.currentTarget.clientHeight,
       moved: false,
     };
   }
@@ -147,13 +240,15 @@ export default function CheckInPreview({
     const y = event.clientY - pointer.y;
     const touch = event.pointerType === "touch";
     if (!pointer.moved) {
-      if (touch && Math.abs(y) >= Math.abs(x)) return;
-      if (Math.hypot(x, touch ? 0 : y) < 5) return;
+      if (Math.hypot(x, y) < 5) return;
+      if (touch && Math.abs(y) >= Math.abs(x)) {
+        drag.current = null;
+        return;
+      }
       pointer.moved = true;
       event.currentTarget.setPointerCapture(event.pointerId);
     }
-    const scale = 4 / event.currentTarget.clientHeight;
-    look(-x * scale, touch ? 0 : y * scale);
+    look(-x * pointer.scale, touch ? 0 : y * pointer.scale);
     pointer.x = event.clientX;
     pointer.y = event.clientY;
   }
@@ -199,8 +294,8 @@ export default function CheckInPreview({
           src={venueImage}
           alt=""
           fill
-          sizes="max(100vw, calc(177.7svh - 8.9rem))"
-          quality={85}
+          unoptimized
+          draggable={false}
           fetchPriority="high"
           loading="eager"
           onLoad={usePhoto}
@@ -212,7 +307,7 @@ export default function CheckInPreview({
             data-playing={nearby}
             aria-hidden="true"
           >
-            <div className={styles.fallbackPhoto}>
+            <div className={styles.photoBounds}>
               <div className={styles.fallbackDoorway} />
             </div>
           </div>
@@ -223,8 +318,9 @@ export default function CheckInPreview({
               <Suspense fallback={null}>
                 <CheckInCanvas
                   photo={photo}
-                  view={view}
-                  scanned={scanned}
+                  viewTarget={viewTarget}
+                  entryTrack={entryTrack}
+                  scanState={scanState}
                   animate={ready && nearby}
                   onEnter={() => enterLink.current?.click()}
                   onReady={reportFrame}
@@ -235,16 +331,39 @@ export default function CheckInPreview({
           </div>
         )}
       </div>
+      {scanned && (
+        <div className={styles.entryLayer} data-tracking={ready}>
+          <div ref={entryTrack} className={styles.entryTrack}>
+            <div className={styles.entryCrop}>
+              <div className={styles.photoBounds}>
+                <a
+                  ref={enterLink}
+                  href="#current-work-experience"
+                  className={styles.entryGate}
+                  onClick={enterSite}
+                >
+                  <ChevronsUp aria-hidden="true" />
+                  Enter the site
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       <div className={styles.admission}>
-        <output className="sr-only">{scanned ? "Ticket scanned." : ""}</output>
+        <output className="sr-only">
+          {scanned
+            ? "Ticket scanned."
+            : scanState === "scanning"
+              ? "Scanning phone pass."
+              : ""}
+        </output>
         <EventDetails
-          scanned={scanned}
+          scanState={scanState}
           choice={choice}
           scanButton={scanButton}
-          enterLink={enterLink}
-          onScan={scanTicket}
+          onToggleScan={toggleScan}
           onChoose={setChoice}
-          onRetry={retry}
         />
         <fieldset className={styles.viewControls}>
           <legend className="sr-only">Venue view controls</legend>
@@ -257,7 +376,7 @@ export default function CheckInPreview({
               disabled={!ready}
               aria-label={label}
               onClick={() =>
-                direction === 0 ? setView(centered) : look(direction * 0.4)
+                direction === 0 ? resetView() : look(direction * 0.4)
               }
             >
               <Icon aria-hidden="true" />
@@ -269,6 +388,11 @@ export default function CheckInPreview({
             "Still view. Phone check-in is available."}
         </output>
       </div>
+      <div
+        ref={entranceCurtain}
+        className={styles.entranceCurtain}
+        aria-hidden="true"
+      />
     </>
   );
 }

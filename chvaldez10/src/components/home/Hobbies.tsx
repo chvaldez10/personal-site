@@ -7,7 +7,8 @@ const hobbies = [
   {
     title: "MMA",
     imageSrc: "/images/showcase/hobby-octagon.webp",
-    description: "A round timer and a place to put together shadowboxing sessions.",
+    description:
+      "A round timer and a place to put together shadowboxing sessions.",
     href: "/hobbies/mma",
   },
   {
@@ -47,7 +48,7 @@ export default function Hobbies() {
                 src={imageSrc}
                 alt=""
                 fill
-                sizes="(max-width: 650px) 90vw, (max-width: 112rem) 44vw, 49rem"
+                sizes="(max-width: 543px) 90vw, (max-width: 860px) and (orientation: portrait) 90vw, (max-width: 112rem) 44vw, 49rem"
                 quality={85}
               />
               <div className={styles.hobbyCopy}>

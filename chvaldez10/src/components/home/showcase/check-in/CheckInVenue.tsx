@@ -1,33 +1,53 @@
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
-import type { ShaderMaterial } from "three";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
+import {
+  MathUtils,
+  type Group,
+  type MeshBasicMaterial,
+  type ShaderMaterial,
+} from "three";
 import { venueFragment, venueVertex } from "./venueLighting";
-import type { VenuePhoto, VenueView } from "./scenario";
+import type { ScanState, VenueView } from "./scenario";
 import { readerGlowTexture, venueTexture } from "./venueTextures";
 
-const photoAspect = 1672 / 941;
+const photoAspect = 16 / 9;
 const zoom = 1.035;
+const panResponse = 24;
 // Image coordinates, measured from the lower-left corner of the lit reader.
 const reader = { x: 0.814, y: 0.308 };
 
 export type VenueProps = {
-  photo: VenuePhoto;
-  view: VenueView;
-  scanned: boolean;
+  photo: HTMLImageElement;
+  viewTarget: RefObject<VenueView>;
+  entryTrack: RefObject<HTMLDivElement | null>;
+  scanState: ScanState;
   animate: boolean;
   onEnter: () => void;
   onScan: () => void;
 };
 
-function ReaderLight() {
+function ReaderLight({ admitted }: { admitted: boolean }) {
   const texture = useMemo(() => readerGlowTexture(), []);
+  const material = useRef<MeshBasicMaterial>(null);
   useEffect(() => () => texture.dispose(), [texture]);
+  useFrame((_, delta) => {
+    if (!material.current) return;
+    material.current.opacity = MathUtils.damp(
+      material.current.opacity,
+      admitted ? 1 : 0.72,
+      15,
+      delta,
+    );
+  });
 
   return (
     <mesh position={[reader.x - 0.5, reader.y - 0.5, 0.01]} rotation-z={-0.26}>
       <planeGeometry args={[0.046, 0.05]} />
       <meshBasicMaterial
+        ref={material}
         map={texture}
+        color={admitted ? "#b7f7cd" : "#ff6d75"}
+        opacity={0}
         transparent
         depthWrite={false}
         toneMapped={false}
@@ -38,16 +58,20 @@ function ReaderLight() {
 
 export default function CheckInVenue({
   photo,
-  view,
-  scanned,
+  viewTarget,
+  entryTrack,
+  scanState,
   animate,
   onEnter,
   onScan,
 }: VenueProps) {
   const { width, height } = useThree((state) => state.size);
-  const texture = useMemo(() => venueTexture(photo.element), [photo]);
+  const scanned = scanState === "admitted";
+  const texture = useMemo(() => venueTexture(photo), [photo]);
   useEffect(() => () => texture.dispose(), [texture]);
 
+  const scene = useRef<Group>(null);
+  const offset = useRef<VenueView>({ x: 0, y: 0 });
   const elapsed = useRef(0);
   const uniforms = useMemo(
     () => ({
@@ -59,13 +83,6 @@ export default function CheckInVenue({
   );
   const material = useRef<ShaderMaterial & { uniforms: typeof uniforms }>(null);
 
-  useFrame((_, delta) => {
-    if (!material.current) return;
-    if (animate) elapsed.current += Math.min(delta, 0.05);
-    material.current.uniforms.elapsed.value = elapsed.current;
-    material.current.uniforms.admitted.value = scanned;
-  });
-
   // Mirror the still's object-fit, object-position, and zoom at a neutral view.
   const fit = Math.max(width / photoAspect, height);
   const frameWidth = fit * photoAspect * zoom;
@@ -74,8 +91,32 @@ export default function CheckInVenue({
   const centerX = (width - fit * photoAspect) * (position - 0.5) * zoom;
   const roomX = Math.max(0, (frameWidth - width) / 2 - Math.abs(centerX));
   const roomY = Math.max(0, (frameHeight - height) / 2);
-  const x = centerX - view.x * Math.min(roomX, width * 0.12);
-  const y = view.y * Math.min(roomY, height * 0.1);
+  const travelX = Math.min(roomX, width * 0.12);
+  const travelY = Math.min(roomY, height * 0.1);
+
+  useFrame((_, delta) => {
+    const step = Math.min(delta, 0.035);
+    const target = viewTarget.current;
+    const current = offset.current;
+    current.x = MathUtils.damp(current.x, target.x, panResponse, step);
+    current.y = MathUtils.damp(current.y, target.y, panResponse, step);
+    const panX = -current.x * travelX;
+    const panY = current.y * travelY;
+    scene.current?.position.set(centerX + panX, panY, 0);
+
+    const gate = entryTrack.current;
+    if (gate) {
+      const pan = `${panX.toFixed(1)}px ${(-panY).toFixed(1)}px`;
+      if (gate.style.getPropertyValue("--entry-pan") !== pan) {
+        gate.style.setProperty("--entry-pan", pan);
+      }
+    }
+
+    if (!material.current) return;
+    if (animate) elapsed.current += Math.min(delta, 0.05);
+    material.current.uniforms.elapsed.value = elapsed.current;
+    material.current.uniforms.admitted.value = scanned;
+  });
 
   function pickEntrance(event: ThreeEvent<MouseEvent>) {
     const point = event.uv;
@@ -90,6 +131,7 @@ export default function CheckInVenue({
         onEnter();
       }
     } else if (
+      scanState === "ready" &&
       Math.abs(point.x - reader.x) < 0.05 &&
       Math.abs(point.y - reader.y) < 0.081
     ) {
@@ -98,7 +140,7 @@ export default function CheckInVenue({
   }
 
   return (
-    <group position={[x, y, 0]} scale={[frameWidth, frameHeight, 1]}>
+    <group ref={scene} scale={[frameWidth, frameHeight, 1]}>
       <mesh onClick={pickEntrance}>
         <planeGeometry args={[1, 1]} />
         <shaderMaterial
@@ -109,7 +151,7 @@ export default function CheckInVenue({
           toneMapped={false}
         />
       </mesh>
-      {scanned && <ReaderLight />}
+      {scanState !== "ready" && <ReaderLight admitted={scanned} />}
     </group>
   );
 }

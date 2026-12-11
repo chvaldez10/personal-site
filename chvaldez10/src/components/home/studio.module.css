@@ -10,8 +10,15 @@
   color: var(--studio-ink);
 }
 
+.home > section {
+  min-height: 100svh;
+}
+
 .section {
-  padding-block: clamp(3rem, 7vw, 7rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  padding-block: clamp(2rem, 5.5svh, 5rem);
 }
 
 .inner {
@@ -81,6 +88,12 @@
 
 .toolSection {
   background: #fffefb;
+}
+
+.toolSection,
+.projectSection {
+  align-items: start;
+  padding-block-start: clamp(2rem, calc(20svh - 5rem), 9rem);
 }
 
 .drawer {
@@ -268,7 +281,7 @@
 .timelinePage,
 .skillsPage {
   min-width: 0;
-  padding: clamp(1.25rem, 4vw, 4rem);
+  padding: clamp(1.25rem, 3vw, 3rem);
 }
 
 .timelinePage {
@@ -408,6 +421,7 @@
 }
 
 .projectSection {
+  --project-panel-height: clamp(16rem, 54svh, 35rem);
   background: #f6e8dc;
 }
 
@@ -439,7 +453,7 @@
 }
 
 .projectResults {
-  min-height: 9rem;
+  min-height: var(--project-panel-height);
 }
 
 .projectGallery {
@@ -451,7 +465,7 @@
 .project {
   display: grid;
   overflow: clip;
-  min-height: clamp(16rem, 29vw, 29rem);
+  min-height: var(--project-panel-height);
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
   border: 1px solid #e4c6b4;
   border-radius: 1.25rem;
@@ -507,7 +521,7 @@
   display: grid;
   overflow: clip;
   width: 100%;
-  min-height: 16rem;
+  min-height: clamp(16rem, 54svh, 34rem);
   aspect-ratio: 1.36;
   align-items: end;
   padding: clamp(1.1rem, 3.2vw, 3rem);
@@ -613,9 +627,7 @@
 }
 
 @media (max-width: 650px) {
-  .notebook,
-  .project,
-  .hobbyDoors {
+  .notebook {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -629,16 +641,66 @@
     flex-direction: column;
   }
 
-  .projectImage {
-    min-height: 0;
-    aspect-ratio: 1.6;
-  }
-
   .tools {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+@media (max-width: 860px) and (orientation: portrait), (max-width: 543px) {
+  .project,
+  .hobbyDoors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project {
+    grid-template-rows: minmax(clamp(11.5rem, 55vw, 29rem), 1fr) auto;
+  }
+
+  .projectImage {
+    min-height: 0;
+  }
 
   .hobbyDoor {
-    aspect-ratio: 1.48;
+    min-height: clamp(16rem, 32svh, 24rem);
+    aspect-ratio: 1.6;
+  }
+}
+
+@media (min-width: 544px) and (max-height: 480px) and (orientation: landscape) {
+  .splitHeading {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    align-items: start;
+    margin-bottom: 1rem;
+  }
+
+  .sectionTitle {
+    font-size: clamp(1.9rem, 4.8vw, 2.5rem);
+  }
+
+  .hobbyDoor {
+    min-height: 12rem;
+  }
+}
+
+@media (min-height: 704px) {
+  .shelfViewport .tools:has(> li:nth-child(5)) {
+    display: grid;
+    grid-auto-columns: minmax(clamp(7rem, 15vw, 12rem), 1fr);
+    grid-auto-flow: column;
+    grid-template: repeat(2, 1fr) / none;
+  }
+
+  .shelfViewport .tools:has(> li:nth-child(5)) > li {
+    width: auto;
+  }
+
+  .shelfViewport .tool {
+    min-height: clamp(7.5rem, 15svh, 10rem);
+  }
+}
+
+@media (min-width: 640px) and (max-width: 960px) and (min-height: 992px) {
+  .shelfViewport .tools:has(> li:nth-child(9)) {
+    grid-template-rows: repeat(3, 1fr);
   }
 }

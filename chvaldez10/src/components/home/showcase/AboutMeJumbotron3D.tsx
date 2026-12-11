@@ -3,12 +3,11 @@ import { FaGithub } from "react-icons/fa";
 import { Button, PdfDialogButton, SocialLink } from "@/components/ui/buttons";
 import CheckInPreview from "./check-in/CheckInPreview";
 import styles from "./check-in/check-in.module.css";
-import still from "./check-in/entrance-still.json";
 
 export default function AboutMeJumbotron3D() {
   return (
     <section className={styles.hero} aria-labelledby="about-heading">
-      <CheckInPreview still={still}>
+      <CheckInPreview>
         <div className={styles.intro}>
           <h1 id="about-heading">
             I&apos;m Christian<span>.</span>
