@@ -51,7 +51,7 @@ export default function WorkoutPreviewDialog({
 }: WorkoutPreviewDialogProps) {
   return (
     <>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange-200 bg-(--brand-secondary-100) p-5 sm:p-6">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange-200 bg-brand-cream p-5 sm:p-6">
         <div>
           <p className="font-semibold text-gray-900">
             {plannedMinutes} of {targetMinutes || "—"} minutes planned
@@ -151,7 +151,7 @@ export default function WorkoutPreviewDialog({
             </section>
             {/* oxlint-enable jsx-a11y/no-noninteractive-tabindex */}
 
-            <div className="shrink-0 border-t border-orange-200 bg-(--brand-secondary-100) px-5 py-4 sm:px-7">
+            <div className="shrink-0 border-t border-orange-200 bg-brand-cream px-5 py-4 sm:px-7">
               {save && (
                 <div className="max-w-md">
                   <Label htmlFor="saved-workout-name" className="text-gray-800">

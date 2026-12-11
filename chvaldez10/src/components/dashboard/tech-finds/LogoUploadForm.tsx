@@ -12,6 +12,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import type { AdminLogo } from "@/types/media";
 import { dashboardFieldClass as fieldClass } from "../formStyles";
 import DashboardField from "../DashboardField";
@@ -64,13 +65,13 @@ function LogoForm({
         />
         <div>
           <Label htmlFor={descriptionId}>Details</Label>
-          <textarea
+          <Textarea
             id={descriptionId}
             name="description"
             defaultValue={logo?.description}
             required={!logo}
             maxLength={2000}
-            className={`${fieldClass} min-h-24 w-full rounded-md border p-2 text-sm focus-visible:outline-hidden focus-visible:ring-1`}
+            className={`${fieldClass} min-h-24 p-2 text-sm focus-visible:outline-hidden focus-visible:ring-1`}
           />
         </div>
         <DashboardField

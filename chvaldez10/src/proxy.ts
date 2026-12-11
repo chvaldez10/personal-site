@@ -10,17 +10,29 @@ import {
 } from "next/server";
 import { api } from "../convex/_generated/api";
 
+function isDashboard(path: string) {
+  return path === "/dashboard" || path.startsWith("/dashboard/");
+}
+
 function protectedRoute(path: string) {
-  return ["/dashboard", "/admin"].some(
-    (base) => path === base || path.startsWith(base + "/"),
-  );
+  return isDashboard(path) || path === "/admin" || path.startsWith("/admin/");
 }
 const authenticate = convexAuthNextjsMiddleware(
   async (request, { convexAuth }) => {
     if (!protectedRoute(request.nextUrl.pathname)) return;
     const token = await convexAuth.getToken();
     if (!token) return nextjsMiddlewareRedirect(request, "/login");
-    const owner = await fetchQuery(api.admin.current, {}, { token });
+    const owner = await fetchQuery(api.admin.current, {}, { token }).catch(
+      (error: unknown) => {
+        if (isDashboard(request.nextUrl.pathname)) return undefined;
+        throw error;
+      },
+    );
+    if (owner === undefined) {
+      return NextResponse.rewrite(new URL("/dashboard-unavailable", request.url), {
+        headers: { "Cache-Control": "private, no-store" },
+      });
+    }
     if (!owner) return nextjsMiddlewareRedirect(request, "/login");
   },
   {

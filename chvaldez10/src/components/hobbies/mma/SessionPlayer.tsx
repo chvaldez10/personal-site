@@ -124,7 +124,7 @@ export default function SessionPlayer({
         </p>
       </div>
       {activeRound && displayedTrack && (
-        <div className="mt-5 rounded-xl bg-(--brand-secondary-100) p-4">
+        <div className="mt-5 rounded-xl bg-brand-cream p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="font-semibold text-gray-900">
               Round {activeIndex + 1} of {displayRounds.length}:{" "}

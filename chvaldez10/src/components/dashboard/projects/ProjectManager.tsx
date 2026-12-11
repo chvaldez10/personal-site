@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, type SubmitEvent } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
@@ -16,6 +15,8 @@ import { Button } from "@/components/ui/buttons/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import ProjectImage from "@/components/ui/ProjectImage";
 import PaginatedListFooter from "@/components/ui/PaginatedListFooter";
 import ProjectEditor from "./ProjectEditor";
 import { dashboardFieldClass } from "../formStyles";
@@ -68,14 +69,14 @@ function SectionEditor({ section }: { section: Doc<"projectSection"> }) {
             </div>
             <div>
               <Label htmlFor="projectIntro">Intro</Label>
-              <textarea
+              <Textarea
                 id="projectIntro"
                 name="description"
                 defaultValue={section.description}
                 required
                 maxLength={500}
                 rows={3}
-                className={`${fieldClass} w-full rounded-md border p-2 text-sm focus-visible:outline-hidden focus-visible:ring-1`}
+                className={`${fieldClass} p-2 text-sm focus-visible:outline-hidden focus-visible:ring-1`}
               />
             </div>
             <Button type="submit">{pending ? "Saving…" : "Save section"}</Button>
@@ -185,9 +186,12 @@ export default function ProjectManager() {
               {projects.map((project) => {
                 const bounds = boundsByStatus.get(project.status);
                 return (
-                  <li key={project._id} className="flex flex-col gap-3 rounded-lg border border-orange-200 bg-[#fffbf5] p-3 sm:flex-row sm:items-center">
+                  <li key={project._id} className="flex flex-col gap-3 rounded-lg border border-orange-200 bg-brand-cream p-3 sm:flex-row sm:items-center">
                     <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-md bg-orange-50 sm:h-20 sm:w-28">
-                      <Image src={project.projectImage} alt="" fill sizes="(max-width: 640px) 100vw, 112px" className="object-cover" unoptimized={project.projectImage.startsWith("https://")} />
+                      <ProjectImage
+                        src={project.projectImage}
+                        sizes="(min-width: 40rem) 112px, calc(100vw - 58px)"
+                      />
                     </div>
                     <div className="min-w-0 grow">
                       <p className="font-semibold">{project.projectName}</p>

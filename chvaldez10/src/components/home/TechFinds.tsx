@@ -1,9 +1,22 @@
+import { Suspense } from "react";
 import { fetchBrandLogos } from "@/lib/data/brandLogos";
 import ToolDrawer from "./ToolDrawer";
 import styles from "./studio.module.css";
 
-export default async function TechFinds() {
+async function ToolResults() {
   const logos = await fetchBrandLogos();
+  return logos?.length ? (
+    <ToolDrawer logos={logos} />
+  ) : (
+    <p className={styles.empty}>
+      {logos
+        ? "I haven't added any tools here yet."
+        : "My tools are temporarily unavailable. Please try again later."}
+    </p>
+  );
+}
+
+export default function TechFinds() {
   return (
     <section
       id="tech-finds"
@@ -21,15 +34,15 @@ export default async function TechFinds() {
             what broke.
           </p>
         </div>
-        {logos?.length ? (
-          <ToolDrawer logos={logos} />
-        ) : (
-          <p className={styles.empty}>
-            {logos
-              ? "I haven't added any tools here yet."
-              : "My tools are temporarily unavailable. Please try again later."}
-          </p>
-        )}
+        <Suspense
+          fallback={
+            <output className={`block ${styles.empty}`}>
+              Loading tools…
+            </output>
+          }
+        >
+          <ToolResults />
+        </Suspense>
       </div>
     </section>
   );

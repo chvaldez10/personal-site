@@ -332,7 +332,7 @@ export default function CoachingAudioBuilder({
       ref={sectionRef}
       id="coaching-audio"
       aria-labelledby="coaching-audio-heading"
-      className="scroll-mt-24 rounded-2xl border border-orange-200 bg-(--brand-secondary-100) p-6 shadow-sm sm:p-8"
+      className="scroll-mt-24 rounded-2xl border border-orange-200 bg-brand-cream p-6 shadow-sm sm:p-8"
     >
       <div className="max-w-2xl">
         <p className="text-xs font-bold tracking-[0.16em] text-orange-700 uppercase">

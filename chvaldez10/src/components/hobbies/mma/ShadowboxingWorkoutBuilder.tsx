@@ -448,7 +448,7 @@ export default function ShadowboxingWorkoutBuilder({
 
   return (
     <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:items-start">
-      <div className="rounded-2xl border border-orange-200 bg-(--brand-secondary-100) p-6 shadow-sm sm:p-8">
+      <div className="rounded-2xl border border-orange-200 bg-brand-cream p-6 shadow-sm sm:p-8">
         <h3 className="text-xl font-bold text-gray-900">Practice setup</h3>
         <div className="mt-6 space-y-5">
           <div>

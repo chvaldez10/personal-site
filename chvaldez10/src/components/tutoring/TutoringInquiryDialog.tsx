@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
 
 const fieldClass =
   "mt-2 min-h-11 border-orange-200 bg-white text-gray-950 focus-visible:ring-orange-500";
@@ -148,12 +150,12 @@ export default function TutoringInquiryDialog({
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="tutor-grade">Student&apos;s grade</Label>
-                <select
+                <NativeSelect
                   id="tutor-grade"
                   name="grade"
                   required
                   defaultValue=""
-                  className={`w-full rounded-md border px-3 text-sm ${fieldClass}`}
+                  className={fieldClass}
                 >
                   <option value="" disabled>
                     Select grade
@@ -163,16 +165,16 @@ export default function TutoringInquiryDialog({
                       Grade {grade}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
               <div>
                 <Label htmlFor="tutor-subject">Subject</Label>
-                <select
+                <NativeSelect
                   id="tutor-subject"
                   name="subject"
                   required
                   defaultValue=""
-                  className={`w-full rounded-md border px-3 text-sm ${fieldClass}`}
+                  className={fieldClass}
                 >
                   <option value="" disabled>
                     Select subject
@@ -180,14 +182,14 @@ export default function TutoringInquiryDialog({
                   <option value="math">Math</option>
                   <option value="science">Science</option>
                   <option value="both">Math and science</option>
-                </select>
+                </NativeSelect>
               </div>
             </div>
             <div>
               <Label htmlFor="tutor-message">
                 What does the student need help with?
               </Label>
-              <textarea
+              <Textarea
                 id="tutor-message"
                 name="message"
                 required
@@ -195,7 +197,7 @@ export default function TutoringInquiryDialog({
                 maxLength={1000}
                 rows={4}
                 placeholder="Share the topic or question they are working on."
-                className={`w-full rounded-md border px-3 py-2 text-sm placeholder:text-gray-500 ${fieldClass}`}
+                className={`text-sm focus-visible:outline-hidden focus-visible:ring-1 ${fieldClass}`}
               />
             </div>
             <div className="absolute left-[-10000px]" aria-hidden="true">

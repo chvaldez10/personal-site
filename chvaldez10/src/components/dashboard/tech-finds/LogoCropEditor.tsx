@@ -84,7 +84,7 @@ export default function LogoCropEditor({
   }
 
   return (
-    <div className="space-y-2 rounded-md border border-orange-200 bg-[#fffbf5] p-2">
+    <div className="space-y-2 rounded-md border border-orange-200 bg-brand-cream p-2">
       <p ref={instructions} tabIndex={-1} className="text-sm text-gray-700">
         Move or resize the crop area.
       </p>

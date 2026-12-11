@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ChevronsRight } from "lucide-react";
+import ProjectImage from "@/components/ui/ProjectImage";
 import type { ProjectData } from "@/types/Profile";
 import { publicWebUrl } from "@/lib/links";
 import styles from "../studio.module.css";
@@ -18,14 +18,10 @@ export default function ProjectGallery({
           <li key={`${project.projectName}-${index}`}>
             <article className={styles.project}>
               <div className={styles.projectImage}>
-                <Image
+                <ProjectImage
                   src={project.projectImage}
-                  alt=""
-                  fill
-                  loading="lazy"
                   sizes="(max-width: 543px) 90vw, (max-width: 860px) and (orientation: portrait) 90vw, (max-width: 112rem) 54vw, 61rem"
                   quality={85}
-                  unoptimized={project.projectImage.startsWith("https://")}
                 />
               </div>
               <div className={styles.projectCopy}>

@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/buttons/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
 import { ProjectStatus } from "@/constants/projectData";
 import {
   getImageFile,
@@ -132,7 +134,7 @@ export default function ProjectEditor({
             </div>
             <div>
               <Label htmlFor="projectStatus">Status</Label>
-              <select
+              <NativeSelect
                 id="projectStatus"
                 name="status"
                 defaultValue={project?.status ?? ProjectStatus.InProgress}
@@ -143,18 +145,18 @@ export default function ProjectEditor({
                     {status}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
             <div className="sm:col-span-2">
               <Label htmlFor="projectDescription">Description</Label>
-              <textarea
+              <Textarea
                 id="projectDescription"
                 name="projectDescription"
                 defaultValue={project?.projectDescription}
                 required
                 maxLength={1000}
                 rows={4}
-                className={`${fieldClass} w-full rounded-md border p-2 text-sm focus-visible:outline-hidden focus-visible:ring-1`}
+                className={`${fieldClass} p-2 text-sm focus-visible:outline-hidden focus-visible:ring-1`}
               />
             </div>
             <div>

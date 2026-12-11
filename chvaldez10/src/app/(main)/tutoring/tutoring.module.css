@@ -6,7 +6,7 @@
       transparent 32%
     ),
     radial-gradient(circle at 5% 85%, rgba(210, 0, 98, 0.08), transparent 38%),
-    var(--brand-secondary-100);
+    var(--brand-cream);
 }
 
 .graph {

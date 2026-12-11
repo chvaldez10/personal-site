@@ -20,7 +20,7 @@ export default async function DashboardLayout({
   if (!owner) redirect("/login");
 
   return (
-    <div className="min-h-screen bg-[#fffbf5] text-gray-950 lg:flex">
+    <div className="min-h-screen bg-brand-cream text-gray-950 lg:flex">
       <aside className="hidden w-64 shrink-0 border-r border-orange-100 bg-white px-5 py-8 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:self-start lg:overflow-y-auto [@media(max-height:36rem)]:py-4">
         <div className="shrink-0">
           <Link

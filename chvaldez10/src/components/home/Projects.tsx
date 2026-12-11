@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { fetchQuery } from "convex/nextjs";
 import type { FunctionReturnType } from "convex/server";
@@ -9,8 +10,9 @@ import {
   type ProjectDataCollection,
 } from "@/constants/projectData";
 import ProjectBrowser from "./ProjectBrowser";
+import styles from "./studio.module.css";
 
-export default async function Projects() {
+async function ProjectResults() {
   await connection();
   let content: FunctionReturnType<typeof api.projects.list> | null = null;
   try {
@@ -43,4 +45,32 @@ export default async function Projects() {
     );
   }
   return <ProjectBrowser {...projectSectionDefaults} projects={projectData} />;
+}
+
+export default function Projects() {
+  return (
+    <section
+      id="projects"
+      aria-labelledby="projects-heading"
+      tabIndex={-1}
+      className={`${styles.section} ${styles.projectSection}`}
+    >
+      <div className={styles.inner}>
+        <Suspense
+          fallback={
+            <>
+              <h2 id="projects-heading" className={styles.sectionTitle}>
+                {projectSectionDefaults.heading}
+              </h2>
+              <output className={`block ${styles.empty}`}>
+                Loading projects…
+              </output>
+            </>
+          }
+        >
+          <ProjectResults />
+        </Suspense>
+      </div>
+    </section>
+  );
 }

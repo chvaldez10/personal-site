@@ -23,7 +23,7 @@ export default function LogoCard({
       itemId={logo.id}
       data-logo-id={logo.id}
       disabled={pending || !reorderable}
-      className="flex min-w-0 flex-col justify-between gap-3 rounded-md border border-orange-200 bg-[#fffbf5] p-3"
+      className="flex min-w-0 flex-col justify-between gap-3 rounded-md border border-orange-200 bg-brand-cream p-3"
     >
       {(handle) => (
         <>

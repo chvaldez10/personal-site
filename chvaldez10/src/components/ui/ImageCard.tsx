@@ -63,7 +63,7 @@ export default function ImageCard({
   );
 
   return (
-    <article className="bg-(--brand-secondary-100) shadow-lg rounded-lg overflow-hidden transition-transform transform hover:scale-105 hover:shadow-2xl flex flex-col justify-between group">
+    <article className="bg-brand-cream shadow-lg rounded-lg overflow-hidden transition-transform transform hover:scale-105 hover:shadow-2xl flex flex-col justify-between group">
       {isValidHref(href) ? (
         <Link
           href={href}

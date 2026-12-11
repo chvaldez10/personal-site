@@ -519,7 +519,7 @@
 }
 
 .hobbySection {
-  background: #fffbf5;
+  background: var(--brand-cream);
 }
 
 .hobbyDoors {

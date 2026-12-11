@@ -193,7 +193,7 @@ export default function TutoringPage() {
             {topics.map(({ number, title, description, formula }) => (
               <article
                 key={number}
-                className="flex min-h-64 flex-col rounded-2xl border border-orange-200 bg-(--brand-secondary-100) p-6 sm:p-8"
+                className="flex min-h-64 flex-col rounded-2xl border border-orange-200 bg-brand-cream p-6 sm:p-8"
               >
                 <div className="flex items-start justify-between gap-4">
                   <span className="text-xs font-bold tracking-widest text-orange-700">
@@ -220,7 +220,7 @@ export default function TutoringPage() {
 
       <section
         id="how-it-works"
-        className="bg-(--brand-secondary-100) py-24 sm:py-32"
+        className="bg-brand-cream py-24 sm:py-32"
       >
         <div className="home-container grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
           <div>
