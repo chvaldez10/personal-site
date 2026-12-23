@@ -24,6 +24,7 @@ This is a small personal site with one maintainer. Make the smallest coherent ch
 
 ## Frontend behavior
 
+- Open Mobbin links or use Mobbin skills and tools only when the user explicitly asks for Mobbin.
 - Keep the public site's cream and white surfaces, dark text, and orange or pink accents. Preserve keyboard access, responsive behavior, and established visuals. Change CSS only for the requested outcome, including during backend migrations.
 - For new or changed animations, consider how the component should behave when `prefers-reduced-motion` is enabled. Preserve controls, keyboard focus, and feedback in both motion settings, and verify both in the browser. If the motion behavior is unclear, confirm it with the user before suppressing playback or overriding their system preference. Scope the decision to the affected component unless a site-wide change is requested.
 - Render images with `next/image`, stable dimensions, and layout-accurate `sizes`. Scope remote optimization hosts and paths in `next.config.mjs`. Use `unoptimized` for object URLs and already-sized provider assets. Check image changes on the real route at phone and desktop widths for aspect ratio, clipping, sharpness, and the failure fallback. Cloudflare Images hosts logos. Convex hosts the résumé with `public/docs/resume.pdf` as fallback.
