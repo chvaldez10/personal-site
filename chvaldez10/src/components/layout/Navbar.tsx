@@ -1,11 +1,10 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { scroller } from "react-scroll";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { RiMenu5Fill } from "react-icons/ri";
 import { Button } from "@/components/ui/buttons/button";
 import {
@@ -29,6 +28,18 @@ function isScrolled() {
   return window.scrollY > 0;
 }
 
+function visibleSection() {
+  // The contact footer may be too short to reach the top of the viewport.
+  const atBottom =
+    window.scrollY + window.innerHeight >=
+    document.documentElement.scrollHeight - 1;
+  const marker = atBottom ? window.innerHeight : window.innerHeight / 3;
+  return navlinks.findLast(({ href }) => {
+    const section = document.getElementById(href);
+    return section && section.getBoundingClientRect().top <= marker;
+  })?.href;
+}
+
 function NavbarLogo() {
   return (
     <Image
@@ -43,6 +54,7 @@ function NavbarLogo() {
 
 export default function Navbar() {
   const pathname = usePathname();
+  const [currentSection, setCurrentSection] = useState<string>();
   const scrolled = useSyncExternalStore(
     subscribeScroll,
     isScrolled,
@@ -67,7 +79,12 @@ export default function Navbar() {
       data-over-entrance={overEntrance}
       className={`${styles.navbar} fixed top-0 z-50 flex h-20 w-full shrink-0 items-center border-b border-orange-100/80 bg-[#fffaf1]/90 px-4 shadow-sm shadow-orange-950/5 backdrop-blur-md md:px-6`}
     >
-      <Sheet>
+      <Sheet
+        onOpenChange={(open) => {
+          if (open)
+            setCurrentSection(pathname === "/" ? visibleSection() : undefined);
+        }}
+      >
         <SheetTrigger asChild>
           <Button
             variant="outline"
@@ -101,18 +118,17 @@ export default function Navbar() {
           </SheetClose>
           <nav aria-label="Mobile" className={styles.drawerNav}>
             <div>
-              {navlinks.map(({ href, label }, index) => (
+              {navlinks.map(({ href, label }) => (
                 <SheetClose asChild key={href}>
                   <Link
                     href={"/#" + href}
                     onNavigate={(event) => scrollToSection(event, href, 300)}
                     className={styles.sectionLink}
+                    aria-current={
+                      currentSection === href ? "location" : undefined
+                    }
                   >
-                    <span aria-hidden="true">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    {label}
-                    <ArrowDownRight aria-hidden="true" />
+                    <span>{label}</span>
                   </Link>
                 </SheetClose>
               ))}
@@ -131,10 +147,9 @@ export default function Navbar() {
                       alt=""
                       fill
                       loading="eager"
-                      sizes="(max-width: 427px) 37vw, 160px"
+                      sizes="(max-width: 400px) 35vw, 138px"
                     />
                     <span>{title}</span>
-                    <ArrowUpRight aria-hidden="true" />
                   </Link>
                 </SheetClose>
               ))}
