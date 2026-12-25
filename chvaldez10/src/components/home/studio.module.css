@@ -15,14 +15,14 @@
 }
 
 .home > section {
-  min-height: 100svh;
+  min-height: calc(100 * var(--scene-svh, 1svh));
 }
 
 .section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  padding-block: clamp(2rem, 5.5svh, 5rem);
+  padding-block: clamp(2rem, 5.5 * var(--scene-svh, 1svh), 5rem);
 }
 
 .inner {

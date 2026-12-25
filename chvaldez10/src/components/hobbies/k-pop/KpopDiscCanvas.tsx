@@ -1,5 +1,6 @@
 "use client";
 
+import { useFirstFrame } from "@/components/ui/useFirstFrame";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import {
@@ -50,10 +51,8 @@ function Disc({
     [color],
   );
 
-  useEffect(() => {
-    onReady(true);
-    return () => onReady(false);
-  }, [onReady]);
+  useFirstFrame(onReady);
+  useEffect(() => () => onReady(false), [onReady]);
 
   useFrame((_, delta) => {
     if (spinning && disc.current)
@@ -199,6 +198,7 @@ function Stage({
 export default function KpopDiscCanvas(props: Parameters<typeof Stage>[0]) {
   return (
     <Canvas
+      resize={{ scroll: false }}
       camera={{ position: [0, 0, 7.9], fov: 33 }}
       dpr={[1, 2]}
       frameloop={props.spinning ? "always" : "demand"}

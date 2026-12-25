@@ -34,7 +34,7 @@ export default function KpopRecordScene({
 }) {
   const [enabled, setEnabled] = useState(false);
   const { frame, nearby, shouldRender, ready, failed, onReady, onFailure } =
-    useWebGLPreview({ enabled, trackVisibility: true });
+    useWebGLPreview({ enabled });
   const [orbit, setOrbit] = useState(initialOrbit);
   const nextOrbit = useRef(initialOrbit);
   const animationFrame = useRef<number | null>(null);
@@ -121,7 +121,7 @@ export default function KpopRecordScene({
                 color={color}
                 name={name}
                 orbit={orbit}
-                spinning={nearby && playing}
+                spinning={ready && nearby && playing}
                 onReady={onReady}
               />
             </Suspense>

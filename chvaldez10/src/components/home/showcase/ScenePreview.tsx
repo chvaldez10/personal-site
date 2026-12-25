@@ -53,7 +53,7 @@ export default function ScenePreview({
   }, []);
 
   const { frame, nearby, shouldRender, ready, failed, onReady, onFailure } =
-    useWebGLPreview({ enabled: canStart, trackVisibility: true });
+    useWebGLPreview({ enabled: canStart });
   const interactive = props.kind === "workbench" && ready;
 
   return (

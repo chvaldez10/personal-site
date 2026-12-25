@@ -1,5 +1,6 @@
 import { FaGithub } from "react-icons/fa";
 import { Button, PdfDialogButton, SocialLink } from "@/components/ui/buttons";
+import hero from "@/components/ui/scene-hero.module.css";
 import CheckInPreview from "./check-in/CheckInPreview";
 import styles from "./check-in/check-in.module.css";
 
@@ -9,7 +10,7 @@ export default function AboutMeJumbotron3D() {
       <CheckInPreview
         intro={
           <>
-            <h1 id="about-heading">
+            <h1 id="about-heading" className={hero.title}>
               I&apos;m Christian<span>.</span>
             </h1>
             <p className={styles.role}>QA analyst at Showpass.</p>

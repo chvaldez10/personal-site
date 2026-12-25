@@ -13,7 +13,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(14rem, 1fr);
   align-items: end;
   gap: 2rem;
-  min-height: 100svh;
+  min-height: calc(100 * var(--scene-svh, 1svh));
   margin-top: calc(-1 * var(--studio-nav-height, 5rem));
   padding-block: calc(var(--studio-nav-height, 5rem) + 0.75rem)
     clamp(2rem, 5vw, 4.25rem);
@@ -259,16 +259,6 @@
   pointer-events: auto;
 }
 
-.intro h1 {
-  margin: 0 0 0.85rem;
-  color: var(--ink);
-  font-family: var(--font-archivo-black), "Arial Black", sans-serif;
-  font-size: clamp(3rem, 7.3vw, 7.65rem);
-  font-weight: 900;
-  letter-spacing: -0.073em;
-  line-height: 0.94;
-}
-
 .intro h1 span {
   color: var(--accent);
 }
@@ -287,7 +277,6 @@
   color: var(--muted);
 }
 
-.primary,
 .scan {
   min-height: 2.75rem;
   border: 0;
@@ -297,13 +286,6 @@
 
 .primary {
   margin-top: 1.3rem;
-  background: #fff5ed;
-  color: #25171c;
-}
-
-.primary:hover {
-  background: #ffdfd7;
-  color: #25171c;
 }
 
 .actions {
@@ -596,7 +578,7 @@
 
 @media (min-width: 701px) and (max-aspect-ratio: 5 / 4) {
   .hero {
-    padding-block-end: clamp(3rem, 11svh, 9rem);
+    padding-block-end: clamp(3rem, calc(11 * var(--scene-svh, 1svh)), 9rem);
   }
 }
 
@@ -612,7 +594,7 @@
 
   @media (any-pointer: coarse) {
     .entryLayer:not([data-offscreen]) {
-      min-height: 100lvh;
+      min-height: var(--scene-height, 100lvh);
       height: 100%;
       top: 50%;
       translate: 0 -50%;
@@ -661,7 +643,7 @@
     flex-direction: column;
     justify-content: space-between;
     align-items: stretch;
-    gap: clamp(0.85rem, 3svh, 1.5rem);
+    gap: clamp(0.85rem, calc(3 * var(--scene-svh, 1svh)), 1.5rem);
     padding-block: calc(var(--studio-nav-height, 5rem) + 1rem) 1rem;
   }
 
@@ -673,11 +655,6 @@
       transparent 54%,
       #1108095e
     );
-  }
-
-  .intro h1 {
-    margin-bottom: 0.45rem;
-    font-size: clamp(2.35rem, 11vw, 4rem);
   }
 
   .primary {
@@ -709,11 +686,6 @@
     padding-block: calc(var(--studio-nav-height, 5rem) + 0.5rem) 0.5rem;
   }
 
-  .intro h1 {
-    margin-bottom: 0.45rem;
-    font-size: clamp(2.35rem, 6vw, 4.25rem);
-  }
-
   .primary {
     margin-top: 0.62rem;
   }
@@ -728,7 +700,7 @@
   }
 
   .kiosk {
-    --finder-height: clamp(2.75rem, 14svh, 3.5rem);
+    --finder-height: clamp(2.75rem, calc(14 * var(--scene-svh, 1svh)), 3.5rem);
   }
 }
 
@@ -774,10 +746,16 @@
   }
 
   .view {
-    min-height: 100lvh;
+    min-height: var(--scene-height, 100lvh);
     height: 100%;
     top: 50%;
     translate: 0 -50%;
+  }
+
+  /* Reserve the expand button's row while the first frame loads. */
+  .admission:not(:has(> button[aria-haspopup="dialog"]))::after {
+    content: "";
+    height: 2.75rem;
   }
 
   .admission > button[aria-haspopup="dialog"] {

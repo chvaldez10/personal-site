@@ -1,5 +1,6 @@
 "use client";
 
+import { useFirstFrame } from "@/components/ui/useFirstFrame";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -147,7 +148,6 @@ type StageProps = {
   effects: boolean;
   animate: boolean;
   onReady: (ready: boolean) => void;
-  onFailure: () => void;
 };
 
 function frameArena(framing: ArenaFraming, width: number, height: number) {
@@ -185,11 +185,9 @@ function Arena({
   effects,
   animate,
   onReady,
-  onFailure,
   onMaxDprChange,
 }: StageProps & { onMaxDprChange: (dpr: number) => void }) {
   const texture = useLoader(ArenaTextureLoader, src);
-  const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
   const { width, height } = useThree((state) => state.size);
   const cameraFrame = useMemo(
@@ -198,7 +196,7 @@ function Arena({
   );
   const fragmentShader = useMemo(() => arenaShader(lighting[scene]), [scene]);
   const tint = useMemo(() => new Color(color), [color]);
-  const shown = useRef(false);
+  useFirstFrame(onReady);
   const uniforms = useMemo(
     () => ({
       arena: { value: texture },
@@ -226,12 +224,6 @@ function Arena({
     invalidate();
   }, [cameraFrame, effects, invalidate, tint]);
 
-  useEffect(() => {
-    const element = gl.domElement;
-    element.addEventListener("webglcontextlost", onFailure);
-    return () => element.removeEventListener("webglcontextlost", onFailure);
-  }, [gl, onFailure]);
-
   useFrame((_, delta) => {
     const current = material.current?.uniforms;
     if (!current) return;
@@ -245,11 +237,6 @@ function Arena({
     current.tint.value.copy(tint);
     current.effects.value = effects;
     if (animate) current.cue.value += Math.min(delta, 0.05);
-
-    if (!shown.current) {
-      shown.current = true;
-      onReady(true);
-    }
   });
 
   return (
@@ -272,6 +259,7 @@ export default function ArenaCanvas(props: StageProps) {
 
   return (
     <Canvas
+      resize={{ scroll: false }}
       aria-hidden="true"
       dpr={[Math.min(1, maxDpr), maxDpr]}
       frameloop={props.animate ? "always" : "demand"}

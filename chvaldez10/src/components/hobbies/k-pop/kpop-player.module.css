@@ -53,7 +53,7 @@
 
 .expanded {
   max-height: none;
-  min-height: clamp(19rem, 58svh, 39rem);
+  min-height: clamp(19rem, calc(58 * var(--scene-svh, 1svh)), 39rem);
   aspect-ratio: auto;
 }
 

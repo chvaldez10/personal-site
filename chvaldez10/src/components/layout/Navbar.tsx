@@ -52,7 +52,8 @@ export default function Navbar() {
     isScrolled,
     () => false,
   );
-  const overEntrance = pathname === "/" && !scrolled;
+  const overEntrance =
+    !scrolled && ["/", "/hobbies/mma", "/hobbies/k-pop"].includes(pathname);
   function scrollToSection(
     event: { preventDefault: () => void },
     section: string,

@@ -1,7 +1,7 @@
 "use client";
 
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useRef } from "react";
+import { Canvas } from "@react-three/fiber";
+import { useFirstFrame } from "@/components/ui/useFirstFrame";
 import CheckInVenue, { type VenueProps } from "./CheckInVenue";
 import { venueFov } from "./scenario";
 
@@ -13,51 +13,7 @@ const camera = {
 };
 
 function FirstFrame({ onReady }: { onReady: (ready: boolean) => void }) {
-  const gl = useThree((state) => state.gl);
-  const invalidate = useThree((state) => state.invalidate);
-  const needsReveal = useRef(true);
-  const revealFrame = useRef<number | null>(null);
-
-  useEffect(() => {
-    const canvas = gl.domElement;
-
-    function cancelReveal() {
-      if (revealFrame.current !== null)
-        cancelAnimationFrame(revealFrame.current);
-      revealFrame.current = null;
-    }
-
-    function hide(event: Event) {
-      event.preventDefault();
-      cancelReveal();
-      onReady(false);
-    }
-
-    function show() {
-      needsReveal.current = true;
-      invalidate();
-    }
-
-    canvas.addEventListener("webglcontextlost", hide);
-    canvas.addEventListener("webglcontextrestored", show);
-    show();
-    return () => {
-      cancelReveal();
-      canvas.removeEventListener("webglcontextlost", hide);
-      canvas.removeEventListener("webglcontextrestored", show);
-    };
-  }, [gl, invalidate, onReady]);
-
-  useFrame(() => {
-    if (!needsReveal.current || gl.getContext().isContextLost()) return;
-    needsReveal.current = false;
-    // The canvas becomes visible after R3F has painted the photograph.
-    revealFrame.current = requestAnimationFrame(() => {
-      revealFrame.current = null;
-      if (!gl.getContext().isContextLost()) onReady(true);
-    });
-  });
-
+  useFirstFrame(onReady);
   return null;
 }
 

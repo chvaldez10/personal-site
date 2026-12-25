@@ -25,6 +25,7 @@ import {
 import { Button } from "@/components/ui/buttons/button";
 import { beginPan, movePan, type ScenePan } from "@/lib/scenePan";
 import { CanvasBoundary, useWebGLPreview } from "@/components/ui/WebGLPreview";
+import hero from "@/components/ui/scene-hero.module.css";
 import LookAround from "@/components/ui/LookAround";
 import { cn } from "@/lib/utils";
 import type { ArenaView } from "./ArenaCanvas";
@@ -65,7 +66,7 @@ export default function ArenaHero({
   scoreboard,
 }: ArenaHeroProps) {
   const { frame, nearby, shouldRender, ready, onReady, onFailure } =
-    useWebGLPreview({ trackVisibility: true });
+    useWebGLPreview();
   const [effects, setEffects] = useState(true);
   const { src, alt, framing } = arenas[scene];
   const posterStyle: CSSProperties & Record<`--arena-${string}`, number> = {
@@ -188,9 +189,8 @@ export default function ArenaHero({
                   advanceView={advanceView}
                   onFrameRequest={onFrameRequest}
                   effects={effects}
-                  animate={nearby && effects}
+                  animate={ready && nearby && effects}
                   onReady={onReady}
-                  onFailure={onFailure}
                 />
               </Suspense>
             </CanvasBoundary>
@@ -209,7 +209,7 @@ export default function ArenaHero({
 
         <div className={styles.stageBar}>
           <div className={styles.heroCopy}>
-            <h1>
+            <h1 className={hero.title}>
               {title}
               <span>.</span>
             </h1>
@@ -218,11 +218,8 @@ export default function ArenaHero({
               {action && (
                 <Button
                   type="button"
-                  className={cn(
-                    styles.stageButton,
-                    styles.primary,
-                    action.className,
-                  )}
+                  size="lg"
+                  className={cn(hero.primary, action.className)}
                   onClick={action.onClick}
                 >
                   {action.icon}
@@ -232,10 +229,10 @@ export default function ArenaHero({
               <Button
                 asChild
                 variant="outline"
-                className={cn(
-                  styles.stageButton,
-                  destination.primary && styles.primary,
-                )}
+                size={destination.primary ? "lg" : "default"}
+                className={
+                  destination.primary ? hero.primary : styles.stageButton
+                }
               >
                 <a href={destination.href}>
                   <ArrowDown aria-hidden="true" />

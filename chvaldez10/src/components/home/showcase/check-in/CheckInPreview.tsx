@@ -24,6 +24,7 @@ import {
 import { Button } from "@/components/ui/buttons/button";
 import { beginPan, movePan, type ScenePan } from "@/lib/scenePan";
 import { CanvasBoundary, useWebGLPreview } from "@/components/ui/WebGLPreview";
+import hero from "@/components/ui/scene-hero.module.css";
 import LookAround from "@/components/ui/LookAround";
 import EventDetails from "./EventDetails";
 import styles from "./check-in.module.css";
@@ -91,7 +92,7 @@ export default function CheckInPreview({
   const restoreScanFocus = useRef(false);
   const drag = useRef<(ScenePan & { scale: number }) | null>(null);
   const { frame, nearby, shouldRender, ready, failed, onReady, onFailure } =
-    useWebGLPreview({ trackVisibility: true, rootMargin: "-81px 0px 0px" });
+    useWebGLPreview({ rootMargin: "-81px 0px 0px" });
 
   const scanned = scanState === "admitted";
   const visibleFloorArrows = Math.min(entranceStep, floorArrows.length);
@@ -112,16 +113,21 @@ export default function CheckInPreview({
     displayed.y = target.y = 0;
   }, []);
 
+  const freezeView = useCallback(() => {
+    drag.current = null;
+    stopPanning();
+  }, []);
+
   const reportFrame = useCallback(
     (usable: boolean) => {
       if (!usable) {
-        centerView();
+        freezeView();
         entryTrack.current?.parentElement?.removeAttribute("data-offscreen");
       }
       onReady(usable);
       setContextLost(!usable);
     },
-    [centerView, onReady],
+    [freezeView, onReady],
   );
 
   useEffect(() => {
@@ -412,7 +418,11 @@ export default function CheckInPreview({
     <>
       <div className={styles.intro}>
         {intro}
-        <Button asChild size="lg" className={styles.primary}>
+        <Button
+          asChild
+          size="lg"
+          className={`${hero.primary} ${styles.primary}`}
+        >
           <a href="#projects" onClick={transitionToSection}>
             See my projects <ArrowDown aria-hidden="true" />
           </a>
@@ -554,10 +564,7 @@ export default function CheckInPreview({
             }}
             onTurn={(direction) => look(direction * lookStep)}
             onReset={resetView}
-            onViewChange={() => {
-              drag.current = null;
-              stopPanning();
-            }}
+            onViewChange={freezeView}
           />
         )}
         <fieldset className={styles.viewControls}>

@@ -3,6 +3,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { lazy, Suspense, useEffect, useRef, type RefObject } from "react";
 import { MathUtils, PerspectiveCamera } from "three";
+import { useFirstFrame } from "@/components/ui/useFirstFrame";
 import { BoxOfficeModel } from "./ShowcaseModels";
 import type {
   ScenePreviewProps,
@@ -28,7 +29,6 @@ const mobileWorkbenchAngles = {
 function CameraMotion(props: SceneProps) {
   const { kind, frame, registerLook, nearby, onReady } = props;
   const invalidate = useThree((state) => state.invalidate);
-  const canvas = useThree((state) => state.gl.domElement);
   const narrow = useThree((state) => state.size.width <= 560);
   const mobileAngle =
     props.kind === "workbench" && narrow
@@ -40,8 +40,7 @@ function CameraMotion(props: SceneProps) {
     yaw: 0,
     pitch: 0,
   });
-  const firstFrame = useRef(true);
-  const revealFrame = useRef<number | null>(null);
+  const firstFrame = useFirstFrame(onReady);
 
   useEffect(() => {
     if (kind !== "workbench") return;
@@ -160,30 +159,6 @@ function CameraMotion(props: SceneProps) {
     };
   }, [frame, invalidate, kind, mobileAngle, registerLook, nearby]);
 
-  useEffect(() => {
-    function cancelReveal() {
-      if (revealFrame.current === null) return;
-      cancelAnimationFrame(revealFrame.current);
-      revealFrame.current = null;
-    }
-
-    function hide() {
-      cancelReveal();
-      onReady(false);
-    }
-    function reveal() {
-      firstFrame.current = true;
-      invalidate();
-    }
-    canvas.addEventListener("webglcontextlost", hide);
-    canvas.addEventListener("webglcontextrestored", reveal);
-    return () => {
-      cancelReveal();
-      canvas.removeEventListener("webglcontextlost", hide);
-      canvas.removeEventListener("webglcontextrestored", reveal);
-    };
-  }, [canvas, invalidate, onReady]);
-
   useFrame(({ camera, size }, delta) => {
     const state = motion.current;
     const workbench = kind === "workbench";
@@ -239,19 +214,11 @@ function CameraMotion(props: SceneProps) {
       camera.lookAt(0, 0.82, 0);
     }
 
-    if (firstFrame.current) {
-      firstFrame.current = false;
-      revealFrame.current = requestAnimationFrame(() => {
-        revealFrame.current = null;
-        onReady(true);
-      });
-      invalidate();
-    }
-
     if (
-      nearby &&
-      Math.abs(state.yaw - targetYaw) + Math.abs(state.pitch - targetPitch) >
-        0.001
+      firstFrame.current ||
+      (nearby &&
+        Math.abs(state.yaw - targetYaw) + Math.abs(state.pitch - targetPitch) >
+          0.001)
     ) {
       invalidate();
     }

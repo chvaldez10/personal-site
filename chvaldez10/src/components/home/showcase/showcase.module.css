@@ -6,7 +6,8 @@
   grid-row: 1;
   width: min(100%, 58rem);
   margin-inline: auto;
-  padding: clamp(1.5rem, 4svh, 3.4rem) var(--studio-gutter) 0.75rem;
+  padding: clamp(1.5rem, calc(4 * var(--scene-svh, 1svh)), 3.4rem)
+    var(--studio-gutter) 0.75rem;
   text-align: center;
 }
 
@@ -111,7 +112,7 @@
 .station .scene {
   isolation: isolate;
   display: grid;
-  min-height: calc(100dvh - var(--studio-nav-height));
+  min-height: calc(100 * var(--scene-svh, 1dvh) - var(--studio-nav-height));
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(14rem, 1fr) auto auto;
   padding-bottom: 0.85rem;
@@ -483,7 +484,7 @@
 
   .boxOffice .preview {
     height: 100%;
-    min-height: clamp(14rem, 47svh, 29rem);
+    min-height: clamp(14rem, calc(47 * var(--scene-svh, 1svh)), 29rem);
     aspect-ratio: auto;
   }
 

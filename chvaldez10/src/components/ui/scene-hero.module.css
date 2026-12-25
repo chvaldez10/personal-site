@@ -1,0 +1,37 @@
+.title {
+  margin: 0 0 0.85rem;
+  color: #fff8f4;
+  font-family: var(--font-archivo-black), "Arial Black", sans-serif;
+  font-size: clamp(3rem, 7.3vw, 7.65rem);
+  font-weight: 900;
+  letter-spacing: -0.073em;
+  line-height: 0.94;
+}
+
+.primary {
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: #fff5ed;
+  color: #25171c;
+  font-weight: 750;
+}
+
+.primary:hover {
+  background: #ffdfd7;
+  color: #25171c;
+}
+
+@media (max-width: 700px) {
+  .title {
+    margin-bottom: 0.45rem;
+    font-size: clamp(2.35rem, 11vw, 4rem);
+  }
+}
+
+@media (min-width: 34rem) and (max-height: 30rem) and (orientation: landscape) {
+  .title {
+    margin-bottom: 0.45rem;
+    font-size: clamp(2.35rem, 6vw, 4.25rem);
+  }
+}
