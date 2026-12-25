@@ -7,6 +7,7 @@ import { api } from "@convex/_generated/api";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { SortableList } from "@/components/ui/SortableList";
 import type { AdminLogo } from "@/types/media";
+import { dashboardCardClass } from "../formStyles";
 import LogoCard from "./LogoCard";
 import LogoCardActions from "./LogoCardActions";
 
@@ -114,7 +115,7 @@ export default function LogoList({
   }
 
   return (
-    <Card className="border-orange-200 bg-white text-gray-950">
+    <Card className={dashboardCardClass}>
       <CardHeader>
         <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold">
           Current logos

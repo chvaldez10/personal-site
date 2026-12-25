@@ -109,3 +109,24 @@ export const removeSong = mutation({
     });
   },
 });
+
+export const moveSong = mutation({
+  args: {
+    id: v.id("kpopGroups"),
+    trackId: v.number(),
+    targetId: v.number(),
+    placement: v.union(v.literal("before"), v.literal("after")),
+  },
+  handler: async (ctx, { id, trackId, targetId, placement }) => {
+    await requireOwner(ctx);
+    const { songs } = await getGroup(ctx, id);
+    if (trackId === targetId) return;
+    const source = songs.find((song) => song.trackId === trackId);
+    const next = songs.filter((song) => song.trackId !== trackId);
+    const target = next.findIndex((song) => song.trackId === targetId);
+    if (!source || target === -1)
+      throw new ConvexError("A song in this move no longer exists.");
+    next.splice(target + (placement === "after" ? 1 : 0), 0, source);
+    await ctx.db.patch("kpopGroups", id, { songs: next });
+  },
+});

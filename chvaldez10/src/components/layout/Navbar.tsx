@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { sectionScrollOffset } from "@/lib/sectionScroll";
 import { scroller } from "react-scroll";
 import { RiMenu5Fill } from "react-icons/ri";
 import { Button } from "@/components/ui/buttons/button";
@@ -72,12 +73,16 @@ export default function Navbar() {
       return;
     event.preventDefault();
     window.history.pushState(null, "", "/#" + section);
-    scroller.scrollTo(section, { smooth: true, duration, offset: -80 });
+    scroller.scrollTo(section, {
+      smooth: true,
+      duration,
+      offset: -sectionScrollOffset(),
+    });
   }
   return (
     <header
       data-over-entrance={overEntrance}
-      className={`${styles.navbar} fixed top-0 z-50 flex h-20 w-full shrink-0 items-center border-b border-orange-100/80 bg-[#fffaf1]/90 dark:bg-background/90 px-4 shadow-sm shadow-orange-950/5 backdrop-blur-md md:px-6`}
+      className={`${styles.navbar} fixed top-0 z-50 flex h-(--site-nav-height) w-full shrink-0 items-center border-b border-orange-100/80 bg-[#fffaf1]/90 dark:bg-background/90 px-4 shadow-sm shadow-orange-950/5 backdrop-blur-md md:px-6`}
     >
       <Sheet
         onOpenChange={(open) => {

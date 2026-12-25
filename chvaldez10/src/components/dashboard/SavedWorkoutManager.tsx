@@ -54,7 +54,7 @@ export default function SavedWorkoutManager() {
       {status === "LoadingFirstPage" ? (
         <p className="mt-6 text-sm text-gray-700">Loading sessions…</p>
       ) : workouts.length === 0 ? (
-        <p className="mt-6 rounded-xl border border-dashed border-orange-200 bg-white p-6 text-sm text-gray-700">
+        <p className="mt-6 rounded-xl border border-dashed border-orange-200 bg-card p-6 text-sm text-gray-700">
           No saved sessions yet. Build one on the MMA page and save it here.
         </p>
       ) : (
@@ -62,10 +62,10 @@ export default function SavedWorkoutManager() {
           {workouts.map((workout) => (
             <li
               key={workout._id}
-              className="rounded-xl border border-orange-100 bg-white p-5 shadow-sm"
+              className="rounded-xl border border-orange-100 bg-card p-5 shadow-sm"
             >
               <div className="flex items-start justify-between gap-3">
-                <h2 className="text-lg font-semibold text-gray-950">
+                <h2 className="text-lg font-semibold text-heading">
                   {workout.title}
                 </h2>
                 <time

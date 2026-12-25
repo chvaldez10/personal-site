@@ -5,7 +5,7 @@ export default function Footer() {
   return (
     <footer
       id="contact"
-      className="scroll-mt-20 border-t border-orange-200 bg-[#fff8ed] dark:bg-brand-cream"
+      className="scroll-mt-(--site-nav-height) border-t border-orange-200 bg-[#fff8ed] dark:bg-brand-cream"
     >
       <div className="home-container py-16 sm:py-20">
         <p className="text-xs font-bold tracking-[0.18em] text-orange-800 uppercase">
@@ -13,7 +13,7 @@ export default function Footer() {
         </p>
         <div className="mt-4 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <h2 className="text-3xl font-bold tracking-tight text-gray-950 sm:text-5xl">
+            <h2 className="text-3xl font-bold tracking-tight text-heading sm:text-5xl">
               Got something I should try?
             </h2>
             <p className="mt-4 max-w-xl text-base leading-7 text-gray-700">
@@ -22,7 +22,7 @@ export default function Footer() {
           </div>
           <a
             href="mailto:christianvaldez021@gmail.com"
-            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-orange-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-orange-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-700 sm:self-auto"
+            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-orange-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-700 sm:self-auto"
             style={{ color: "white" }}
           >
             Send an email

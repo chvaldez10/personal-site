@@ -19,7 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import ProjectImage from "@/components/ui/ProjectImage";
 import PaginatedListFooter from "@/components/ui/PaginatedListFooter";
 import ProjectEditor from "./ProjectEditor";
-import { dashboardFieldClass } from "../formStyles";
+import { dashboardCardClass, dashboardFieldClass } from "../formStyles";
 
 const fieldClass = `${dashboardFieldClass} min-h-10`;
 const pageSize = 20;
@@ -49,7 +49,7 @@ function SectionEditor({ section }: { section: Doc<"projectSection"> }) {
   }
 
   return (
-    <Card className="border-orange-200 bg-white text-gray-950">
+    <Card className={dashboardCardClass}>
       <CardHeader>
         <h2 className="text-xl font-semibold">Section copy</h2>
       </CardHeader>
@@ -154,7 +154,7 @@ export default function ProjectManager() {
 
   if (!section) {
     return (
-      <Card className="border-orange-200 bg-white text-gray-950">
+      <Card className={dashboardCardClass}>
         <CardHeader><h2 className="text-xl font-semibold">Current projects</h2></CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-gray-700">Import the current home page cards to start editing them. This saves a copy in your database.</p>
@@ -177,7 +177,7 @@ export default function ProjectManager() {
   }
   return (
     <div className="space-y-6">
-      <Card ref={listRef} id="project-list" className="border-orange-200 bg-white text-gray-950">
+      <Card ref={listRef} id="project-list" className={dashboardCardClass}>
         <CardHeader><h2 className="text-xl font-semibold">Current projects</h2></CardHeader>
         <CardContent>
           <output className="mb-4 block text-sm text-red-700">{feedback}</output>
@@ -187,7 +187,7 @@ export default function ProjectManager() {
                 const bounds = boundsByStatus.get(project.status);
                 return (
                   <li key={project._id} className="flex flex-col gap-3 rounded-lg border border-orange-200 bg-brand-cream p-3 sm:flex-row sm:items-center">
-                    <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-md bg-orange-50 sm:h-20 sm:w-28">
+                    <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-md bg-tint sm:h-20 sm:w-28">
                       <ProjectImage
                         src={project.projectImage}
                         sizes="(min-width: 40rem) 112px, calc(100vw - 58px)"

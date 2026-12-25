@@ -10,8 +10,8 @@
   --arena-opening-light: #f399dc;
   --arena-opening-focus: 67%;
   /* Extend the arena behind the fixed navbar, keeping controls below it. */
-  margin-top: -5rem;
-  padding-top: 5rem;
+  margin-top: calc(-1 * var(--site-nav-height));
+  padding-top: var(--site-nav-height);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -121,7 +121,7 @@
   padding-inline: clamp(1.25rem, 5vw, 6rem);
   position: relative;
   display: flex;
-  min-height: max(31rem, calc(100 * var(--scene-svh, 1svh) - 5rem));
+  min-height: max(31rem, calc(100 * var(--scene-svh, 1svh) - var(--site-nav-height)));
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;

@@ -23,7 +23,12 @@ import {
   type ReactNode,
 } from "react";
 import { Button } from "@/components/ui/buttons/button";
-import { beginPan, movePan, type ScenePan } from "@/lib/scenePan";
+import {
+  beginPan,
+  handleSceneKey,
+  movePan,
+  type ScenePan,
+} from "@/lib/scenePan";
 import { CanvasBoundary, useWebGLPreview } from "@/components/ui/WebGLPreview";
 import hero from "@/components/ui/scene-hero.module.css";
 import LookAround from "@/components/ui/LookAround";
@@ -130,26 +135,7 @@ export default function ArenaHero({
   }
 
   function handleLookKeys(event: KeyboardEvent<HTMLElement>) {
-    switch (event.key) {
-      case "ArrowLeft":
-        turn(-0.5);
-        break;
-      case "ArrowRight":
-        turn(0.5);
-        break;
-      case "ArrowUp":
-        turn(0, 0.5);
-        break;
-      case "ArrowDown":
-        turn(0, -0.5);
-        break;
-      case "Home":
-        reset();
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
+    handleSceneKey(event, 0.5, turn, reset);
   }
 
   return (

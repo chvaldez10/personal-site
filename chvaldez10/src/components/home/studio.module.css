@@ -1,5 +1,4 @@
 .home {
-  --studio-nav-height: 5rem;
   --studio-width: 112rem;
   --studio-gutter: clamp(1.25rem, 5vw, 6rem);
   --studio-ink: light-dark(#302420, var(--foreground));
@@ -10,7 +9,7 @@
   --studio-signal-light: #f5a1a5;
   --studio-signal-green: #b7f7cd;
   --studio-console-radius: 0.7rem;
-  padding-top: var(--studio-nav-height);
+  padding-top: var(--site-nav-height);
   color: var(--studio-ink);
 }
 

@@ -42,7 +42,7 @@ export default function DashboardPage() {
           <Link
             key={href}
             href={href}
-            className="rounded-xl border border-orange-100 bg-white p-5 shadow-sm transition-colors hover:border-orange-300 hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700"
+            className="rounded-xl border border-orange-100 bg-card p-5 shadow-sm transition-colors hover:border-orange-300 hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700"
           >
             <h2 className="text-lg font-semibold">{title}</h2>
             <p className="mt-2 text-sm text-gray-600">{description}</p>

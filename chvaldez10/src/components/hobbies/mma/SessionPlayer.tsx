@@ -100,10 +100,10 @@ export default function SessionPlayer({
   useEffect(() => () => updateClock(null), [updateClock]);
 
   return (
-    <div className="mt-6 rounded-2xl border border-orange-200 bg-white p-5 sm:p-6">
+    <div className="mt-6 rounded-2xl border border-orange-200 bg-card p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold tracking-[0.16em] text-orange-700 uppercase">
+          <p className="text-xs font-bold tracking-[0.16em] text-highlight uppercase">
             Session player
           </p>
           <h4 className="mt-2 text-lg font-bold text-gray-900">

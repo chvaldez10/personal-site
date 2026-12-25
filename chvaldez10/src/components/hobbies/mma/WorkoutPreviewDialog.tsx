@@ -76,7 +76,7 @@ export default function WorkoutPreviewDialog({
           </DialogTrigger>
           <DialogContent
             overlayClassName="bg-gray-950/45"
-            className="flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl flex-col gap-0 overflow-hidden rounded-2xl border-orange-200 bg-white p-0 text-gray-900"
+            className="flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl flex-col gap-0 overflow-hidden rounded-2xl border-orange-200 bg-card p-0 text-gray-900"
           >
             <div className="shrink-0 border-b border-orange-100 px-5 pt-5 pb-4 sm:px-7 sm:pt-7">
               <DialogHeader className="pr-7 text-left">
@@ -120,10 +120,10 @@ export default function WorkoutPreviewDialog({
                 {rounds.map((round, index) => (
                   <li key={round.id} className="py-4 first:pt-2 last:pb-2">
                     <div className="flex items-baseline gap-3">
-                      <span className="shrink-0 text-xs font-bold tabular-nums text-orange-700">
+                      <span className="shrink-0 text-xs font-bold tabular-nums text-highlight">
                         {String(index + 1).padStart(2, "0")}
                       </span>
-                      <h3 className="min-w-0 flex-1 font-semibold text-gray-950">
+                      <h3 className="min-w-0 flex-1 font-semibold text-heading">
                         {round.name.trim()}
                       </h3>
                       <span className="shrink-0 text-xs font-medium text-gray-600">

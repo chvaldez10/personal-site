@@ -18,7 +18,7 @@ import {
   isSupportedImage,
   unsupportedImageMessage,
 } from "@/lib/images/upload.client";
-import { dashboardFieldClass } from "../formStyles";
+import { dashboardCardClass, dashboardFieldClass } from "../formStyles";
 import { useImageUpload } from "../useImageUpload";
 
 const fieldClass = `${dashboardFieldClass} min-h-10`;
@@ -111,7 +111,7 @@ export default function ProjectEditor({
     <Card
       ref={ref}
       id="project-editor"
-      className="border-orange-200 bg-white text-gray-950"
+      className={dashboardCardClass}
     >
       <CardHeader>
         <h2 className="text-xl font-semibold">

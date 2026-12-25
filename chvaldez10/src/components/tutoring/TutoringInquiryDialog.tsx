@@ -21,7 +21,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 
 const fieldClass =
-  "mt-2 min-h-11 border-orange-200 bg-white text-gray-950 focus-visible:ring-orange-500";
+  "mt-2 min-h-11 border-orange-200 bg-card text-heading focus-visible:ring-orange-500";
 
 export default function TutoringInquiryDialog({
   label,
@@ -87,7 +87,7 @@ export default function TutoringInquiryDialog({
             type="button"
             size="lg"
             variant="outline"
-            className="min-h-12 rounded-xl border-orange-700 bg-white px-7 text-base font-semibold text-orange-800 hover:bg-orange-50 hover:text-orange-900 focus-visible:ring-2 focus-visible:ring-orange-700 focus-visible:ring-offset-2"
+            className="min-h-12 rounded-xl border-orange-700 bg-card px-7 text-base font-semibold text-orange-800 hover:bg-tint hover:text-orange-900 focus-visible:ring-2 focus-visible:ring-orange-700 focus-visible:ring-offset-2"
           >
             {label}
             <ArrowRight aria-hidden="true" />
@@ -98,10 +98,10 @@ export default function TutoringInquiryDialog({
       </DialogTrigger>
       <DialogContent
         overlayClassName="bg-gray-950/45"
-        className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border-orange-200 bg-[#fffaf4] dark:bg-background p-6 text-gray-950 sm:p-8"
+        className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border-orange-200 bg-[#fffaf4] dark:bg-background p-6 text-heading sm:p-8"
       >
         <DialogHeader className="pr-6 text-left">
-          <p className="text-xs font-bold tracking-[0.18em] text-orange-700 uppercase">
+          <p className="text-xs font-bold tracking-[0.18em] text-highlight uppercase">
             Grades 7–12 · Math + science
           </p>
           <DialogTitle className="text-2xl font-bold tracking-tight sm:text-3xl">
@@ -114,7 +114,7 @@ export default function TutoringInquiryDialog({
         </DialogHeader>
         {sent ? (
           <output className="block space-y-5 py-3">
-            <p className="rounded-xl border border-orange-200 bg-white p-5 text-gray-800">
+            <p className="rounded-xl border border-orange-200 bg-card p-5 text-gray-800">
               Thanks for reaching out. Your inquiry has been sent.
             </p>
             <Button type="button" onClick={() => setOpen(false)}>
@@ -218,7 +218,7 @@ export default function TutoringInquiryDialog({
             <Button
               type="submit"
               disabled={pending}
-              className="min-h-11 bg-orange-700 text-white hover:bg-orange-800"
+              className="min-h-11 bg-orange-700 text-white hover:bg-action-hover"
             >
               {pending ? "Sending…" : "Send inquiry"}
             </Button>

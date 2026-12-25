@@ -14,8 +14,8 @@
   align-items: end;
   gap: 2rem;
   min-height: calc(100 * var(--scene-svh, 1svh));
-  margin-top: calc(-1 * var(--studio-nav-height, 5rem));
-  padding-block: calc(var(--studio-nav-height, 5rem) + 0.75rem)
+  margin-top: calc(-1 * var(--site-nav-height));
+  padding-block: calc(var(--site-nav-height) + 0.75rem)
     clamp(2rem, 5vw, 4.25rem);
   padding-inline: max(
     var(--gutter),
@@ -703,7 +703,7 @@
     justify-content: space-between;
     align-items: stretch;
     gap: clamp(0.85rem, calc(3 * var(--scene-svh, 1svh)), 1.5rem);
-    padding-block: calc(var(--studio-nav-height, 5rem) + 1rem) 1rem;
+    padding-block: calc(var(--site-nav-height) + 1rem) 1rem;
   }
 
   .view::after {
@@ -742,7 +742,7 @@
     align-content: start;
     align-items: start;
     gap: clamp(1rem, 3vw, 2rem);
-    padding-block: calc(var(--studio-nav-height, 5rem) + 0.5rem) 0.5rem;
+    padding-block: calc(var(--site-nav-height) + 0.5rem) 0.5rem;
   }
 
   .primary {

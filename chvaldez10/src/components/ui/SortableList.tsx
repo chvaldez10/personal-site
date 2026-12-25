@@ -24,6 +24,8 @@ import { cn } from "@/lib/utils";
 
 export function SortableList<Id extends UniqueIdentifier>({
   ids,
+  "aria-label": label,
+  instructions = "Use the move up and move down buttons to reorder items.",
   onMove,
   onDragChange,
   className,
@@ -32,6 +34,8 @@ export function SortableList<Id extends UniqueIdentifier>({
   children,
 }: {
   ids: Id[];
+  "aria-label"?: string;
+  instructions?: string;
   onMove: (id: Id, targetId: Id) => void;
   onDragChange?: (dragging: boolean) => void;
   className?: string;
@@ -51,7 +55,7 @@ export function SortableList<Id extends UniqueIdentifier>({
       autoScroll={autoScroll}
       accessibility={{
         screenReaderInstructions: {
-          draggable: "Use the move up and move down buttons to reorder items.",
+          draggable: instructions,
         },
       }}
       onDragStart={() => onDragChange?.(true)}
@@ -71,7 +75,9 @@ export function SortableList<Id extends UniqueIdentifier>({
           layout === "grid" ? rectSortingStrategy : verticalListSortingStrategy
         }
       >
-        <ol className={className}>{children}</ol>
+        <ol className={className} aria-label={label}>
+          {children}
+        </ol>
       </SortableContext>
     </DndContext>
   );

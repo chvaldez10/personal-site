@@ -1,4 +1,4 @@
-import type { PointerEvent } from "react";
+import type { KeyboardEvent, PointerEvent } from "react";
 
 export function beginPan(
   event: PointerEvent,
@@ -38,4 +38,32 @@ export function movePan(pointer: ScenePan, event: PointerEvent) {
   pointer.x = event.clientX;
   pointer.y = event.clientY;
   return { dx, dy: pointer.horizontal ? 0 : dy, first };
+}
+
+export function handleSceneKey(
+  event: KeyboardEvent<HTMLElement>,
+  step: number,
+  turn: (horizontal: number, vertical?: number) => void,
+  reset: () => void,
+) {
+  switch (event.key) {
+    case "ArrowLeft":
+      turn(-step);
+      break;
+    case "ArrowRight":
+      turn(step);
+      break;
+    case "ArrowUp":
+      turn(0, step);
+      break;
+    case "ArrowDown":
+      turn(0, -step);
+      break;
+    case "Home":
+      reset();
+      break;
+    default:
+      return;
+  }
+  event.preventDefault();
 }

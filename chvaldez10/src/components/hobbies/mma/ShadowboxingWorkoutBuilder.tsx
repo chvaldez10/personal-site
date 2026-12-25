@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import Link from "next/link";
 import {
   useConvex,
@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import PaginatedListFooter from "@/components/ui/PaginatedListFooter";
 import { Textarea } from "@/components/ui/textarea";
 import CoachingAudioBuilder from "./CoachingAudioBuilder";
+import { useWorkoutDraft } from "./useWorkoutDraft";
 import WorkoutRounds from "./WorkoutRounds";
 import WorkoutSelectField from "./WorkoutSelectField";
 import WorkoutPreviewDialog from "./WorkoutPreviewDialog";
@@ -41,26 +42,14 @@ import {
 } from "@/lib/workouts/limits.mjs";
 import {
   hydrateWorkoutDraft,
-  initialWorkoutDraft,
   minutes,
   moveWorkoutRound,
-  serializeWorkoutDraft,
   summarizeWorkoutRounds,
-  workoutDraftKey,
-  workoutDraftSchema,
   type WorkoutDraft,
   type WorkoutRound,
 } from "@/lib/workouts/draft";
 
 const generationResponseSchema = z.object({ workout: workoutSchema });
-
-function clearLocalWorkoutDraft() {
-  try {
-    window.localStorage.removeItem(workoutDraftKey);
-  } catch {
-    /* Browser storage is optional. */
-  }
-}
 
 function replaceWorkoutInUrl(id: Id<"shadowboxingWorkouts">) {
   const url = new URL(window.location.href);
@@ -79,7 +68,16 @@ export default function ShadowboxingWorkoutBuilder({
   voiceModels: VoiceModelOption[];
   voices: VoiceOption[];
 }) {
-  const [draft, setDraft] = useState(initialWorkoutDraft);
+  const [saveError, setSaveError] = useState("");
+  const [saveNotice, setSaveNotice] = useState("");
+  const {
+    draft,
+    setDraft,
+    allocateRoundId,
+    hasUnsavedChanges,
+    markSaved,
+    loadDraft,
+  } = useWorkoutDraft(isOwner, setSaveError, setSaveNotice);
   const {
     title: workoutName,
     targetMinutes,
@@ -91,14 +89,8 @@ export default function ShadowboxingWorkoutBuilder({
   const [savedWorkoutId, setSavedWorkoutId] =
     useState<Id<"shadowboxingWorkouts"> | null>(null);
   const [selectedSavedId, setSelectedSavedId] = useState("");
-  const [savedSnapshot, setSavedSnapshot] = useState(() =>
-    serializeWorkoutDraft(initialWorkoutDraft),
-  );
   const [saving, setSaving] = useState(false);
   const [loadingSaved, setLoadingSaved] = useState(false);
-  const [draftReady, setDraftReady] = useState(false);
-  const [saveError, setSaveError] = useState("");
-  const [saveNotice, setSaveNotice] = useState("");
   const [workoutSession, setWorkoutSession] = useState(0);
   const loadedFromUrl = useRef(false);
   const { isAuthenticated } = useConvexAuth();
@@ -124,7 +116,6 @@ export default function ShadowboxingWorkoutBuilder({
   const [lastGeneratedRounds, setLastGeneratedRounds] = useState<
     WorkoutRound[]
   >([]);
-  const nextRoundId = useRef(initialWorkoutDraft.rounds.length + 1);
 
   const requestPending = saving || loadingSaved || generating;
   const target = minutes(targetMinutes, MAX_PRACTICE_MINUTES);
@@ -133,15 +124,11 @@ export default function ShadowboxingWorkoutBuilder({
     summarizeWorkoutRounds(rounds);
   const roundLengthsValid = lengths !== null;
   const canPreview = target !== null && roundLengthsValid && hasRequiredText;
-  const currentSnapshot = serializeWorkoutDraft(draft);
-  const hasUnsavedChanges = currentSnapshot !== savedSnapshot;
   const availableModelId = models.some((model) => model.id === modelId)
     ? modelId
     : (models[0]?.id ?? "");
 
   function applySavedWorkout(workout: Doc<"shadowboxingWorkouts">) {
-    setDraftReady(false);
-    clearLocalWorkoutDraft();
     const loaded = hydrateWorkoutDraft({
       title: workout.title,
       targetMinutes: String(workout.targetMinutes),
@@ -153,11 +140,9 @@ export default function ShadowboxingWorkoutBuilder({
         lengthMinutes: String(round.lengthMinutes),
       })),
     });
-    setDraft(loaded);
+    loadDraft(loaded);
     setSavedWorkoutId(workout._id);
     setSelectedSavedId(workout._id);
-    setSavedSnapshot(serializeWorkoutDraft(loaded));
-    nextRoundId.current = loaded.rounds.length + 1;
     setLastGeneratedRounds([]);
     setGenerationNotice("");
     setWorkoutSession((current) => current + 1);
@@ -165,6 +150,8 @@ export default function ShadowboxingWorkoutBuilder({
     setSaveNotice(`Loaded ${workout.title}.`);
     replaceWorkoutInUrl(workout._id);
   }
+
+  const onUrlWorkoutLoaded = useEffectEvent(applySavedWorkout);
 
   useEffect(() => {
     if (loadedFromUrl.current || !isOwner || !isAuthenticated) return;
@@ -179,7 +166,7 @@ export default function ShadowboxingWorkoutBuilder({
       .then((workout) => {
         if (cancelled) return;
         loadedFromUrl.current = true;
-        if (workout) applySavedWorkout(workout);
+        if (workout) onUrlWorkoutLoaded(workout);
         else
           setSaveError(
             "That saved session is unavailable. Choose another session or start a new draft.",
@@ -195,51 +182,6 @@ export default function ShadowboxingWorkoutBuilder({
       cancelled = true;
     };
   }, [convex, isOwner, isAuthenticated]);
-
-  useEffect(() => {
-    if (!isOwner) return;
-    const timer = window.setTimeout(() => {
-      if (new URLSearchParams(window.location.search).has("workout")) return;
-      try {
-        const raw = window.localStorage.getItem(workoutDraftKey);
-        if (raw) {
-          const parsed = workoutDraftSchema.safeParse(JSON.parse(raw));
-          if (parsed.success) {
-            const restored = hydrateWorkoutDraft(parsed.data);
-            setDraft(restored);
-            nextRoundId.current = restored.rounds.length + 1;
-            setSaveNotice(
-              "Restored your unsaved session draft from this browser.",
-            );
-          } else setSaveError("The local draft could not be restored.");
-        }
-      } catch {
-        setSaveError(
-          "Browser storage is unavailable. Use Save session to keep your plan.",
-        );
-      }
-      setDraftReady(true);
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, [isOwner]);
-
-  useEffect(() => {
-    if (!draftReady || !isOwner) return;
-    if (!hasUnsavedChanges) {
-      clearLocalWorkoutDraft();
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      try {
-        window.localStorage.setItem(workoutDraftKey, currentSnapshot);
-      } catch {
-        setSaveError(
-          "Browser storage is unavailable. Use Save session to keep your plan.",
-        );
-      }
-    }, 350);
-    return () => window.clearTimeout(timer);
-  }, [draftReady, hasUnsavedChanges, isOwner, currentSnapshot]);
 
   async function saveWorkout(asNew = false) {
     if (requestPending || !isOwner || !isAuthenticated) return;
@@ -270,9 +212,7 @@ export default function ShadowboxingWorkoutBuilder({
       });
       setSavedWorkoutId(id);
       setSelectedSavedId(id);
-      setSavedSnapshot(currentSnapshot);
-      setDraftReady(false);
-      clearLocalWorkoutDraft();
+      markSaved();
       setSaveNotice(
         asNew || !savedWorkoutId
           ? "Session saved. Keep tuning it anytime."
@@ -348,7 +288,7 @@ export default function ShadowboxingWorkoutBuilder({
 
   function addRound() {
     if (roundLength === null || rounds.length >= MAX_WORKOUT_ROUNDS) return;
-    const id = nextRoundId.current++;
+    const id = allocateRoundId();
     updateRounds((current) => [
       ...current,
       {
@@ -429,7 +369,7 @@ export default function ShadowboxingWorkoutBuilder({
       const generated = parsed.data.workout.rounds;
       const nextRounds = generated.map((round) => ({
         ...round,
-        id: nextRoundId.current++,
+        id: allocateRoundId(),
         lengthMinutes: String(round.lengthMinutes),
       }));
       updateDraft({ rounds: nextRounds });
@@ -519,7 +459,7 @@ export default function ShadowboxingWorkoutBuilder({
           {isOwner && (
             <div className="border-t border-orange-200 pt-6">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-bold tracking-[0.16em] text-orange-700 uppercase">
+                <p className="text-xs font-bold tracking-[0.16em] text-highlight uppercase">
                   Saved sessions
                 </p>
                 <Link
@@ -589,7 +529,7 @@ export default function ShadowboxingWorkoutBuilder({
           )}
           {isOwner && (
             <div className="border-t border-orange-200 pt-6">
-              <p className="text-xs font-bold tracking-[0.16em] text-orange-700 uppercase">
+              <p className="text-xs font-bold tracking-[0.16em] text-highlight uppercase">
                 AI session
               </p>
               <p className="mt-2 text-sm leading-6 text-gray-700">

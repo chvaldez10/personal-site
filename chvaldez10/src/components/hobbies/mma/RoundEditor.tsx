@@ -32,12 +32,12 @@ export default function RoundEditor({
     <SortableListItem
       itemId={round.id}
       data-round-id={round.id}
-      className="rounded-2xl border border-orange-200 bg-white p-5 shadow-sm sm:p-6"
+      className="rounded-2xl border border-orange-200 bg-card p-5 shadow-sm sm:p-6"
     >
       {(handle) => (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm font-bold tracking-wide text-orange-700 uppercase">
+            <p className="text-sm font-bold tracking-wide text-highlight uppercase">
               Round {index + 1}
             </p>
             <div className="flex flex-wrap gap-2">

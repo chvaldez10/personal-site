@@ -1,6 +1,5 @@
 "use client";
 
-import { useTheme } from "next-themes";
 import Image from "next/image";
 import {
   ArrowDown,
@@ -23,21 +22,22 @@ import {
   type SyntheticEvent,
 } from "react";
 import { Button } from "@/components/ui/buttons/button";
-import { beginPan, movePan, type ScenePan } from "@/lib/scenePan";
+import { sectionScrollOffset } from "@/lib/sectionScroll";
+import {
+  beginPan,
+  handleSceneKey,
+  movePan,
+  type ScenePan,
+} from "@/lib/scenePan";
 import { CanvasBoundary, useWebGLPreview } from "@/components/ui/WebGLPreview";
 import hero from "@/components/ui/scene-hero.module.css";
 import LookAround from "@/components/ui/LookAround";
+import EntranceLamp from "./EntranceLamp";
+import { useAdmission } from "./useAdmission";
 import EventDetails from "./EventDetails";
 import styles from "./check-in.module.css";
 import still from "./entrance-still.json";
-import {
-  entranceStepDuration,
-  floorArrows,
-  scanDuration,
-  venueImage,
-  type ScanState,
-  type VenueCamera,
-} from "./scenario";
+import { floorArrows, venueImage, type VenueCamera } from "./scenario";
 
 const CheckInCanvas = lazy(() => import("./CheckInCanvas"));
 const lookStep = 0.12;
@@ -67,41 +67,6 @@ function easeView(current: number, target: number, delta: number) {
   return current + Math.max(-limit, Math.min(limit, movement));
 }
 
-function EntranceLamp() {
-  const { resolvedTheme, setTheme } = useTheme();
-
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      className={styles.lamp}
-      title="Change site lighting"
-      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-    >
-      <span className="sr-only dark:hidden">Switch to dark mode</span>
-      <span className="sr-only hidden dark:block">Switch to light mode</span>
-      <svg viewBox="0 0 36 44" aria-hidden="true">
-        <path d="M14 1h8v10h-8z" fill="#433334" stroke="#ae8c78" />
-        <path d="M14 4h8m-8 3h8" stroke="#1b1316" />
-        <path
-          d="M14 11C14 16 7 17 7 25a11 11 0 0 0 22 0c0-8-7-9-7-14Z"
-          fill="currentColor"
-          fillOpacity="0.32"
-          stroke="currentColor"
-        />
-        <path
-          d="m15 13 1 13 2-3 2 3 1-13M11 23q0-2 2-4"
-          fill="none"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeWidth="1.6"
-        />
-      </svg>
-    </Button>
-  );
-}
-
 export default function CheckInPreview({
   intro,
   actions,
@@ -109,8 +74,14 @@ export default function CheckInPreview({
   intro: ReactNode;
   actions: ReactNode;
 }) {
-  const [scanState, setScanState] = useState<ScanState>("ready");
-  const [entranceStep, setEntranceStep] = useState(0);
+  const {
+    scanState,
+    scanned,
+    visibleFloorArrows,
+    entranceOpen,
+    scanTicket,
+    resetTicket,
+  } = useAdmission();
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [contextLost, setContextLost] = useState(false);
@@ -130,9 +101,6 @@ export default function CheckInPreview({
   const { frame, nearby, shouldRender, ready, failed, onReady, onFailure } =
     useWebGLPreview({ rootMargin: "-81px 0px 0px" });
 
-  const scanned = scanState === "admitted";
-  const visibleFloorArrows = Math.min(entranceStep, floorArrows.length);
-  const entranceOpen = scanned && entranceStep > floorArrows.length;
   const showFallbackLights = !ready && (failed || contextLost || imageFailed);
 
   const advanceView = useCallback((delta: number) => {
@@ -184,24 +152,6 @@ export default function CheckInPreview({
   }, [entranceOpen, scanState]);
 
   useEffect(() => {
-    if (scanState !== "scanning") return;
-    const timer = window.setTimeout(() => {
-      setScanState("admitted");
-      setEntranceStep(1);
-    }, scanDuration);
-    return () => window.clearTimeout(timer);
-  }, [scanState]);
-
-  useEffect(() => {
-    if (!scanned || entranceOpen) return;
-    const timer = window.setTimeout(
-      () => setEntranceStep(entranceStep + 1),
-      entranceStepDuration,
-    );
-    return () => window.clearTimeout(timer);
-  }, [entranceOpen, entranceStep, scanned]);
-
-  useEffect(() => {
     const animations = entranceAnimations.current;
     function cancelEntrance() {
       animations.splice(0).forEach((animation) => animation.cancel());
@@ -222,10 +172,6 @@ export default function CheckInPreview({
     setImageFailed(false);
   }
 
-  function scanTicket() {
-    setScanState((state) => (state === "ready" ? "scanning" : state));
-  }
-
   function toggleScan() {
     if (!scanned) {
       scanTicket();
@@ -233,8 +179,7 @@ export default function CheckInPreview({
     }
     if (entranceAnimations.current.length) return;
     restoreScanFocus.current = true;
-    setEntranceStep(0);
-    setScanState("ready");
+    resetTicket();
     resetView();
   }
 
@@ -301,14 +246,11 @@ export default function CheckInPreview({
       if (window.location.hash !== hash)
         window.history.pushState(null, "", hash);
       destination.focus({ preventScroll: true });
-      const scrollPadding = Number.parseFloat(
-        getComputedStyle(document.documentElement).scrollPaddingTop,
-      );
       window.scrollTo({
         top:
           window.scrollY +
           destination.getBoundingClientRect().top -
-          (scrollPadding || 0),
+          sectionScrollOffset(),
         behavior: "instant",
       });
 
@@ -391,28 +333,8 @@ export default function CheckInPreview({
     target.y = clampLook(target.y + y, displayed.y);
   }
 
-  function useKeys(event: KeyboardEvent<HTMLElement>) {
-    if (!ready) return;
-    switch (event.key) {
-      case "ArrowLeft":
-        look(-lookStep);
-        break;
-      case "ArrowRight":
-        look(lookStep);
-        break;
-      case "ArrowUp":
-        look(0, lookStep);
-        break;
-      case "ArrowDown":
-        look(0, -lookStep);
-        break;
-      case "Home":
-        resetView();
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
+  function handleLookKeys(event: KeyboardEvent<HTMLElement>) {
+    if (ready) handleSceneKey(event, lookStep, look, resetView);
   }
 
   function startDrag(event: PointerEvent<HTMLDivElement>, expanded = false) {
@@ -479,7 +401,7 @@ export default function CheckInPreview({
             ? "Arena entrance. Drag or use arrow keys to look around. Press Home to reset."
             : undefined
         }
-        onKeyDown={useKeys}
+        onKeyDown={handleLookKeys}
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
         onPointerUp={endDrag}
@@ -591,7 +513,7 @@ export default function CheckInPreview({
         {ready && (
           <LookAround
             frame={frame}
-            onKeyDown={useKeys}
+            onKeyDown={handleLookKeys}
             drag={{
               onPointerDown: (event) => startDrag(event, true),
               onPointerMove: moveDrag,

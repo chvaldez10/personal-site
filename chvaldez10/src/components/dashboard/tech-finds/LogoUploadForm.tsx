@@ -14,7 +14,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { AdminLogo } from "@/types/media";
-import { dashboardFieldClass as fieldClass } from "../formStyles";
+import { dashboardCardClass, dashboardFieldClass as fieldClass } from "../formStyles";
 import DashboardField from "../DashboardField";
 import LogoImageField, { useLogoImage } from "./LogoImageField";
 import { useLogoUpload } from "./useLogoUpload";
@@ -120,7 +120,7 @@ function LogoForm({
 export default function LogoUploadForm({ onAdded }: { onAdded: () => void }) {
   const form = useLogoUpload(undefined, onAdded);
   return (
-    <Card className="border-orange-200 bg-white text-gray-950">
+    <Card className={dashboardCardClass}>
       <CardHeader>
         <h2 id="add-logo-title" className="text-xl font-semibold">
           Add a logo
@@ -177,7 +177,7 @@ export function EditLogoDialog({
       </DialogTrigger>
       <DialogContent
         onCloseAutoFocus={announceCompletedEdit}
-        className="max-h-[calc(100svh_-_2rem)] w-[calc(100%_-_2rem)] overflow-y-auto rounded-lg border-orange-200 bg-white"
+        className="max-h-[calc(100svh_-_2rem)] w-[calc(100%_-_2rem)] overflow-y-auto rounded-lg border-orange-200 bg-card"
       >
         <DialogHeader>
           <DialogTitle>Edit {draft?.label || draft?.alt || "logo"}</DialogTitle>

@@ -112,7 +112,7 @@
 .station .scene {
   isolation: isolate;
   display: grid;
-  min-height: calc(100 * var(--scene-svh, 1dvh) - var(--studio-nav-height));
+  min-height: calc(100 * var(--scene-svh, 1dvh) - var(--site-nav-height));
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(14rem, 1fr) auto auto;
   padding-bottom: 0.85rem;

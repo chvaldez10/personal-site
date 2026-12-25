@@ -145,7 +145,7 @@ export default function LogoImageField({
       ) : (
         (previewUrl || (!selection && logo)) && (
           <div className="flex items-center gap-3 rounded-md border border-orange-200 bg-brand-cream p-2">
-            <div className="shrink-0 rounded-md bg-white p-1">
+            <div className="shrink-0 rounded-md bg-card p-1">
               <LogoImage
                 src={logo?.src}
                 objectUrl={previewUrl ?? undefined}

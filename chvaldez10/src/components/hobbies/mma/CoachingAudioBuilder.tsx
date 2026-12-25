@@ -335,7 +335,7 @@ export default function CoachingAudioBuilder({
       className="scroll-mt-24 rounded-2xl border border-orange-200 bg-brand-cream p-6 shadow-sm sm:p-8"
     >
       <div className="max-w-2xl">
-        <p className="text-xs font-bold tracking-[0.16em] text-orange-700 uppercase">
+        <p className="text-xs font-bold tracking-[0.16em] text-highlight uppercase">
           Coaching audio
         </p>
         <h3
@@ -498,7 +498,7 @@ export default function CoachingAudioBuilder({
                 return (
                   <li
                     key={round.id}
-                    className="rounded-xl border border-orange-200 bg-white p-4"
+                    className="rounded-xl border border-orange-200 bg-card p-4"
                   >
                     <p className="text-sm font-semibold text-gray-900">
                       Round {index + 1}: {round.name.trim() || "Untitled round"}

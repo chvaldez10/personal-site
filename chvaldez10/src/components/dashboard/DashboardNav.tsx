@@ -47,7 +47,7 @@ function NavLinks({ mobile = false, className }: DashboardNavProps) {
               "block rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700",
               active
                 ? "bg-orange-100 text-orange-950"
-                : "text-gray-700 hover:bg-orange-50 hover:text-gray-950",
+                : "text-gray-700 hover:bg-tint hover:text-heading",
             )}
           >
             {label}
@@ -85,7 +85,7 @@ export default function DashboardNav({
       </SheetTrigger>
       <SheetContent
         side="left"
-        className="flex h-dvh w-64 max-w-[calc(100%_-_2rem)] flex-col overflow-y-auto bg-white text-gray-950 [@media(max-height:36rem)]:py-4"
+        className="flex h-dvh w-64 max-w-[calc(100%_-_2rem)] flex-col overflow-y-auto bg-card text-heading [@media(max-height:36rem)]:py-4"
       >
         <SheetHeader className="mb-8 shrink-0 text-left [@media(max-height:36rem)]:mb-0">
           <SheetTitle>Dashboard</SheetTitle>

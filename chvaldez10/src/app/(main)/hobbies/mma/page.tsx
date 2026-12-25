@@ -22,7 +22,7 @@ export default async function MmaPage() {
 
   return (
     <OctagonClockProvider>
-      <div className="pt-20">
+      <div className="pt-(--site-nav-height)">
         <ArenaHero
           scene="octagon"
           title="MMA"
@@ -44,11 +44,11 @@ export default async function MmaPage() {
       <section
         id="shadowboxing"
         aria-labelledby="shadowboxing-heading"
-        className="scroll-mt-20 bg-white py-24 sm:py-32"
+        className="scroll-mt-(--site-nav-height) bg-card py-24 sm:py-32"
       >
         <div className="home-container">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold tracking-[0.22em] text-orange-700 uppercase">
+            <p className="text-xs font-bold tracking-[0.22em] text-highlight uppercase">
               Training
             </p>
             <h2

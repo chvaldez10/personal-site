@@ -32,7 +32,7 @@ export default function DashboardError({
   );
 
   return standalone ? (
-    <main className="grid min-h-svh place-items-center bg-brand-cream px-6 py-12 text-gray-950">
+    <main className="grid min-h-svh place-items-center bg-brand-cream px-6 py-12 text-heading">
       {content}
     </main>
   ) : content;

@@ -4,6 +4,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-heading: var(--heading);
+  --color-highlight: var(--highlight);
+  --color-action-hover: var(--action-hover);
+  --color-tint: var(--tint);
   --color-brand-cream: var(--brand-cream);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -85,6 +89,11 @@
 :root {
   /* Keep Safari from recoloring the selected palette. */
   color-scheme: only light;
+  --site-nav-height: 5rem;
+  --heading: var(--color-gray-950);
+  --highlight: var(--color-orange-700);
+  --action-hover: var(--color-orange-800);
+  --tint: var(--color-orange-50);
   --background: hsl(0 0% 100%);
   --foreground: hsl(240 10% 3.9%);
   --card: hsl(0 0% 100%);
@@ -121,6 +130,10 @@
 
 .dark:has(main[data-public]) {
   color-scheme: only dark;
+  --heading: var(--foreground);
+  --highlight: #ffa47a;
+  --action-hover: #95371f;
+  --tint: #392923;
   --brand-cream: #211b1c;
   --brand-primary-300: #ff95bc;
   --color-gray-500: #bbaaa5;
@@ -163,32 +176,6 @@
   --chart-3: hsl(30 80% 55%);
   --chart-4: hsl(280 65% 60%);
   --chart-5: hsl(340 75% 55%);
-}
-
-/* Let component styles keep their own colors over photos and 3D scenes. */
-@layer utilities {
-  .dark:has(main[data-public]) {
-    & .bg-white {
-      background-color: var(--card);
-    }
-
-    & .text-gray-950 {
-      color: var(--foreground);
-    }
-
-    & .text-orange-700 {
-      color: #ffa47a;
-    }
-
-    & .hover\:bg-orange-800:hover {
-      background-color: #95371f;
-    }
-
-    & .bg-orange-50,
-    & .hover\:bg-orange-50:hover {
-      background-color: #392923;
-    }
-  }
 }
 
 @layer base {
@@ -242,5 +229,5 @@ h6 {
 }
 
 html {
-  scroll-padding-top: 5rem;
+  scroll-padding-top: var(--site-nav-height);
 }

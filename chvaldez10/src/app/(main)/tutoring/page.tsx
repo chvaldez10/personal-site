@@ -62,7 +62,7 @@ function MathGraph() {
       />
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold tracking-[0.2em] text-orange-700 uppercase">
+          <p className="text-xs font-semibold tracking-[0.2em] text-highlight uppercase">
             A math example
           </p>
           <p className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -148,10 +148,10 @@ export default function TutoringPage() {
             >
               <span aria-hidden="true">←</span> Back to homepage
             </Link>
-            <p className="mt-12 text-xs font-bold tracking-[0.22em] text-orange-700 uppercase">
+            <p className="mt-12 text-xs font-bold tracking-[0.22em] text-highlight uppercase">
               Grades 7–12 / Math + science tutoring
             </p>
-            <h1 className="mt-5 text-4xl font-bold tracking-tight text-gray-950 sm:text-5xl lg:text-6xl">
+            <h1 className="mt-5 text-4xl font-bold tracking-tight text-heading sm:text-5xl lg:text-6xl">
               Math and science tutoring{" "}
               <span className="text-pink-700">for grades 7–12.</span>
             </h1>
@@ -174,13 +174,13 @@ export default function TutoringPage() {
         </div>
       </section>
 
-      <section className="bg-white py-24 sm:py-32">
+      <section className="bg-card py-24 sm:py-32">
         <div className="home-container">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold tracking-[0.22em] text-orange-700 uppercase">
+            <p className="text-xs font-bold tracking-[0.22em] text-highlight uppercase">
               Subjects
             </p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-gray-950 sm:text-5xl">
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-heading sm:text-5xl">
               Help with the topics you are studying.
             </h2>
             <p className="mt-5 text-base leading-7 text-gray-700">
@@ -196,7 +196,7 @@ export default function TutoringPage() {
                 className="flex min-h-64 flex-col rounded-2xl border border-orange-200 bg-brand-cream p-6 sm:p-8"
               >
                 <div className="flex items-start justify-between gap-4">
-                  <span className="text-xs font-bold tracking-widest text-orange-700">
+                  <span className="text-xs font-bold tracking-widest text-highlight">
                     {number} / 03
                   </span>
                   <span
@@ -206,7 +206,7 @@ export default function TutoringPage() {
                     {formula}
                   </span>
                 </div>
-                <h3 className="mt-auto pt-12 text-xl font-bold text-gray-950">
+                <h3 className="mt-auto pt-12 text-xl font-bold text-heading">
                   {title}
                 </h3>
                 <p className="mt-3 text-sm leading-6 text-gray-700">
@@ -224,10 +224,10 @@ export default function TutoringPage() {
       >
         <div className="home-container grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
           <div>
-            <p className="text-xs font-bold tracking-[0.22em] text-orange-700 uppercase">
+            <p className="text-xs font-bold tracking-[0.22em] text-highlight uppercase">
               How tutoring works
             </p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-gray-950 sm:text-5xl">
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-heading sm:text-5xl">
               We focus on what your student needs.
             </h2>
             <p className="mt-5 text-base leading-7 text-gray-700">
@@ -239,13 +239,13 @@ export default function TutoringPage() {
             {approach.map(({ title, description }, index) => (
               <li
                 key={title}
-                className="grid gap-4 rounded-2xl border border-orange-200 bg-white p-6 shadow-sm sm:grid-cols-[3rem_1fr] sm:p-7"
+                className="grid gap-4 rounded-2xl border border-orange-200 bg-card p-6 shadow-sm sm:grid-cols-[3rem_1fr] sm:p-7"
               >
                 <span className="font-mono text-2xl font-semibold text-pink-700">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <div>
-                  <h3 className="text-lg font-bold text-gray-950">{title}</h3>
+                  <h3 className="text-lg font-bold text-heading">{title}</h3>
                   <p className="mt-2 text-sm leading-6 text-gray-700 sm:text-base">
                     {description}
                   </p>
@@ -256,13 +256,13 @@ export default function TutoringPage() {
         </div>
       </section>
 
-      <section className="bg-white py-24 sm:py-32">
+      <section className="bg-card py-24 sm:py-32">
         <div className="home-container flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold tracking-[0.22em] text-orange-700 uppercase">
+            <p className="text-xs font-bold tracking-[0.22em] text-highlight uppercase">
               Get in touch
             </p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-gray-950 sm:text-5xl">
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-heading sm:text-5xl">
               Ask about math or science tutoring.
             </h2>
             <p className="mt-5 text-base leading-7 text-gray-700">
