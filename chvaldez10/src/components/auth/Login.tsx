@@ -163,7 +163,7 @@ function GoogleLogin({ failed }: { failed: boolean }) {
         type="button"
         variant="outline"
         size="lg"
-        className="w-full rounded-xl border-[#d9beb1] text-[#34251f]"
+        className="w-full rounded-xl border-[#d9beb1] dark:border-border text-[#34251f] dark:text-foreground"
         disabled={pending}
         onClick={continueWithGoogle}
       >
@@ -187,17 +187,17 @@ export default function Login({
   setupAvailable?: boolean;
 }) {
   return (
-    <Card className="w-full max-w-md gap-6 rounded-3xl border-[#e7cdbd] bg-[#fffdf9] shadow-[0_1.25rem_4rem_#6a38251a]">
+    <Card className="w-full max-w-md gap-6 rounded-3xl border-[#e7cdbd] dark:border-border bg-[#fffdf9] dark:bg-card shadow-[0_1.25rem_4rem_#6a38251a]">
       <CardHeader className="gap-2">
         <div className="mb-2 flex size-12 items-center justify-center rounded-2xl bg-orange-100 text-orange-900">
           <LockKeyhole aria-hidden="true" size={22} />
         </div>
         <CardTitle>
-          <h1 className="text-3xl font-bold tracking-tight text-[#34251f]">
+          <h1 className="text-3xl font-bold tracking-tight text-[#34251f] dark:text-foreground">
             Dashboard login
           </h1>
         </CardTitle>
-        <CardDescription className="text-[#60483e]">
+        <CardDescription className="text-[#60483e] dark:text-muted-foreground">
           Sign in with your owner account.
         </CardDescription>
       </CardHeader>
@@ -207,7 +207,7 @@ export default function Login({
         ) : (
           <OwnerLogin setupAvailable={setupAvailable} />
         )}
-        <div className="mt-5 border-t border-[#eddbcf] pt-4">
+        <div className="mt-5 border-t border-[#eddbcf] dark:border-border pt-4">
           <Button asChild variant="link" className="h-auto px-0 py-1">
             <Link href="/">
               <ArrowLeft aria-hidden="true" />

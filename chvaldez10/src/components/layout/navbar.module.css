@@ -51,7 +51,13 @@
   transform: translate3d(-300%, 0, 0);
 }
 
+.navbar[data-over-entrance="true"] :is(button, a) {
+  pointer-events: auto;
+}
+
 .navbar[data-over-entrance="true"] {
+  /* Leave the entrance lamp reachable through the transparent header. */
+  pointer-events: none;
   border-color: transparent;
   background: transparent;
   box-shadow: none;
@@ -85,8 +91,8 @@
   height: 100dvh;
   padding: var(--top) 0 0;
   border: 0;
-  background: #fff8ed;
-  color: #302420;
+  background: light-dark(#fff8ed, var(--brand-cream));
+  color: light-dark(#302420, var(--foreground));
 }
 
 .drawer > button {
@@ -99,13 +105,13 @@
   border: 5px solid transparent;
   background-clip: padding-box;
   border-radius: 50%;
-  background-color: #fffdf8;
+  background-color: light-dark(#fffdf8, #392b2a);
   box-shadow: none;
   opacity: 1;
 }
 
 .drawer > button:is(:hover, :active) {
-  background-color: #f9e7da;
+  background-color: light-dark(#f9e7da, #50352e);
 }
 
 .drawer > button svg {
@@ -114,7 +120,7 @@
 }
 
 .drawer :is(a, button):focus-visible {
-  outline: 2px solid #a13b28;
+  outline: 2px solid light-dark(#a13b28, #ffad85);
   outline-offset: 2px;
 }
 
@@ -137,7 +143,7 @@
 }
 
 .homeLink span span {
-  color: #b84327;
+  color: light-dark(#b84327, #ffad85);
 }
 
 .drawerNav {
@@ -149,7 +155,7 @@
   overscroll-behavior: contain;
   padding: clamp(0.75rem, 2.75svh, 1.5rem) var(--inset)
     max(3.5rem, env(safe-area-inset-bottom));
-  border-top: 1px solid #ead7c7;
+  border-top: 1px solid light-dark(#ead7c7, var(--border));
 }
 
 .sectionLink {
@@ -168,7 +174,7 @@
 .sectionLink[aria-current] span {
   position: relative;
   isolation: isolate;
-  color: #95371f;
+  color: light-dark(#95371f, #ffdec4);
   font-weight: 790;
 }
 
@@ -177,14 +183,14 @@
   z-index: -1;
   inset: 60% -4px 4% -3px;
   border-radius: 50% 8% 40% 10%;
-  background: #ffc8a6;
+  background: light-dark(#ffc8a6, #813e29);
   transform: rotate(-2deg);
   content: "";
 }
 
 .sectionLink:is(:hover, :active),
 .homeLink:is(:hover, :active) {
-  color: #a13b28;
+  color: light-dark(#a13b28, #ffad85);
 }
 
 .shortcuts {
@@ -193,12 +199,12 @@
   gap: 0.625rem;
   margin-top: auto;
   padding-top: 1.25rem;
-  border-top: 1px solid #ead7c7;
+  border-top: 1px solid light-dark(#ead7c7, var(--border));
 }
 
 .shortcuts p {
   grid-column: 1 / -1;
-  color: #82412e;
+  color: light-dark(#82412e, #ffad85);
   font-size: 0.6875rem;
   font-weight: 750;
   letter-spacing: 0.13em;
@@ -234,6 +240,6 @@
 }
 
 .shortcuts a[aria-current="page"] {
-  outline: 2px solid #b84327;
+  outline: 2px solid light-dark(#b84327, #ffad85);
   outline-offset: 2px;
 }

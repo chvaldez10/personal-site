@@ -2,10 +2,10 @@
   --studio-nav-height: 5rem;
   --studio-width: 112rem;
   --studio-gutter: clamp(1.25rem, 5vw, 6rem);
-  --studio-ink: #302420;
-  --studio-copy: #644d42;
-  --studio-clay: #a13b28;
-  --studio-line: #e6cdbd;
+  --studio-ink: light-dark(#302420, var(--foreground));
+  --studio-copy: light-dark(#644d42, var(--muted-foreground));
+  --studio-clay: light-dark(#a13b28, #ffad85);
+  --studio-line: light-dark(#e6cdbd, var(--border));
   --studio-signal-red: #a64452;
   --studio-signal-light: #f5a1a5;
   --studio-signal-green: #b7f7cd;
@@ -64,7 +64,7 @@
 
 .kicker {
   margin-bottom: 0.65rem;
-  color: #8d412d;
+  color: light-dark(#8d412d, #ffad85);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -84,7 +84,7 @@
   min-height: 2.75rem;
   align-items: center;
   gap: 0.4rem;
-  color: #8e342d;
+  color: light-dark(#8e342d, #ffad85);
   font-weight: 750;
   text-underline-offset: 0.25rem;
   text-decoration: underline;
@@ -93,7 +93,7 @@
 }
 
 .toolSection {
-  background: #fffefb;
+  background: light-dark(#fffefb, var(--background));
 }
 
 .toolSection,
@@ -107,11 +107,11 @@
   padding: clamp(0.8rem, 2.2vw, 1.65rem);
   border: 1px solid var(--studio-line);
   border-radius: var(--studio-console-radius);
-  background: linear-gradient(145deg, #fff3eb, #f8eee2 56%);
+  background: linear-gradient(145deg, light-dark(#fff3eb, var(--brand-cream)), light-dark(#f8eee2, var(--brand-cream)) 56%);
   box-shadow:
-    inset 0 1px #fffdf8,
-    inset 0 -2px #e6cbbc,
-    0 0.28rem #e6cabb;
+    inset 0 1px light-dark(#fffdf8, var(--card)),
+    inset 0 -2px light-dark(#e6cbbc, var(--border)),
+    0 0.28rem light-dark(#e6cabb, var(--border));
 }
 
 .drawerHeader {
@@ -128,7 +128,7 @@
   min-width: 0;
   align-items: center;
   gap: 0.5rem;
-  color: #754735;
+  color: light-dark(#754735, var(--muted-foreground));
 }
 
 .search > svg {
@@ -138,14 +138,14 @@
 .search input {
   min-width: 0;
   height: 2.75rem;
-  border-color: #dec1ae;
-  background: #fffcf7;
-  color: #302420;
+  border-color: light-dark(#dec1ae, var(--border));
+  background: light-dark(#fffcf7, var(--card));
+  color: light-dark(#302420, var(--foreground));
 }
 
 .drawerCount {
   flex-shrink: 0;
-  color: #704c3b;
+  color: light-dark(#704c3b, var(--muted-foreground));
   font-size: 0.75rem;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
@@ -165,15 +165,15 @@
 .shelfViewport {
   overflow-x: auto;
   padding: 0.6rem;
-  border: 1px solid #e0c3ad;
+  border: 1px solid light-dark(#e0c3ad, var(--border));
   border-radius: 0.44rem;
   background:
     repeating-linear-gradient(0deg, #e4c7ad55 0 1px, transparent 1px 18px),
-    #f0dfce;
+    light-dark(#f0dfce, #362a27);
   overscroll-behavior-inline: contain;
   box-shadow: inset 0 1px 3px #69443b1c;
   scroll-padding-inline: 0.6rem;
-  scrollbar-color: #b17a5b #f0dfce;
+  scrollbar-color: #b17a5b light-dark(#f0dfce, #362a27);
   scrollbar-width: thin;
 }
 
@@ -199,8 +199,8 @@
 .shelfViewport .tool {
   min-height: 6.75rem;
   justify-content: center;
-  border-color: #dcc0ab;
-  box-shadow: 0 2px #dbc0aa;
+  border-color: light-dark(#dcc0ab, var(--border));
+  box-shadow: 0 2px light-dark(#dbc0aa, var(--border));
 }
 
 .shelfFooter {
@@ -226,12 +226,12 @@
 
 .shelfControls button {
   min-height: 2.75rem;
-  border-color: #dabbab;
-  background: #fffdf8;
+  border-color: light-dark(#dabbab, var(--border));
+  background: light-dark(#fffdf8, var(--card));
 }
 
 .shelfControls button:hover {
-  background: #fff0df;
+  background: light-dark(#fff0df, #402a25);
 }
 
 .tool {
@@ -243,10 +243,10 @@
   justify-content: flex-start;
   gap: 0.4rem;
   padding: 0.55rem 0.3rem;
-  border: 1px solid #e8d2c0;
+  border: 1px solid light-dark(#e8d2c0, var(--border));
   border-radius: 0.65rem;
-  background: #fffcf7;
-  color: #50382e;
+  background: light-dark(#fffcf7, var(--card));
+  color: light-dark(#50382e, var(--foreground));
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.25;
@@ -256,8 +256,8 @@
 
 .tool:hover {
   border-color: #b96850;
-  background: #fff0df;
-  color: #50382e;
+  background: light-dark(#fff0df, #402a25);
+  color: light-dark(#50382e, var(--foreground));
 }
 
 .toolIcon {
@@ -270,22 +270,22 @@
 .moreTools,
 .moreProjects {
   margin-top: 0.85rem;
-  border-color: #dabbab;
-  background: #fffdf8;
+  border-color: light-dark(#dabbab, var(--border));
+  background: light-dark(#fffdf8, var(--card));
 }
 
 .background {
-  background: #fffaf2;
+  background: light-dark(#fffaf2, var(--background));
 }
 
 .notebook {
   display: grid;
   overflow: clip;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  border: 1px solid #e8cbb4;
+  border: 1px solid light-dark(#e8cbb4, var(--border));
   border-radius: 1.35rem;
-  background: #fffdfa;
-  box-shadow: 0 0.65rem #f0dcca;
+  background: light-dark(#fffdfa, var(--card));
+  box-shadow: 0 0.65rem light-dark(#f0dcca, #463631);
 }
 
 .timelinePage,
@@ -295,9 +295,9 @@
 }
 
 .timelinePage {
-  border-right: 1px solid #e4c5b2;
+  border-right: 1px solid light-dark(#e4c5b2, var(--border));
   background:
-    repeating-linear-gradient(transparent 0 31px, #e4c5b22e 31px 32px), #fff9ee;
+    repeating-linear-gradient(transparent 0 31px, #e4c5b22e 31px 32px), light-dark(#fff9ee, var(--brand-cream));
 }
 
 .notebook h3,
@@ -329,9 +329,9 @@
   left: -1.5rem;
   width: 0.6rem;
   height: 0.6rem;
-  border: 2px solid #ab4933;
+  border: 2px solid light-dark(#ab4933, #ff946d);
   border-radius: 50%;
-  background: #fff9ee;
+  background: light-dark(#fff9ee, var(--brand-cream));
   content: "";
 }
 
@@ -366,11 +366,11 @@
 }
 
 .skillGroups details {
-  border-top: 1px solid #ecd7c9;
+  border-top: 1px solid light-dark(#ecd7c9, var(--border));
 }
 
 .skillGroups details:last-child {
-  border-bottom: 1px solid #ecd7c9;
+  border-bottom: 1px solid light-dark(#ecd7c9, var(--border));
 }
 
 .skillGroups summary {
@@ -380,7 +380,7 @@
   justify-content: space-between;
   gap: 0.5rem;
   padding-block: 0.4rem;
-  color: #65382d;
+  color: light-dark(#65382d, #ffcfb9);
   font-size: 0.9rem;
   font-weight: 750;
   cursor: pointer;
@@ -409,15 +409,15 @@
   gap: 1rem;
   margin-top: 1.5rem;
   padding: clamp(1.15rem, 3vw, 2rem);
-  border: 1px solid #e5c7ad;
+  border: 1px solid light-dark(#e5c7ad, var(--border));
   border-radius: 0.9rem;
-  background: #fff0dc;
+  background: light-dark(#fff0dc, #402a25);
   color: var(--studio-ink);
   text-decoration: none;
 }
 
 .tutoring:hover {
-  background: #ffe9cd;
+  background: light-dark(#ffe9cd, #563329);
 }
 
 .tutoring > span {
@@ -425,7 +425,7 @@
   flex-shrink: 0;
   align-items: center;
   gap: 0.35rem;
-  color: #843821;
+  color: light-dark(#843821, #ffad85);
   font-size: 0.9rem;
   font-weight: 800;
   text-decoration: underline;
@@ -435,7 +435,7 @@
 
 .projectSection {
   --project-panel-height: clamp(16rem, 54svh, 35rem);
-  background: #f6e8dc;
+  background: light-dark(#f6e8dc, var(--brand-cream));
 }
 
 .projectFilters {
@@ -447,10 +447,10 @@
 
 .projectFilters button {
   min-height: 2.75rem;
-  border-color: #e7c4b1;
+  border-color: light-dark(#e7c4b1, var(--border));
   border-radius: 0.6rem 0.6rem 0.2rem 0.2rem;
-  background: #fffaf3;
-  color: #693a2e;
+  background: light-dark(#fffaf3, var(--card));
+  color: light-dark(#693a2e, #ffcfb9);
 }
 
 .projectFilters button[aria-pressed="true"] {
@@ -480,16 +480,16 @@
   overflow: clip;
   min-height: var(--project-panel-height);
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  border: 1px solid #e4c6b4;
+  border: 1px solid light-dark(#e4c6b4, var(--border));
   border-radius: 1.25rem;
-  background: #fffdf8;
+  background: light-dark(#fffdf8, var(--card));
 }
 
 .projectImage {
   position: relative;
   min-width: 0;
   min-height: 100%;
-  background: #ebd3bf;
+  background: light-dark(#ebd3bf, #362a27);
 }
 
 .projectImage img,
@@ -594,22 +594,22 @@
 .tutoring:focus-visible,
 .textLink:focus-visible,
 .skillGroups summary:focus-visible {
-  outline: 2px solid #a23b29;
+  outline: 2px solid light-dark(#a23b29, #ffad85);
   outline-offset: 4px;
 }
 
 :global(main):has(> .home) + :global(footer#contact) {
-  border-top: 0.4rem solid #e1bda4;
+  border-top: 0.4rem solid light-dark(#e1bda4, var(--border));
   border-image: repeating-linear-gradient(
       120deg,
       #ac503b 0 14px,
-      #fff1de 14px 28px,
+      light-dark(#fff1de, #302222) 14px 28px,
       #d98e81 28px 42px,
-      #fff1de 42px 56px
+      light-dark(#fff1de, #302222) 42px 56px
     )
     1;
   background:
-    radial-gradient(ellipse at 84% 30%, #f8d6c8, transparent 56%), #fff1de;
+    radial-gradient(ellipse at 84% 30%, light-dark(#f8d6c8, #563329), transparent 56%), light-dark(#fff1de, #302222);
 }
 
 :global(main):has(> .home)
@@ -648,7 +648,7 @@
 
   .timelinePage {
     border-right: 0;
-    border-bottom: 1px solid #e4c5b2;
+    border-bottom: 1px solid light-dark(#e4c5b2, var(--border));
   }
 
   .tutoring {

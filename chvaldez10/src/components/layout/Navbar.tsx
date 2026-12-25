@@ -77,7 +77,7 @@ export default function Navbar() {
   return (
     <header
       data-over-entrance={overEntrance}
-      className={`${styles.navbar} fixed top-0 z-50 flex h-20 w-full shrink-0 items-center border-b border-orange-100/80 bg-[#fffaf1]/90 px-4 shadow-sm shadow-orange-950/5 backdrop-blur-md md:px-6`}
+      className={`${styles.navbar} fixed top-0 z-50 flex h-20 w-full shrink-0 items-center border-b border-orange-100/80 bg-[#fffaf1]/90 dark:bg-background/90 px-4 shadow-sm shadow-orange-950/5 backdrop-blur-md md:px-6`}
     >
       <Sheet
         onOpenChange={(open) => {

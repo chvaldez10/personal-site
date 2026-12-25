@@ -19,7 +19,7 @@ export default async function LoginPage({
   );
   const googleFailed = (await searchParams).google === "1";
   return (
-    <section className="grid min-h-svh place-items-center bg-[radial-gradient(ellipse_at_top,#ffe5cb,#fff8ed_65%)] px-4 pt-28 pb-12 sm:px-6">
+    <section className="grid min-h-svh place-items-center bg-[radial-gradient(ellipse_at_top,#ffe5cb,#fff8ed_65%)] dark:bg-none dark:bg-background px-4 pt-28 pb-12 sm:px-6">
       <Login
         google={google}
         googleFailed={googleFailed}

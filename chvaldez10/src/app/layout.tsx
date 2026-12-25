@@ -1,3 +1,4 @@
+import { ThemeProvider } from "next-themes";
 import type { Metadata } from "next";
 import "@/styles/globals.css";
 import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
@@ -23,11 +24,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className="antialiased">
-        <ConvexAuthNextjsServerProvider shouldHandleCode={false}>
-          <ConvexClientProvider>{children}</ConvexClientProvider>
-        </ConvexAuthNextjsServerProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          enableColorScheme={false}
+          disableTransitionOnChange
+        >
+          <ConvexAuthNextjsServerProvider shouldHandleCode={false}>
+            <ConvexClientProvider>{children}</ConvexClientProvider>
+          </ConvexAuthNextjsServerProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

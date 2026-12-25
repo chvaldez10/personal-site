@@ -98,7 +98,7 @@ export default function TutoringInquiryDialog({
       </DialogTrigger>
       <DialogContent
         overlayClassName="bg-gray-950/45"
-        className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border-orange-200 bg-[#fffaf4] p-6 text-gray-950 sm:p-8"
+        className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border-orange-200 bg-[#fffaf4] dark:bg-background p-6 text-gray-950 sm:p-8"
       >
         <DialogHeader className="pr-6 text-left">
           <p className="text-xs font-bold tracking-[0.18em] text-orange-700 uppercase">

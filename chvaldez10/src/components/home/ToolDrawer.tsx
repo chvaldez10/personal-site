@@ -120,7 +120,7 @@ export default function ToolDrawer({ logos }: { logos: BrandLogo[] }) {
       </div>
       {selected && (
         <DialogContent
-          className="max-w-sm rounded-2xl border-orange-200 bg-[#fffaf3]"
+          className="max-w-sm rounded-2xl border-orange-200 bg-[#fffaf3] dark:bg-card"
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             lastTrigger.current?.focus({ preventScroll: true });
@@ -131,7 +131,7 @@ export default function ToolDrawer({ logos }: { logos: BrandLogo[] }) {
             <DialogTitle className="pt-3">
               {selected.label || selected.alt}
             </DialogTitle>
-            <DialogDescription className="leading-relaxed text-[#634d43]">
+            <DialogDescription className="leading-relaxed text-[#634d43] dark:text-muted-foreground">
               {selected.description}
             </DialogDescription>
           </DialogHeader>

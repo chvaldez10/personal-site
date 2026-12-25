@@ -195,9 +195,9 @@
 .nowPlaying,
 .lineup {
   min-width: 0;
-  border: 1px solid #ead5dc;
-  background: #fffdfb;
-  color: #30182c;
+  border: 1px solid light-dark(#ead5dc, #58364b);
+  background: light-dark(#fffdfb, #281d27);
+  color: light-dark(#30182c, #fff1f8);
 }
 
 .nowPlaying {
@@ -215,7 +215,7 @@
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  color: #872651;
+  color: light-dark(#872651, #ff9eca);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -233,7 +233,7 @@
 
 .trackArtist,
 .attribution {
-  color: #5f4858;
+  color: light-dark(#5f4858, #dcc1d0);
   font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
@@ -280,7 +280,7 @@
   min-height: 2.75rem;
   align-items: center;
   gap: 0.25rem;
-  color: #84234f;
+  color: light-dark(#84234f, #ff9eca);
   font-size: 0.875rem;
   font-weight: 700;
 }
@@ -303,18 +303,18 @@
   min-height: 2.75rem;
   max-width: 100%;
   padding-block: 0.45rem;
-  border-color: #e7c9d7;
+  border-color: light-dark(#e7c9d7, #58364b);
   border-radius: 999px;
-  background: #fff8fb;
-  color: #652946;
+  background: light-dark(#fff8fb, #372032);
+  color: light-dark(#652946, #ffd2e8);
   overflow-wrap: anywhere;
   white-space: normal;
 }
 
 .group:hover,
 .track:hover {
-  background: #fff0f6;
-  color: #30182c;
+  background: light-dark(#fff0f6, #422439);
+  color: light-dark(#30182c, #fff1f8);
 }
 
 .group[aria-pressed="true"] {
@@ -327,7 +327,7 @@
   display: grid;
   gap: 0.15rem;
   padding-block-start: 0.4rem;
-  border-top: 1px solid #ead5dc;
+  border-top: 1px solid light-dark(#ead5dc, #58364b);
   list-style: none;
 }
 
@@ -341,19 +341,19 @@
   padding: 0.55rem 0.65rem;
   border: 1px solid transparent;
   border-radius: 0.65rem;
-  color: #30182c;
+  color: light-dark(#30182c, #fff1f8);
   text-align: start;
   white-space: normal;
 }
 
 .track[aria-pressed="true"] {
-  border-color: #edc6da;
-  background: #fce8f2;
+  border-color: light-dark(#edc6da, #834061);
+  background: light-dark(#fce8f2, #50243e);
 }
 
 .trackNumber,
 .trackIcon {
-  color: #872651;
+  color: light-dark(#872651, #ff9eca);
 }
 
 .trackNumber {
@@ -372,14 +372,14 @@
 }
 
 .album {
-  color: #5f4858;
+  color: light-dark(#5f4858, #dcc1d0);
   font-size: 0.75rem;
 }
 
 .group:focus-visible,
 .track:focus-visible,
 .playerLink:focus-visible {
-  outline: 2px solid #95275a;
+  outline: 2px solid light-dark(#95275a, #ff9eca);
   outline-offset: 2px;
 }
 

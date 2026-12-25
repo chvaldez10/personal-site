@@ -5,7 +5,7 @@ export default function Footer() {
   return (
     <footer
       id="contact"
-      className="scroll-mt-20 border-t border-orange-200 bg-[#fff8ed]"
+      className="scroll-mt-20 border-t border-orange-200 bg-[#fff8ed] dark:bg-brand-cream"
     >
       <div className="home-container py-16 sm:py-20">
         <p className="text-xs font-bold tracking-[0.18em] text-orange-800 uppercase">

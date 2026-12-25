@@ -83,6 +83,8 @@
 }
 
 :root {
+  /* Keep Safari from recoloring the selected palette. */
+  color-scheme: only light;
   --background: hsl(0 0% 100%);
   --foreground: hsl(240 10% 3.9%);
   --card: hsl(0 0% 100%);
@@ -117,24 +119,43 @@
   --brand-primary-300: #d20062;
 }
 
-.dark {
-  --background: hsl(240 10% 3.9%);
-  --foreground: hsl(0 0% 98%);
-  --card: hsl(240 10% 3.9%);
+.dark:has(main[data-public]) {
+  color-scheme: only dark;
+  --brand-cream: #211b1c;
+  --brand-primary-300: #ff95bc;
+  --color-gray-500: #bbaaa5;
+  --color-gray-600: #cbbab4;
+  --color-gray-700: #dfcdc6;
+  --color-gray-800: #f1dfd6;
+  --color-gray-900: #fff2e9;
+  --color-orange-100: #49322c;
+  --color-orange-200: #68463a;
+  --color-orange-300: #99624c;
+  --color-orange-800: #ffb18b;
+  --color-orange-900: #ffd3b9;
+  --color-pink-700: #ff95bc;
+  --color-pink-800: #ffbdd4;
+  --color-red-700: #ff9991;
+  --color-red-800: #ffc3bb;
+  --color-red-50: #452424;
+
+  --background: #191516;
+  --foreground: #fff3ea;
+  --card: #282122;
   --card-foreground: hsl(0 0% 98%);
-  --popover: hsl(240 10% 3.9%);
+  --popover: #282122;
   --popover-foreground: hsl(0 0% 98%);
   --primary: hsl(0 0% 98%);
   --primary-foreground: hsl(240 5.9% 10%);
   --secondary: hsl(240 3.7% 15.9%);
   --secondary-foreground: hsl(0 0% 98%);
   --muted: hsl(240 3.7% 15.9%);
-  --muted-foreground: hsl(240 5% 64.9%);
+  --muted-foreground: #cbbab4;
   --accent: hsl(240 3.7% 15.9%);
   --accent-foreground: hsl(0 0% 98%);
-  --destructive: hsl(0 62.8% 30.6%);
-  --destructive-foreground: hsl(0 0% 98%);
-  --border: hsl(240 3.7% 15.9%);
+  --destructive: #ff9991;
+  --destructive-foreground: #291516;
+  --border: #59403a;
   --input: hsl(240 3.7% 15.9%);
   --ring: hsl(240 4.9% 83.9%);
   --chart-1: hsl(220 70% 50%);
@@ -142,6 +163,32 @@
   --chart-3: hsl(30 80% 55%);
   --chart-4: hsl(280 65% 60%);
   --chart-5: hsl(340 75% 55%);
+}
+
+/* Let component styles keep their own colors over photos and 3D scenes. */
+@layer utilities {
+  .dark:has(main[data-public]) {
+    & .bg-white {
+      background-color: var(--card);
+    }
+
+    & .text-gray-950 {
+      color: var(--foreground);
+    }
+
+    & .text-orange-700 {
+      color: #ffa47a;
+    }
+
+    & .hover\:bg-orange-800:hover {
+      background-color: #95371f;
+    }
+
+    & .bg-orange-50,
+    & .hover\:bg-orange-50:hover {
+      background-color: #392923;
+    }
+  }
 }
 
 @layer base {

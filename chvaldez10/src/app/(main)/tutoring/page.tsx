@@ -69,7 +69,7 @@ function MathGraph() {
             f(x) = x<sup>2</sup>
           </p>
         </div>
-        <span className="rounded-full border border-orange-200 bg-white/80 px-3 py-1 text-xs text-gray-700">
+        <span className="rounded-full border border-orange-200 bg-white/80 dark:bg-card/80 px-3 py-1 text-xs text-gray-700">
           Example: a graph
         </span>
       </div>
@@ -88,7 +88,7 @@ function MathGraph() {
         </desc>
         <path
           d="M 40 330 H 400 M 220 365 V 25"
-          stroke="#6b7280"
+          className="stroke-gray-500"
           strokeWidth="1.5"
         />
         <path
@@ -101,7 +101,7 @@ function MathGraph() {
         <path
           d="M 220 372 L 365 166"
           fill="none"
-          stroke="#be185d"
+          className="stroke-pink-700"
           strokeWidth="2"
           strokeDasharray="7 7"
         />
@@ -113,13 +113,13 @@ function MathGraph() {
           stroke="#fb923c"
           strokeWidth="3"
         />
-        <text x="391" y="350" fill="#4b5563" fontSize="15">
+        <text x="391" y="350" className="fill-gray-600" fontSize="15">
           x
         </text>
-        <text x="234" y="35" fill="#4b5563" fontSize="15">
+        <text x="234" y="35" className="fill-gray-600" fontSize="15">
           y
         </text>
-        <text x="277" y="299" fill="#9d174d" fontSize="15">
+        <text x="277" y="299" className="fill-pink-800" fontSize="15">
           (1, 1)
         </text>
       </svg>

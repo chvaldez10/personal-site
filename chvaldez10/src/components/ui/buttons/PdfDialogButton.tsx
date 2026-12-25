@@ -74,13 +74,13 @@ const PdfDialogButton = React.forwardRef<
               </a>
             </div>
             <div
-              className="relative min-h-0 flex-1 overflow-hidden rounded-sm bg-[#fff8ed]"
+              className="relative min-h-0 flex-1 overflow-hidden rounded-sm bg-[#fff8ed] dark:bg-background"
               aria-busy={!previewReady}
             >
               {!previewReady && (
-                <output className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm text-[#6f594b]">
+                <output className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm text-[#6f594b] dark:text-muted-foreground">
                   <FaFilePdf
-                    className="h-7 w-7 text-[#b65a3e]"
+                    className="h-7 w-7 text-[#b65a3e] dark:text-orange-800"
                     aria-hidden="true"
                   />
                   <span>Loading preview…</span>
