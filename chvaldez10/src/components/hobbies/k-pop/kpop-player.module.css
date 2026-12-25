@@ -57,6 +57,26 @@
   aspect-ratio: auto;
 }
 
+.discCanvas {
+  touch-action: pan-y pinch-zoom;
+}
+
+@media (any-pointer: coarse) {
+  .resize {
+    display: none;
+  }
+}
+
+.art:has(dialog:modal) {
+  z-index: 60;
+}
+
+.art:has(dialog:modal) .discCanvas {
+  position: fixed;
+  z-index: 1;
+  background: inherit;
+}
+
 .recordDisplay {
   position: relative;
   width: min(78%, 32rem);

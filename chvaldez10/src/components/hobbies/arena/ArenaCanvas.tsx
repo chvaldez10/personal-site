@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Color,
   SRGBColorSpace,
@@ -142,7 +142,7 @@ type StageProps = {
   src: string;
   framing: ArenaFraming;
   color?: string;
-  view: RefObject<ArenaView>;
+  advanceView: (delta: number) => ArenaView;
   onFrameRequest: (invalidate: (() => void) | null) => void;
   effects: boolean;
   animate: boolean;
@@ -180,7 +180,7 @@ function Arena({
   src,
   framing,
   color = "#ffb4da",
-  view,
+  advanceView,
   onFrameRequest,
   effects,
   animate,
@@ -237,9 +237,10 @@ function Arena({
     if (!current) return;
     current.viewCenter.value.copy(cameraFrame.center);
     current.viewSize.value.copy(cameraFrame.size);
+    const angle = advanceView(delta);
     current.angle.value.set(
-      view.current.yaw * cameraFrame.yaw,
-      view.current.pitch * cameraFrame.pitch,
+      angle.yaw * cameraFrame.yaw,
+      angle.pitch * cameraFrame.pitch,
     );
     current.tint.value.copy(tint);
     current.effects.value = effects;

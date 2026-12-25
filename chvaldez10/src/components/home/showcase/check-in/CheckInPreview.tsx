@@ -22,7 +22,9 @@ import {
   type SyntheticEvent,
 } from "react";
 import { Button } from "@/components/ui/buttons/button";
+import { beginPan, movePan, type ScenePan } from "@/lib/scenePan";
 import { CanvasBoundary, useWebGLPreview } from "@/components/ui/WebGLPreview";
+import LookAround from "@/components/ui/LookAround";
 import EventDetails from "./EventDetails";
 import styles from "./check-in.module.css";
 import still from "./entrance-still.json";
@@ -87,13 +89,7 @@ export default function CheckInPreview({
   const entranceCurtain = useRef<HTMLDivElement>(null);
   const entranceAnimations = useRef<Animation[]>([]);
   const restoreScanFocus = useRef(false);
-  const drag = useRef<{
-    id: number;
-    x: number;
-    y: number;
-    scale: number;
-    moved: boolean;
-  } | null>(null);
+  const drag = useRef<(ScenePan & { scale: number }) | null>(null);
   const { frame, nearby, shouldRender, ready, failed, onReady, onFailure } =
     useWebGLPreview({ trackVisibility: true, rootMargin: "-81px 0px 0px" });
 
@@ -109,15 +105,23 @@ export default function CheckInPreview({
     return displayed;
   }, []);
 
+  const centerView = useCallback(() => {
+    drag.current = null;
+    const { displayed, target } = viewAngles.current;
+    displayed.x = target.x = 0;
+    displayed.y = target.y = 0;
+  }, []);
+
   const reportFrame = useCallback(
     (usable: boolean) => {
       if (!usable) {
+        centerView();
         entryTrack.current?.parentElement?.removeAttribute("data-offscreen");
       }
       onReady(usable);
       setContextLost(!usable);
     },
-    [onReady],
+    [centerView, onReady],
   );
 
   useEffect(() => {
@@ -291,13 +295,8 @@ export default function CheckInPreview({
   async function resetView() {
     if (resetFade.current) return;
     stopPanning();
-    const { displayed, target } = viewAngles.current;
+    const { displayed } = viewAngles.current;
     const layer = canvasLayer.current;
-
-    function centerView() {
-      displayed.x = target.x = 0;
-      displayed.y = target.y = 0;
-    }
 
     if (!ready || !layer?.animate || (!displayed.x && !displayed.y)) {
       centerView();
@@ -350,7 +349,7 @@ export default function CheckInPreview({
     target.y = clampLook(target.y + y, displayed.y);
   }
 
-  function useKeys(event: KeyboardEvent<HTMLDivElement>) {
+  function useKeys(event: KeyboardEvent<HTMLElement>) {
     if (!ready) return;
     switch (event.key) {
       case "ArrowLeft":
@@ -374,42 +373,39 @@ export default function CheckInPreview({
     event.preventDefault();
   }
 
-  function startDrag(event: PointerEvent<HTMLDivElement>) {
+  function startDrag(event: PointerEvent<HTMLDivElement>, expanded = false) {
     if (!ready || resetFade.current || !event.isPrimary || event.button !== 0)
       return;
-    const { clientWidth, clientHeight } = event.currentTarget;
+    const { clientWidth, clientHeight } = frame.current ?? event.currentTarget;
     const scale = 0.85 / Math.max(1, Math.min(clientWidth, clientHeight));
-    drag.current = {
-      id: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      scale,
-      moved: false,
-    };
+    drag.current = { ...beginPan(event, expanded, 5), scale };
   }
 
   function moveDrag(event: PointerEvent<HTMLDivElement>) {
     const pointer = drag.current;
     if (!ready || pointer?.id !== event.pointerId) return;
-    const x = event.clientX - pointer.x;
-    const y = event.clientY - pointer.y;
-    const touch = event.pointerType === "touch";
-    if (!pointer.moved) {
-      if (Math.hypot(x, y) < (touch ? 8 : 5)) return;
-      pointer.moved = true;
-      stopPanning();
-      event.currentTarget.setPointerCapture(event.pointerId);
-    }
-    look(-x * pointer.scale, y * pointer.scale * 0.65);
-    pointer.x = event.clientX;
-    pointer.y = event.clientY;
+    const delta = movePan(pointer, event);
+    if (!delta) return;
+    if (delta.first) stopPanning();
+    look(-delta.dx * pointer.scale, delta.dy * pointer.scale * 0.65);
   }
 
   function endDrag(event: PointerEvent<HTMLDivElement>) {
     const pointer = drag.current;
     if (pointer?.id !== event.pointerId) return;
     drag.current = null;
-    if (pointer.moved) stopPanning();
+    if (pointer.moved) {
+      // Ease out over a short distance without coasting after a fast drag.
+      const { target, displayed } = viewAngles.current;
+      target.x = clampLook(
+        displayed.x + (target.x - displayed.x) * 0.25,
+        displayed.x,
+      );
+      target.y = clampLook(
+        displayed.y + (target.y - displayed.y) * 0.25,
+        displayed.y,
+      );
+    }
   }
 
   return (
@@ -513,7 +509,6 @@ export default function CheckInPreview({
           </div>
         )}
       </div>
-      {ready && <div className={styles.scrollEdge} aria-hidden="true" />}
       <div className={styles.admission}>
         {entranceOpen && (
           <div className={styles.entryLayer} data-tracking={ready}>
@@ -546,6 +541,25 @@ export default function CheckInPreview({
           scanButton={scanButton}
           onToggleScan={toggleScan}
         />
+        {ready && (
+          <LookAround
+            frame={frame}
+            onKeyDown={useKeys}
+            drag={{
+              onPointerDown: (event) => startDrag(event, true),
+              onPointerMove: moveDrag,
+              onPointerUp: endDrag,
+              onPointerCancel: endDrag,
+              onLostPointerCapture: endDrag,
+            }}
+            onTurn={(direction) => look(direction * lookStep)}
+            onReset={resetView}
+            onViewChange={() => {
+              drag.current = null;
+              stopPanning();
+            }}
+          />
+        )}
         <fieldset className={styles.viewControls}>
           <legend className="sr-only">Venue view controls</legend>
           {viewActions.map(({ label, Icon, direction }) => (

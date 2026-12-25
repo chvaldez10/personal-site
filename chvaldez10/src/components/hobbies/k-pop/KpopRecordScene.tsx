@@ -1,8 +1,17 @@
 "use client";
 
 import { Box, ChevronLeft, ChevronRight, Expand, Shrink } from "lucide-react";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import {
+  type PointerEvent,
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { Button } from "@/components/ui/buttons/button";
+import LookAround from "@/components/ui/LookAround";
+import { beginPan, movePan, type ScenePan } from "@/lib/scenePan";
 import { CanvasBoundary, useWebGLPreview } from "@/components/ui/WebGLPreview";
 import { cn } from "@/lib/utils";
 import styles from "./kpop-player.module.css";
@@ -29,7 +38,7 @@ export default function KpopRecordScene({
   const [orbit, setOrbit] = useState(initialOrbit);
   const nextOrbit = useRef(initialOrbit);
   const animationFrame = useRef<number | null>(null);
-  const drag = useRef<{ x: number; y: number } | null>(null);
+  const drag = useRef<ScenePan | null>(null);
   const loading = enabled && !ready && !failed;
 
   function rotate(yaw: number, pitch = 0) {
@@ -43,6 +52,27 @@ export default function KpopRecordScene({
       animationFrame.current = null;
       setOrbit(nextOrbit.current);
     });
+  }
+
+  function startDrag(event: PointerEvent<HTMLDivElement>, immersive = false) {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drag.current = beginPan(event, immersive);
+  }
+
+  function moveDrag(event: PointerEvent<HTMLDivElement>) {
+    if (!drag.current) return;
+    const delta = movePan(drag.current, event);
+    if (delta) rotate(delta.dx * 0.012, delta.dy * 0.009);
+  }
+
+  function endDrag(event: PointerEvent<HTMLDivElement>) {
+    if (event.target === event.currentTarget) drag.current = null;
+  }
+
+  function resetOrbit() {
+    nextOrbit.current = initialOrbit;
+    setOrbit(initialOrbit);
   }
 
   useEffect(
@@ -75,27 +105,15 @@ export default function KpopRecordScene({
         <div
           aria-hidden="true"
           className={cn(
-            "absolute inset-0 touch-pan-y transition-opacity",
+            "absolute inset-0 transition-opacity",
+            styles.discCanvas,
             ready
               ? "cursor-grab opacity-100 active:cursor-grabbing"
               : "pointer-events-none opacity-0",
           )}
-          onPointerDown={(event) => {
-            if (!event.isPrimary || event.button !== 0) return;
-            event.currentTarget.setPointerCapture(event.pointerId);
-            drag.current = { x: event.clientX, y: event.clientY };
-          }}
-          onPointerMove={(event) => {
-            if (!event.isPrimary || !drag.current) return;
-            rotate(
-              (event.clientX - drag.current.x) * 0.012,
-              (event.clientY - drag.current.y) * 0.009,
-            );
-            drag.current = { x: event.clientX, y: event.clientY };
-          }}
-          onLostPointerCapture={() => {
-            drag.current = null;
-          }}
+          onPointerDown={startDrag}
+          onPointerMove={moveDrag}
+          onLostPointerCapture={endDrag}
         >
           <CanvasBoundary onFailure={onFailure}>
             <Suspense fallback={null}>
@@ -154,7 +172,7 @@ export default function KpopRecordScene({
               type="button"
               size="icon"
               variant="outline"
-              className={styles.sceneButton}
+              className={cn(styles.sceneButton, styles.resize)}
               aria-label={expanded ? "Shrink 3D scene" : "Expand 3D scene"}
               onClick={onToggleExpanded}
             >
@@ -164,6 +182,41 @@ export default function KpopRecordScene({
                 <Expand aria-hidden="true" />
               )}
             </Button>
+            <LookAround
+              label="Expand 3D scene"
+              drag={{
+                onPointerDown: (event) => startDrag(event, true),
+                onPointerMove: moveDrag,
+                onLostPointerCapture: endDrag,
+              }}
+              onViewChange={() => {
+                drag.current = null;
+              }}
+              onTurn={(direction) => rotate(direction * 0.38)}
+              onReset={resetOrbit}
+              onKeyDown={(event) => {
+                switch (event.key) {
+                  case "ArrowLeft":
+                    rotate(-0.38);
+                    break;
+                  case "ArrowRight":
+                    rotate(0.38);
+                    break;
+                  case "ArrowUp":
+                    rotate(0, -0.2);
+                    break;
+                  case "ArrowDown":
+                    rotate(0, 0.2);
+                    break;
+                  case "Home":
+                    resetOrbit();
+                    break;
+                  default:
+                    return;
+                }
+                event.preventDefault();
+              }}
+            />
           </div>
         )}
       </div>

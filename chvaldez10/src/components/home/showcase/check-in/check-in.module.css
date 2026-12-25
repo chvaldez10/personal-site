@@ -35,7 +35,6 @@
 
 .view[data-ready="true"] {
   cursor: grab;
-  touch-action: pinch-zoom;
 }
 
 .view[data-ready="true"]:active {
@@ -45,22 +44,6 @@
 .view:focus-visible {
   outline: 2px solid #ffd4d4;
   outline-offset: -5px;
-}
-
-.scrollEdge {
-  display: none;
-}
-
-@media (any-pointer: coarse) {
-  .scrollEdge {
-    position: absolute;
-    z-index: 1;
-    inset-block: 0;
-    inset-inline-end: 0;
-    display: block;
-    width: 1.5rem;
-    touch-action: pan-y pinch-zoom;
-  }
 }
 
 .still,
@@ -627,6 +610,15 @@
     overflow: hidden;
   }
 
+  @media (any-pointer: coarse) {
+    .entryLayer:not([data-offscreen]) {
+      min-height: 100lvh;
+      height: 100%;
+      top: 50%;
+      translate: 0 -50%;
+    }
+  }
+
   .entryLayer:not([data-offscreen]) :is(.entryTrack, .entryCrop, .photoBounds) {
     display: block;
   }
@@ -774,4 +766,37 @@
   .viewControls {
     width: min(100%, 9rem);
   }
+}
+
+@media (any-pointer: coarse) {
+  .hero {
+    overflow: clip;
+  }
+
+  .view {
+    min-height: 100lvh;
+    height: 100%;
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  .admission > button[aria-haspopup="dialog"] {
+    margin-inline: calc((var(--kiosk-width) - 2.75rem) / 2);
+  }
+
+  .viewControls {
+    display: none;
+  }
+}
+
+.hero:has(dialog:modal) {
+  z-index: 60;
+}
+
+.hero:has(dialog:modal) .view {
+  height: max(100%, var(--hero-height, 0px));
+  top: 50%;
+  translate: 0 -50%;
+  position: fixed;
+  z-index: 5;
 }

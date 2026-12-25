@@ -19,10 +19,13 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
+  type PointerEvent,
   type ReactNode,
 } from "react";
 import { Button } from "@/components/ui/buttons/button";
+import { beginPan, movePan, type ScenePan } from "@/lib/scenePan";
 import { CanvasBoundary, useWebGLPreview } from "@/components/ui/WebGLPreview";
+import LookAround from "@/components/ui/LookAround";
 import { cn } from "@/lib/utils";
 import type { ArenaView } from "./ArenaCanvas";
 import {
@@ -75,10 +78,26 @@ export default function ArenaHero({
   };
   const hintId = useId();
   const view = useRef<ArenaView>({ yaw: 0, pitch: 0 });
+  const displayed = useRef<ArenaView>({ yaw: 0, pitch: 0 });
   const requestFrame = useRef<(() => void) | null>(null);
-  const drag = useRef<{ x: number; y: number } | null>(null);
+  const drag = useRef<ScenePan | null>(null);
   const onFrameRequest = useCallback((invalidate: (() => void) | null) => {
     requestFrame.current = invalidate;
+  }, []);
+
+  const advanceView = useCallback((delta: number) => {
+    const angle = displayed.current;
+    const { yaw, pitch } = view.current;
+    const response = 1 - Math.exp(-32 * Math.min(delta, 0.05));
+    angle.yaw += (yaw - angle.yaw) * response;
+    angle.pitch += (pitch - angle.pitch) * response;
+    if (Math.abs(angle.yaw - yaw) + Math.abs(angle.pitch - pitch) < 0.0001) {
+      angle.yaw = yaw;
+      angle.pitch = pitch;
+    } else {
+      requestFrame.current?.();
+    }
+    return angle;
   }, []);
 
   function turn(yaw: number, pitch = 0) {
@@ -87,12 +106,29 @@ export default function ArenaHero({
     requestFrame.current?.();
   }
 
+  function startDrag(event: PointerEvent<HTMLDivElement>, expanded = false) {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag.current = beginPan(event, expanded);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function moveDrag(event: PointerEvent<HTMLDivElement>) {
+    if (!event.isPrimary || !drag.current) return;
+    const delta = movePan(drag.current, event);
+    if (delta) turn(-delta.dx / 170, delta.dy / 150);
+  }
+
+  function endDrag() {
+    drag.current = null;
+  }
+
   function reset() {
+    endDrag();
     view.current = { yaw: 0, pitch: 0 };
     requestFrame.current?.();
   }
 
-  function handleLookKeys(event: KeyboardEvent<HTMLButtonElement>) {
+  function handleLookKeys(event: KeyboardEvent<HTMLElement>) {
     switch (event.key) {
       case "ArrowLeft":
         turn(-0.5);
@@ -136,19 +172,10 @@ export default function ArenaHero({
           <div
             aria-hidden="true"
             className={cn(styles.scene, ready && styles.sceneReady)}
-            onPointerDown={(event) => {
-              if (!event.isPrimary || event.button !== 0) return;
-              event.currentTarget.setPointerCapture(event.pointerId);
-              drag.current = { x: event.clientX, y: event.clientY };
-            }}
-            onPointerMove={(event) => {
-              if (!event.isPrimary || !drag.current) return;
-              const { x, y } = drag.current;
-              turn((x - event.clientX) / 170, (event.clientY - y) / 150);
-              drag.current = { x: event.clientX, y: event.clientY };
-            }}
-            onLostPointerCapture={() => {
-              drag.current = null;
+            onPointerDown={startDrag}
+            onPointerMove={moveDrag}
+            onLostPointerCapture={(event) => {
+              if (event.target === event.currentTarget) endDrag();
             }}
           >
             <CanvasBoundary onFailure={onFailure}>
@@ -158,7 +185,7 @@ export default function ArenaHero({
                   src={src}
                   framing={framing}
                   color={color}
-                  view={view}
+                  advanceView={advanceView}
                   onFrameRequest={onFrameRequest}
                   effects={effects}
                   animate={nearby && effects}
@@ -232,6 +259,23 @@ export default function ArenaHero({
               </span>
             </span>
             <div className={styles.actions}>
+              {ready && (
+                <LookAround
+                  frame={frame}
+                  onKeyDown={handleLookKeys}
+                  drag={{
+                    onPointerDown: (event) => startDrag(event, true),
+                    onPointerMove: moveDrag,
+                    onLostPointerCapture: endDrag,
+                  }}
+                  onTurn={(direction) => turn(direction * 0.5)}
+                  onReset={reset}
+                  onViewChange={() => {
+                    endDrag();
+                    view.current = { ...displayed.current };
+                  }}
+                />
+              )}
               <div className={styles.look}>
                 <Button
                   type="button"
