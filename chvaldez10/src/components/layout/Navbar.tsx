@@ -1,19 +1,22 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { scroller } from "react-scroll";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { RiMenu5Fill } from "react-icons/ri";
 import { Button } from "@/components/ui/buttons/button";
 import {
   Sheet,
+  SheetClose,
   SheetTrigger,
   SheetContent,
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
+import { hobbies } from "@/constants/hobbies";
 import { navlinks } from "@/constants/navlinks";
 import styles from "./navbar.module.css";
 
@@ -28,24 +31,17 @@ function isScrolled() {
 
 function NavbarLogo() {
   return (
-    <Link
-      href="/"
-      className="hover-scale-effect"
-      aria-label="Christian Valdez home"
-    >
-      <Image
-        src="/images/rice-bowl.png"
-        alt=""
-        width={48}
-        height={48}
-        quality={100}
-      />
-    </Link>
+    <Image
+      src="/images/rice-bowl.png"
+      alt=""
+      width={48}
+      height={48}
+      quality={100}
+    />
   );
 }
 
 export default function Navbar() {
-  const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const scrolled = useSyncExternalStore(
     subscribeScroll,
@@ -53,7 +49,8 @@ export default function Navbar() {
     () => false,
   );
   const overEntrance =
-    !scrolled && ["/", "/hobbies/mma", "/hobbies/k-pop"].includes(pathname);
+    !scrolled &&
+    (pathname === "/" || hobbies.some(({ href }) => href === pathname));
   function scrollToSection(
     event: { preventDefault: () => void },
     section: string,
@@ -70,7 +67,7 @@ export default function Navbar() {
       data-over-entrance={overEntrance}
       className={`${styles.navbar} fixed top-0 z-50 flex h-20 w-full shrink-0 items-center border-b border-orange-100/80 bg-[#fffaf1]/90 px-4 shadow-sm shadow-orange-950/5 backdrop-blur-md md:px-6`}
     >
-      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+      <Sheet>
         <SheetTrigger asChild>
           <Button
             variant="outline"
@@ -81,38 +78,78 @@ export default function Navbar() {
             <span className="sr-only">Toggle navigation menu</span>
           </Button>
         </SheetTrigger>
-        <SheetContent side="left">
+        <SheetContent side="left" className={styles.drawer}>
           <SheetTitle className="sr-only">Site navigation</SheetTitle>
           <SheetDescription className="sr-only">
             Explore the sections of Christian's personal site.
           </SheetDescription>
-          <NavbarLogo />
-          <nav
-            aria-label="Mobile"
-            className="grid gap-4 py-6 text-center md:text-left"
-          >
-            {navlinks.map(({ href, label }) => (
-              <Link
-                key={href}
-                aria-label={label}
-                href={"/#" + href}
-                style={{ textDecoration: "none" }}
-                onClick={() => setMobileOpen(false)}
-                onNavigate={(event) => scrollToSection(event, href, 300)}
-                className={
-                  styles.clientNavbar +
-                  " flex w-full items-center text-lg font-semibold"
-                }
-                data-replace={label}
-              >
-                <span>{label}</span>
-              </Link>
-            ))}
+          <SheetClose asChild>
+            <Link
+              href="/"
+              aria-label="Christian Valdez home"
+              className={styles.homeLink}
+              onNavigate={() => {
+                if (pathname === "/")
+                  window.scrollTo({ top: 0, behavior: "instant" });
+              }}
+            >
+              <NavbarLogo />
+              <span>
+                Christian Valdez<span aria-hidden="true">.</span>
+              </span>
+            </Link>
+          </SheetClose>
+          <nav aria-label="Mobile" className={styles.drawerNav}>
+            <div>
+              {navlinks.map(({ href, label }, index) => (
+                <SheetClose asChild key={href}>
+                  <Link
+                    href={"/#" + href}
+                    onNavigate={(event) => scrollToSection(event, href, 300)}
+                    className={styles.sectionLink}
+                  >
+                    <span aria-hidden="true">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    {label}
+                    <ArrowDownRight aria-hidden="true" />
+                  </Link>
+                </SheetClose>
+              ))}
+            </div>
+            <div className={styles.shortcuts}>
+              <p>Outside of work</p>
+              {hobbies.map(({ href, title, imageSrc }) => (
+                <SheetClose asChild key={href}>
+                  <Link
+                    href={href}
+                    prefetch={false}
+                    aria-current={pathname === href ? "page" : undefined}
+                  >
+                    <Image
+                      src={imageSrc}
+                      alt=""
+                      fill
+                      loading="eager"
+                      sizes="(max-width: 427px) 37vw, 160px"
+                    />
+                    <span>{title}</span>
+                    <ArrowUpRight aria-hidden="true" />
+                  </Link>
+                </SheetClose>
+              ))}
+            </div>
           </nav>
         </SheetContent>
       </Sheet>
       <div className="mx-auto hidden items-center gap-4 md:flex">
-        <NavbarLogo />
+        <Link
+          href="/"
+          className="hover-scale-effect"
+          aria-label="Christian Valdez home"
+        >
+          <NavbarLogo />
+        </Link>
         <nav aria-label="Main" className="flex">
           {navlinks.map(({ href, label }) => (
             <Link
