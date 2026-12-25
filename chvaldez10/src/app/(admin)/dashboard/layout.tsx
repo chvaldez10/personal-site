@@ -20,26 +20,32 @@ export default async function DashboardLayout({
   if (!owner) redirect("/login");
 
   return (
-    <div className="min-h-screen bg-brand-cream text-heading lg:flex">
-      <aside className="hidden w-64 shrink-0 border-r border-orange-100 bg-card px-5 py-8 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:self-start lg:overflow-y-auto [@media(max-height:36rem)]:py-4">
+    <div className="min-h-screen bg-card text-heading lg:flex">
+      <aside className="hidden w-64 shrink-0 border-r border-border bg-brand-cream px-5 py-8 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:self-start lg:overflow-y-auto [@media(max-height:36rem)]:py-4">
         <div className="shrink-0">
           <Link
             href="/dashboard"
             className="text-xl font-semibold tracking-tight"
           >
-            Dashboard
+            Christian Valdez<span className="text-orange-700">.</span>
           </Link>
-          <p className="mt-1 truncate text-sm text-gray-600">{owner.email}</p>
-          <DashboardSiteLink className="mt-6 w-full [@media(max-height:36rem)]:mt-3" />
+          <p className="mt-1 text-sm text-muted-foreground">Dashboard</p>
         </div>
         <DashboardNav className="mt-8 [@media(max-height:36rem)]:mt-3" />
-        <div className="shrink-0 border-t border-orange-100 pt-5 [@media(max-height:36rem)]:pt-3">
+        <div className="shrink-0 border-t border-border pt-4 [@media(max-height:36rem)]:pt-3">
+          <DashboardSiteLink />
+          <p
+            className="mt-4 truncate text-sm text-muted-foreground"
+            title={owner.email}
+          >
+            {owner.email}
+          </p>
           <SignOut />
         </div>
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="flex items-center gap-2 border-b border-orange-100 bg-card px-4 py-3 lg:hidden">
+        <header className="flex items-center gap-2 border-b border-border bg-brand-cream px-4 py-3 lg:hidden">
           <DashboardSiteLink className="px-2" />
           <Link href="/dashboard" className="min-w-0 text-lg font-semibold">
             Dashboard
@@ -48,11 +54,12 @@ export default async function DashboardLayout({
             <DashboardNav mobile />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
+        <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-9 xl:px-14 xl:py-12">
           {children}
         </main>
       </div>
       <Toaster
+        closeButton
         position="top-right"
         duration={8000}
         className="[--dashboard-toast-top:calc(4rem_+_env(safe-area-inset-top))] lg:[--dashboard-toast-top:max(1rem,env(safe-area-inset-top))]"

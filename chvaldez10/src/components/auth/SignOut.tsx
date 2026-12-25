@@ -12,6 +12,8 @@ export default function SignOut() {
     <div className="space-y-2">
       <Button
         type="button"
+        variant="link"
+        className="px-0"
         disabled={pending}
         onClick={async () => {
           setPending(true);

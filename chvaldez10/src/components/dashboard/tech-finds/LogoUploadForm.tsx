@@ -14,7 +14,11 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { AdminLogo } from "@/types/media";
-import { dashboardCardClass, dashboardFieldClass as fieldClass } from "../formStyles";
+import {
+  dashboardCardClass,
+  dashboardFieldClass as fieldClass,
+} from "../formStyles";
+import EditorToggle from "../EditorToggle";
 import DashboardField from "../DashboardField";
 import LogoImageField, { useLogoImage } from "./LogoImageField";
 import { useLogoUpload } from "./useLogoUpload";
@@ -118,18 +122,31 @@ function LogoForm({
 }
 
 export default function LogoUploadForm({ onAdded }: { onAdded: () => void }) {
-  const form = useLogoUpload(undefined, onAdded);
+  const [adding, setAdding] = useState(false);
+  const form = useLogoUpload(undefined, () => {
+    setAdding(false);
+    onAdded();
+  });
   return (
-    <Card className={dashboardCardClass}>
-      <CardHeader>
-        <h2 id="add-logo-title" className="text-xl font-semibold">
-          Add a logo
-        </h2>
-      </CardHeader>
-      <CardContent>
-        <LogoForm titleId="add-logo-title" form={form} />
-      </CardContent>
-    </Card>
+    <div className="space-y-5">
+      <EditorToggle
+        label="Add logo"
+        controls="logo-form"
+        open={adding}
+        disabled={form.pending}
+        onToggle={() => setAdding(!adding)}
+      />
+      <Card id="logo-form" hidden={!adding} className={dashboardCardClass}>
+        <CardHeader>
+          <h2 id="add-logo-title" className="text-xl font-semibold">
+            Add a logo
+          </h2>
+        </CardHeader>
+        <CardContent>
+          <LogoForm titleId="add-logo-title" form={form} />
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 

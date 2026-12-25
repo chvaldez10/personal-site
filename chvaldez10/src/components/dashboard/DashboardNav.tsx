@@ -1,5 +1,6 @@
 "use client";
 
+import { dashboardSections } from "@/constants/dashboard";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
@@ -15,14 +16,7 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
-const links = [
-  { href: "/dashboard", label: "Overview" },
-  { href: "/dashboard/tech-finds", label: "Tech Finds" },
-  { href: "/dashboard/projects", label: "Projects" },
-  { href: "/dashboard/k-pop", label: "K-pop" },
-  { href: "/dashboard/workouts", label: "Shadowboxing sessions" },
-  { href: "/dashboard/tutoring-inquiries", label: "Tutoring inquiries" },
-];
+const links = Object.values(dashboardSections);
 
 type DashboardNavProps = { mobile?: boolean; className?: string };
 
@@ -37,20 +31,26 @@ function NavLinks({ mobile = false, className }: DashboardNavProps) {
         className,
       )}
     >
-      {links.map(({ href, label }) => {
+      {links.map(({ href, title, icon: Icon }) => {
         const active = pathname === href;
         const link = (
           <Link
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "block rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700",
+              "flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700",
               active
-                ? "bg-orange-100 text-orange-950"
+                ? "bg-orange-50 font-semibold text-orange-800"
                 : "text-gray-700 hover:bg-tint hover:text-heading",
             )}
           >
-            {label}
+            <Icon
+              size={17}
+              strokeWidth={1.75}
+              aria-hidden="true"
+              className="shrink-0"
+            />
+            {title}
           </Link>
         );
         return mobile ? (
@@ -85,7 +85,7 @@ export default function DashboardNav({
       </SheetTrigger>
       <SheetContent
         side="left"
-        className="flex h-dvh w-64 max-w-[calc(100%_-_2rem)] flex-col overflow-y-auto bg-card text-heading [@media(max-height:36rem)]:py-4"
+        className="flex h-dvh w-72 max-w-[calc(100%_-_2rem)] flex-col overflow-y-auto bg-card text-heading [@media(max-height:36rem)]:py-4"
       >
         <SheetHeader className="mb-8 shrink-0 text-left [@media(max-height:36rem)]:mb-0">
           <SheetTitle>Dashboard</SheetTitle>

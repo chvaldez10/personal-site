@@ -5,12 +5,11 @@ import type { PercentCrop } from "react-image-crop";
 import { Button } from "@/components/ui/buttons/button";
 import LogoImage from "@/components/ui/LogoImage";
 import {
-  IMAGE_TYPES,
   isSupportedImage,
   unsupportedImageMessage,
 } from "@/lib/images/upload.client";
 import type { AdminLogo } from "@/types/media";
-import DashboardField from "../DashboardField";
+import DashboardImageField from "../DashboardImageField";
 import LogoCropEditor from "./LogoCropEditor";
 
 type ImageSelection = {
@@ -119,13 +118,11 @@ export default function LogoImageField({
 
   return (
     <div className="space-y-2">
-      <DashboardField
+      <DashboardImageField
         label={logo ? "Replace image (optional)" : "Image"}
         name="image"
-        type="file"
-        className="file:h-full"
-        accept={IMAGE_TYPES.join(",")}
-        onChange={(event) => chooseImage(event.currentTarget.files?.[0])}
+        selected={!!selection}
+        onSelect={chooseImage}
         required={!logo}
       />
       {selection && !objectUrl && (

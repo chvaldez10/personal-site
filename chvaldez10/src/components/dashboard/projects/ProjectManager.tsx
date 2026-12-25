@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type SubmitEvent } from "react";
-import Link from "next/link";
+import DashboardSessionStatus from "@/components/dashboard/DashboardSessionStatus";
 import { toast } from "sonner";
 import {
   useConvexAuth,
@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import ProjectImage from "@/components/ui/ProjectImage";
 import PaginatedListFooter from "@/components/ui/PaginatedListFooter";
+import EditorToggle from "../EditorToggle";
 import ProjectEditor from "./ProjectEditor";
 import { dashboardCardClass, dashboardFieldClass } from "../formStyles";
 
@@ -105,12 +106,14 @@ export default function ProjectManager() {
   const remove = useMutation(api.projects.remove);
   const move = useMutation(api.projects.move);
   const [importFailed, setImportFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<Id<"projects"> | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState("");
 
-  if (isLoading) return <p>Connecting to your dashboard…</p>;
-  if (!isAuthenticated) return <p>Your dashboard session is unavailable. <Link href="/login" className="underline">Sign in again</Link>.</p>;
+  if (isLoading || !isAuthenticated)
+    return <DashboardSessionStatus loading={isLoading} />;
   if (section === undefined || status === "LoadingFirstPage") return <p>Loading projects…</p>;
 
   async function importProjects() {
@@ -177,11 +180,34 @@ export default function ProjectManager() {
   }
   return (
     <div className="space-y-6">
-      <Card ref={listRef} id="project-list" className={dashboardCardClass}>
+      {!editing && (
+        <EditorToggle label="Add project" controls="project-form" disabled={saving || pendingId !== null} open={adding} onToggle={() => setAdding(!adding)} />
+      )}
+      <div id="project-form" hidden={!adding && !editing}>
+        <ProjectEditor
+          key={editing?._id ?? "new"}
+          ref={editorRef}
+          project={editing}
+          pending={saving}
+          setPending={setSaving}
+          onSaved={() => {
+            setEditingId(null);
+            setAdding(false);
+            setFeedback("");
+            toast.success(editing ? "Project updated." : "Project added.");
+            listRef.current?.focus();
+          }}
+          onCancel={() => {
+            setEditingId(null);
+            listRef.current?.focus();
+          }}
+        />
+      </div>
+      <Card tabIndex={-1} ref={listRef} id="project-list" className={dashboardCardClass}>
         <CardHeader><h2 className="text-xl font-semibold">Current projects</h2></CardHeader>
         <CardContent>
           <output className="mb-4 block text-sm text-red-700">{feedback}</output>
-          {projects.length === 0 ? <p className="text-sm text-gray-700">No projects yet. Add one below.</p> : (
+          {projects.length === 0 ? <p className="text-sm text-gray-700">No projects yet.</p> : (
             <ul className="space-y-3">
               {projects.map((project) => {
                 const bounds = boundsByStatus.get(project.status);
@@ -193,7 +219,7 @@ export default function ProjectManager() {
                         sizes="(min-width: 40rem) 112px, calc(100vw - 58px)"
                       />
                     </div>
-                    <div className="min-w-0 grow">
+                    <div className="min-w-0 grow wrap-anywhere">
                       <p className="font-semibold">{project.projectName}</p>
                       <p className="text-xs font-medium text-orange-800">{project.status}</p>
                       <p className="mt-1 text-sm text-gray-700">{project.projectDescription}</p>
@@ -202,11 +228,12 @@ export default function ProjectManager() {
                       <Button type="button" size="sm" variant="outline" onClick={() => {
                         setEditingId(project._id);
                         setFeedback("");
-                        editorRef.current?.scrollIntoView();
-                      }} disabled={pendingId !== null}>Edit</Button>
-                      <Button type="button" size="sm" variant="outline" onClick={() => changeOrder(project._id, "up")} disabled={pendingId !== null || project._id === bounds?.first} aria-label={`Move ${project.projectName} up`}>↑</Button>
-                      <Button type="button" size="sm" variant="outline" onClick={() => changeOrder(project._id, "down")} disabled={pendingId !== null || (status === "Exhausted" && project._id === bounds?.last)} aria-label={`Move ${project.projectName} down`}>↓</Button>
-                      <Button type="button" size="sm" variant="destructive" onClick={() => deleteProject(project._id, project.projectName)} disabled={pendingId !== null}>Delete</Button>
+                        setAdding(false);
+                        requestAnimationFrame(() => editorRef.current?.focus());
+                      }} disabled={saving || pendingId !== null}>Edit</Button>
+                      <Button type="button" size="sm" variant="outline" onClick={() => changeOrder(project._id, "up")} disabled={saving || pendingId !== null || project._id === bounds?.first} aria-label={`Move ${project.projectName} up`}>↑</Button>
+                      <Button type="button" size="sm" variant="outline" onClick={() => changeOrder(project._id, "down")} disabled={saving || pendingId !== null || (status === "Exhausted" && project._id === bounds?.last)} aria-label={`Move ${project.projectName} down`}>↓</Button>
+                      <Button type="button" size="sm" variant="destructive" onClick={() => deleteProject(project._id, project.projectName)} disabled={saving || pendingId !== null}>Delete</Button>
                     </div>
                   </li>
                 );
@@ -221,19 +248,10 @@ export default function ProjectManager() {
           />
         </CardContent>
       </Card>
-      <ProjectEditor
-        key={editing?._id ?? "new"}
-        ref={editorRef}
-        project={editing}
-        onSaved={() => {
-          setEditingId(null);
-          setFeedback("");
-          toast.success(editing ? "Project updated." : "Project added.");
-          listRef.current?.scrollIntoView();
-        }}
-        onCancel={() => setEditingId(null)}
-      />
-      <SectionEditor section={section} />
+      <details>
+        <summary className="cursor-pointer py-3 font-medium text-highlight">Edit section copy</summary>
+        <SectionEditor section={section} />
+      </details>
     </div>
   );
 }

@@ -14,11 +14,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { ProjectStatus } from "@/constants/projectData";
 import {
   getImageFile,
-  IMAGE_TYPES,
   isSupportedImage,
   unsupportedImageMessage,
 } from "@/lib/images/upload.client";
 import { dashboardCardClass, dashboardFieldClass } from "../formStyles";
+import DashboardImageField from "../DashboardImageField";
 import { useImageUpload } from "../useImageUpload";
 
 const fieldClass = `${dashboardFieldClass} min-h-10`;
@@ -27,11 +27,15 @@ const statuses = Object.values(ProjectStatus);
 export default function ProjectEditor({
   ref,
   project,
+  pending,
+  setPending,
   onSaved,
   onCancel,
 }: {
   ref?: Ref<HTMLDivElement>;
   project?: Doc<"projects">;
+  pending: boolean;
+  setPending: (pending: boolean) => void;
   onSaved: () => void;
   onCancel: () => void;
 }) {
@@ -40,10 +44,13 @@ export default function ProjectEditor({
   const { upload, resetUpload } = useImageUpload();
   const completeUpload = useAction(api.images.completeProjectUpload);
   const verifiedUpload = useRef<string | null>(null);
-  const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState("");
 
-  function resetImage() {
+  const [imageSelected, setImageSelected] = useState(false);
+
+  function resetImage(file?: File) {
+    setImageSelected(!!file);
+    setFeedback("");
     resetUpload();
     verifiedUpload.current = null;
   }
@@ -111,6 +118,7 @@ export default function ProjectEditor({
     <Card
       ref={ref}
       id="project-editor"
+      tabIndex={-1}
       className={dashboardCardClass}
     >
       <CardHeader>
@@ -174,14 +182,12 @@ export default function ProjectEditor({
               </p>
             </div>
             <div>
-              <Label htmlFor="projectImageFile">Upload a new image</Label>
-              <Input
+              <DashboardImageField
+                label="Upload a new image"
                 id="projectImageFile"
                 name="imageFile"
-                type="file"
-                accept={IMAGE_TYPES.join(",")}
-                onChange={resetImage}
-                className={fieldClass}
+                selected={imageSelected}
+                onSelect={resetImage}
               />
               <p className="mt-1 text-xs text-gray-600">
                 PNG, JPEG, GIF, WebP, or SVG, up to 10 MB. Upload takes priority
