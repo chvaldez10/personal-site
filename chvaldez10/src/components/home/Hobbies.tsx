@@ -1,5 +1,5 @@
+import { PublicLink } from "@/components/layout/PublicNavigation";
 import Image from "next/image";
-import Link from "next/link";
 import { ChevronsRight } from "lucide-react";
 import { hobbies } from "@/constants/hobbies";
 import styles from "./studio.module.css";
@@ -8,6 +8,7 @@ export default function Hobbies() {
   return (
     <section
       id="hobbies"
+      tabIndex={-1}
       aria-labelledby="hobbies-heading"
       className={`${styles.section} ${styles.hobbySection}`}
     >
@@ -22,7 +23,7 @@ export default function Hobbies() {
         </div>
         <div className={styles.hobbyDoors}>
           {hobbies.map(({ description, href, imageSrc, title }) => (
-            <Link
+            <PublicLink
               key={href}
               href={href}
               prefetch={false}
@@ -43,7 +44,7 @@ export default function Hobbies() {
               <span className={styles.hobbyArrow}>
                 <ChevronsRight aria-hidden="true" />
               </span>
-            </Link>
+            </PublicLink>
           ))}
         </div>
       </div>

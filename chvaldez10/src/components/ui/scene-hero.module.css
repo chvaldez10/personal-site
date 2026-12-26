@@ -203,13 +203,9 @@
   }
 }
 
-.frame:has(> .entranceCurtain[data-active]) {
-  z-index: 10;
-}
-
 .entranceCurtain {
   position: fixed;
-  z-index: 2;
+  z-index: 40;
   inset: 0;
   background: radial-gradient(ellipse at 65% 45%, #291417, #0a080c 73%);
   opacity: 0;

@@ -1,3 +1,4 @@
+import SectionHashCleanup from "@/components/layout/SectionHashCleanup";
 import { ThemeProvider } from "next-themes";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/pageMetadata";
@@ -22,6 +23,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased">
+        <SectionHashCleanup />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

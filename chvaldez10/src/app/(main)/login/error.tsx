@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { PublicLink } from "@/components/layout/PublicNavigation";
 import { Button } from "@/components/ui/buttons/button";
 
 export default function LoginError({ retry }: { retry: () => void }) {
@@ -9,9 +9,9 @@ export default function LoginError({ retry }: { retry: () => void }) {
       <h1 className="text-2xl font-semibold">Login unavailable</h1>
       <p>We couldn't load login. Please try again shortly.</p>
       <Button onClick={retry}>Try again</Button>
-      <Link href="/" className="underline">
+      <PublicLink href="/" className="underline">
         Back to the site
-      </Link>
+      </PublicLink>
     </section>
   );
 }

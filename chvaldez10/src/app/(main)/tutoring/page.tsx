@@ -1,5 +1,5 @@
+import { PublicLink } from "@/components/layout/PublicNavigation";
 import { pageMetadata } from "@/lib/pageMetadata";
-import Link from "next/link";
 import TutoringInquiryDialog from "@/components/tutoring/TutoringInquiryDialog";
 import styles from "./tutoring.module.css";
 
@@ -142,12 +142,12 @@ export default function TutoringPage() {
       >
         <div className="home-container grid items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
           <div>
-            <Link
+            <PublicLink
               href="/#background"
               className="inline-flex items-center gap-2 text-sm font-semibold text-orange-800 underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-700"
             >
               <span aria-hidden="true">←</span> Back to homepage
-            </Link>
+            </PublicLink>
             <p className="mt-12 text-xs font-bold tracking-[0.22em] text-highlight uppercase">
               Grades 7–12 / Math + science tutoring
             </p>
@@ -162,12 +162,12 @@ export default function TutoringPage() {
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <TutoringInquiryDialog label="Ask about tutoring" />
-              <a
+              <PublicLink
                 href="#how-it-works"
                 className="inline-flex min-h-12 items-center font-semibold text-gray-800 underline decoration-orange-500 decoration-2 underline-offset-4 hover:text-pink-800 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pink-700"
               >
                 How tutoring works
-              </a>
+              </PublicLink>
             </div>
           </div>
           <MathGraph />
@@ -220,6 +220,7 @@ export default function TutoringPage() {
 
       <section
         id="how-it-works"
+        tabIndex={-1}
         className="bg-brand-cream py-24 sm:py-32"
       >
         <div className="home-container grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">

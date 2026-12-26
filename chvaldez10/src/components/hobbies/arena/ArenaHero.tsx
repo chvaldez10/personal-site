@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowDown, ArrowLeft } from "lucide-react";
 import {
   lazy,
@@ -24,7 +23,10 @@ import {
 } from "@/lib/scenePan";
 import { CanvasBoundary, useWebGLPreview } from "@/components/ui/WebGLPreview";
 import hero from "@/components/ui/scene-hero.module.css";
-import { useSceneTransition } from "@/components/ui/useSceneTransition";
+import {
+  PublicLink,
+  usePublicScene,
+} from "@/components/layout/PublicNavigation";
 import SceneLamp from "@/components/ui/SceneLamp";
 import SceneViewControls from "@/components/ui/SceneViewControls";
 import LookAround from "@/components/ui/LookAround";
@@ -79,10 +81,7 @@ export default function ArenaHero({
     "--arena-max-pan": maxPortraitPan,
   };
   const hintId = useId();
-  const { entranceCurtain, transitionToSection } = useSceneTransition(
-    frame,
-    freezeView,
-  );
+  usePublicScene(frame, freezeView);
   const view = useRef<ArenaView>({ yaw: 0, pitch: 0 });
   const displayed = useRef<ArenaView>({ yaw: 0, pitch: 0 });
   const requestFrame = useRef<(() => void) | null>(null);
@@ -228,17 +227,17 @@ export default function ArenaHero({
             size={destination.primary ? "lg" : "default"}
             className={destination.primary ? hero.primary : styles.stageButton}
           >
-            <a href={destination.href} onClick={transitionToSection}>
+            <PublicLink href={destination.href}>
               <ArrowDown aria-hidden="true" />
               {destination.label}
-            </a>
+            </PublicLink>
           </Button>
           {status && <output className={styles.status}>{status}</output>}
         </div>
-        <Link href="/#hobbies" className={styles.back} prefetch={false}>
+        <PublicLink href="/#hobbies" className={styles.back} prefetch={false}>
           <ArrowLeft size={16} aria-hidden="true" />
           Back to hobbies
-        </Link>
+        </PublicLink>
       </div>
 
       <div className={styles.side}>
@@ -276,11 +275,6 @@ export default function ArenaHero({
           </div>
         </fieldset>
       </div>
-      <div
-        ref={entranceCurtain}
-        className={hero.entranceCurtain}
-        aria-hidden="true"
-      />
     </header>
   );
 }

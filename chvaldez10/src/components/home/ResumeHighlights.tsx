@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PublicLink } from "@/components/layout/PublicNavigation";
 import { ChevronsRight, Plus } from "lucide-react";
 import styles from "./studio.module.css";
 
@@ -46,6 +46,7 @@ export default function ResumeHighlights() {
   return (
     <section
       id="background"
+      tabIndex={-1}
       aria-labelledby="background-heading"
       className={`${styles.section} ${styles.background}`}
     >
@@ -101,7 +102,7 @@ export default function ResumeHighlights() {
           </div>
         </div>
 
-        <Link href="/tutoring" className={styles.tutoring} prefetch={false}>
+        <PublicLink href="/tutoring" className={styles.tutoring} prefetch={false}>
           <div>
             <p className={styles.kicker}>Math and science · Grades 7–12</p>
             <h3>I help students make sense of math and science.</h3>
@@ -113,7 +114,7 @@ export default function ResumeHighlights() {
           <span>
             View tutoring <ChevronsRight size={18} aria-hidden="true" />
           </span>
-        </Link>
+        </PublicLink>
       </div>
     </section>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { PublicLink } from "@/components/layout/PublicNavigation";
+
 import Image from "next/image";
 import { ArrowUp, AudioLines, Check } from "lucide-react";
 import { useMemo, useRef, useState, type ReactNode } from "react";
@@ -196,9 +198,9 @@ function ConcertPlayer({ groups }: { groups: Group[] }) {
         <div className={styles.lineup}>
           <div className={styles.lineupHeading}>
             <h2 id="songs-heading">Setlist</h2>
-            <a href="#now-playing" className={styles.playerLink}>
+            <PublicLink href="#now-playing" className={styles.playerLink}>
               Player <ArrowUp size={15} aria-hidden="true" />
-            </a>
+            </PublicLink>
           </div>
           <fieldset className={styles.groups}>
             <legend className="sr-only">Groups</legend>

@@ -1,5 +1,7 @@
 "use client";
 
+import { PublicLink } from "@/components/layout/PublicNavigation";
+
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -536,12 +538,12 @@ export default function ShadowboxingWorkoutBuilder({
                 Generate technical round objectives, then edit anything you
                 want. Each generation uses one API request.
               </p>
-              <a
+              <PublicLink
                 href="#coaching-audio"
                 className="mt-2 inline-block text-sm font-semibold text-orange-800 underline underline-offset-4 hover:text-orange-900 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700"
               >
                 Voice and audio settings ↓
-              </a>
+              </PublicLink>
               {models.length ? (
                 <div className="mt-5 space-y-5">
                   <WorkoutSelectField

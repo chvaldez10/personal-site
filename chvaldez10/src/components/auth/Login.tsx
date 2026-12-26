@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { PublicLink } from "@/components/layout/PublicNavigation";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, LockKeyhole } from "lucide-react";
@@ -209,10 +209,10 @@ export default function Login({
         )}
         <div className="mt-5 border-t border-[#eddbcf] dark:border-border pt-4">
           <Button asChild variant="link" className="h-auto px-0 py-1">
-            <Link href="/">
+            <PublicLink href="/">
               <ArrowLeft aria-hidden="true" />
               Back to the site
-            </Link>
+            </PublicLink>
           </Button>
         </div>
       </CardContent>

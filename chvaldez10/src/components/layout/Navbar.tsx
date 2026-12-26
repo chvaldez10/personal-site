@@ -1,11 +1,10 @@
 "use client";
 
+import { PublicLink } from "@/components/layout/PublicNavigation";
 import { useState, useSyncExternalStore } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { sectionScrollOffset } from "@/lib/sectionScroll";
-import { scroller } from "react-scroll";
+import { homeSectionHref } from "@/lib/sectionScroll";
 import { RiMenu5Fill } from "react-icons/ri";
 import { Button } from "@/components/ui/buttons/button";
 import {
@@ -64,21 +63,6 @@ export default function Navbar() {
   const overEntrance =
     !scrolled &&
     (pathname === "/" || hobbies.some(({ href }) => href === pathname));
-  function scrollToSection(
-    event: { preventDefault: () => void },
-    section: string,
-    duration: number,
-  ) {
-    if (window.location.pathname !== "/" || !document.getElementById(section))
-      return;
-    event.preventDefault();
-    window.history.pushState(null, "", "/#" + section);
-    scroller.scrollTo(section, {
-      smooth: true,
-      duration,
-      offset: -sectionScrollOffset(),
-    });
-  }
   return (
     <header
       data-over-entrance={overEntrance}
@@ -106,35 +90,30 @@ export default function Navbar() {
             Explore the sections of Christian's personal site.
           </SheetDescription>
           <SheetClose asChild>
-            <Link
+            <PublicLink
               href="/"
               aria-label="Christian Valdez home"
               className={styles.homeLink}
-              onNavigate={() => {
-                if (pathname === "/")
-                  window.scrollTo({ top: 0, behavior: "instant" });
-              }}
             >
               <NavbarLogo />
               <span>
                 Christian Valdez<span aria-hidden="true">.</span>
               </span>
-            </Link>
+            </PublicLink>
           </SheetClose>
           <nav aria-label="Mobile" className={styles.drawerNav}>
             <div>
               {navlinks.map(({ href, label }) => (
                 <SheetClose asChild key={href}>
-                  <Link
-                    href={"/#" + href}
-                    onNavigate={(event) => scrollToSection(event, href, 300)}
+                  <PublicLink
+                    href={homeSectionHref(href)}
                     className={styles.sectionLink}
                     aria-current={
                       currentSection === href ? "location" : undefined
                     }
                   >
                     <span>{label}</span>
-                  </Link>
+                  </PublicLink>
                 </SheetClose>
               ))}
             </div>
@@ -142,7 +121,7 @@ export default function Navbar() {
               <p>Outside of work</p>
               {hobbies.map(({ href, title, imageSrc }) => (
                 <SheetClose asChild key={href}>
-                  <Link
+                  <PublicLink
                     href={href}
                     prefetch={false}
                     aria-current={pathname === href ? "page" : undefined}
@@ -155,7 +134,7 @@ export default function Navbar() {
                       sizes="(max-width: 400px) 35vw, 138px"
                     />
                     <span>{title}</span>
-                  </Link>
+                  </PublicLink>
                 </SheetClose>
               ))}
             </div>
@@ -163,20 +142,19 @@ export default function Navbar() {
         </SheetContent>
       </Sheet>
       <div className="mx-auto hidden items-center gap-4 md:flex">
-        <Link
+        <PublicLink
           href="/"
           className="hover-scale-effect"
           aria-label="Christian Valdez home"
         >
           <NavbarLogo />
-        </Link>
+        </PublicLink>
         <nav aria-label="Main" className="flex">
           {navlinks.map(({ href, label }) => (
-            <Link
+            <PublicLink
               key={href}
               aria-label={label}
-              href={"/#" + href}
-              onNavigate={(event) => scrollToSection(event, href, 700)}
+              href={homeSectionHref(href)}
               style={{ textDecoration: "none" }}
               className={
                 styles.clientNavbar +
@@ -185,7 +163,7 @@ export default function Navbar() {
               data-replace={label}
             >
               <span>{label}</span>
-            </Link>
+            </PublicLink>
           ))}
         </nav>
       </div>

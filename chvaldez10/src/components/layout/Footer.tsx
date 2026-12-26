@@ -5,6 +5,7 @@ export default function Footer() {
   return (
     <footer
       id="contact"
+      tabIndex={-1}
       className="scroll-mt-(--site-nav-height) border-t border-orange-200 bg-[#fff8ed] dark:bg-brand-cream"
     >
       <div className="home-container py-16 sm:py-20">

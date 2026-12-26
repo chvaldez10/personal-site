@@ -15,7 +15,10 @@ import {
   type SyntheticEvent,
 } from "react";
 import { Button } from "@/components/ui/buttons/button";
-import { useSceneTransition } from "@/components/ui/useSceneTransition";
+import {
+  PublicLink,
+  usePublicScene,
+} from "@/components/layout/PublicNavigation";
 import {
   beginPan,
   handleSceneKey,
@@ -87,8 +90,7 @@ export default function CheckInPreview({
   const { frame, nearby, shouldRender, ready, failed, onReady, onFailure } =
     useWebGLPreview({ rootMargin: "-81px 0px 0px" });
 
-  const { entranceCurtain, entranceAnimations, transitionToSection } =
-    useSceneTransition(frame, stopPanning, enterLink);
+  const isTransitioning = usePublicScene(frame, stopPanning, enterLink);
   const showFallbackLights = !ready && (failed || contextLost || imageFailed);
 
   const advanceView = useCallback((delta: number) => {
@@ -128,7 +130,7 @@ export default function CheckInPreview({
       const active = document.activeElement;
       if (
         link &&
-        !entranceAnimations.current.length &&
+        !isTransitioning() &&
         (active === document.body || link.closest("section")?.contains(active))
       ) {
         link.focus({ preventScroll: true });
@@ -137,7 +139,7 @@ export default function CheckInPreview({
       restoreScanFocus.current = false;
       scanButton.current?.focus({ preventScroll: true });
     }
-  }, [entranceOpen, scanState, entranceAnimations]);
+  }, [entranceOpen, scanState, isTransitioning]);
 
   useEffect(
     () => () => {
@@ -158,7 +160,7 @@ export default function CheckInPreview({
       scanTicket();
       return;
     }
-    if (entranceAnimations.current.length) return;
+    if (isTransitioning()) return;
     restoreScanFocus.current = true;
     resetTicket();
     resetView();
@@ -221,7 +223,7 @@ export default function CheckInPreview({
   }
 
   function look(x: number, y = 0) {
-    if (resetFade.current || entranceAnimations.current.length) return;
+    if (resetFade.current || isTransitioning()) return;
     const { target, displayed } = viewAngles.current;
     target.x = clampLook(target.x + x, displayed.x);
     target.y = clampLook(target.y + y, displayed.y);
@@ -275,9 +277,9 @@ export default function CheckInPreview({
           size="lg"
           className={`${hero.primary} ${styles.primary}`}
         >
-          <a href="#projects" onClick={transitionToSection}>
+          <PublicLink href="#projects">
             See my projects <ArrowDown aria-hidden="true" />
-          </a>
+          </PublicLink>
         </Button>
         {actions}
       </div>
@@ -378,15 +380,14 @@ export default function CheckInPreview({
             <div ref={entryTrack} className={styles.entryTrack}>
               <div className={styles.entryCrop}>
                 <div className={styles.photoBounds}>
-                  <a
+                  <PublicLink
                     ref={enterLink}
                     href="#current-work-experience"
                     className={styles.entryGate}
-                    onClick={transitionToSection}
                   >
                     <ChevronsUp aria-hidden="true" />
                     Enter the site
-                  </a>
+                  </PublicLink>
                 </div>
               </div>
             </div>
@@ -433,11 +434,6 @@ export default function CheckInPreview({
             "Still view. Phone check-in is available."}
         </output>
       </div>
-      <div
-        ref={entranceCurtain}
-        className={hero.entranceCurtain}
-        aria-hidden="true"
-      />
     </>
   );
 }

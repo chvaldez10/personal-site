@@ -331,6 +331,7 @@ export default function CoachingAudioBuilder({
     <section
       ref={sectionRef}
       id="coaching-audio"
+      tabIndex={-1}
       aria-labelledby="coaching-audio-heading"
       className="scroll-mt-24 rounded-2xl border border-orange-200 bg-brand-cream p-6 shadow-sm sm:p-8"
     >
