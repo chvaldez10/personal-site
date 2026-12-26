@@ -54,6 +54,7 @@ export default defineSchema({
     name: v.string(),
     nameKey: v.string(),
     songs: v.array(itunesTrack),
+    sortOrder: v.optional(v.number()),
   }).index("by_nameKey", ["nameKey"]),
   brandLogos: defineTable({
     ...logoFields,

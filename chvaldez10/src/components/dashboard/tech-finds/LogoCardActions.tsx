@@ -46,27 +46,30 @@ export default function LogoCardActions({
         >
           {deleting ? "Deleting…" : "Delete"}
         </Button>
-        {reorder &&
-          [
-            { direction: "up", targetId: reorder.previousId, Icon: ArrowUp },
-            { direction: "down", targetId: reorder.nextId, Icon: ArrowDown },
-          ].map(({ direction, targetId, Icon }) => (
-            <Button
-              key={direction}
-              type="button"
-              size="sm"
-              variant="outline"
-              aria-label={`Move ${name} ${direction}`}
-              aria-disabled={disabled || !targetId}
-              className="aria-disabled:opacity-50"
-              onClick={(event) => {
-                if (!disabled && targetId)
-                  reorder.onMove(targetId, event.currentTarget);
-              }}
-            >
-              <Icon aria-hidden="true" />
-            </Button>
-          ))}
+        {reorder && (
+          <div className="flex gap-2">
+            {[
+              { direction: "up", targetId: reorder.previousId, Icon: ArrowUp },
+              { direction: "down", targetId: reorder.nextId, Icon: ArrowDown },
+            ].map(({ direction, targetId, Icon }) => (
+              <Button
+                key={direction}
+                type="button"
+                size="iconSm"
+                variant="outline"
+                aria-label={`Move ${name} ${direction}`}
+                aria-disabled={disabled || !targetId}
+                className="aria-disabled:opacity-50"
+                onClick={(event) => {
+                  if (!disabled && targetId)
+                    reorder.onMove(targetId, event.currentTarget);
+                }}
+              >
+                <Icon aria-hidden="true" />
+              </Button>
+            ))}
+          </div>
+        )}
       </div>
       <output className="block text-sm text-red-700 not-empty:mt-2">
         {error}

@@ -84,7 +84,7 @@ function SiteContent() {
                 asChild
                 variant="ghost"
                 size="sm"
-                className="text-muted-foreground"
+                className="text-muted-foreground max-sm:size-9 max-sm:min-w-0"
               >
                 <Link href={preview} aria-label={`View ${title} on the site`}>
                   <span className="hidden sm:inline">View</span>

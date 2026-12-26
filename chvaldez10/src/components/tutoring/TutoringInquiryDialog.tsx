@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 
 const fieldClass =
@@ -155,15 +155,15 @@ export default function TutoringInquiryDialog({
                   name="grade"
                   required
                   defaultValue=""
-                  className={fieldClass}
+                  className="mt-2"
                 >
-                  <option value="" disabled>
+                  <NativeSelectOption value="" disabled>
                     Select grade
-                  </option>
+                  </NativeSelectOption>
                   {[7, 8, 9, 10, 11, 12].map((grade) => (
-                    <option key={grade} value={grade}>
-                      Grade {grade}
-                    </option>
+                    <NativeSelectOption key={grade} value={grade}>
+                      {`Grade ${grade}`}
+                    </NativeSelectOption>
                   ))}
                 </NativeSelect>
               </div>
@@ -174,14 +174,14 @@ export default function TutoringInquiryDialog({
                   name="subject"
                   required
                   defaultValue=""
-                  className={fieldClass}
+                  className="mt-2"
                 >
-                  <option value="" disabled>
+                  <NativeSelectOption value="" disabled>
                     Select subject
-                  </option>
-                  <option value="math">Math</option>
-                  <option value="science">Science</option>
-                  <option value="both">Math and science</option>
+                  </NativeSelectOption>
+                  <NativeSelectOption value="math">Math</NativeSelectOption>
+                  <NativeSelectOption value="science">Science</NativeSelectOption>
+                  <NativeSelectOption value="both">Math and science</NativeSelectOption>
                 </NativeSelect>
               </div>
             </div>

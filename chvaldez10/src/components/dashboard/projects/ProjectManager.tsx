@@ -224,16 +224,16 @@ export default function ProjectManager() {
                       <p className="text-xs font-medium text-orange-800">{project.status}</p>
                       <p className="mt-1 text-sm text-gray-700">{project.projectDescription}</p>
                     </div>
-                    <div className="flex flex-wrap gap-2 sm:justify-end">
+                    <div className="grid grid-cols-[var(--button-min-width)_2.25rem] gap-2 sm:shrink-0">
                       <Button type="button" size="sm" variant="outline" onClick={() => {
                         setEditingId(project._id);
                         setFeedback("");
                         setAdding(false);
                         requestAnimationFrame(() => editorRef.current?.focus());
                       }} disabled={saving || pendingId !== null}>Edit</Button>
-                      <Button type="button" size="sm" variant="outline" onClick={() => changeOrder(project._id, "up")} disabled={saving || pendingId !== null || project._id === bounds?.first} aria-label={`Move ${project.projectName} up`}>↑</Button>
-                      <Button type="button" size="sm" variant="outline" onClick={() => changeOrder(project._id, "down")} disabled={saving || pendingId !== null || (status === "Exhausted" && project._id === bounds?.last)} aria-label={`Move ${project.projectName} down`}>↓</Button>
+                      <Button type="button" size="iconSm" variant="outline" onClick={() => changeOrder(project._id, "up")} disabled={saving || pendingId !== null || project._id === bounds?.first} aria-label={`Move ${project.projectName} up`}>↑</Button>
                       <Button type="button" size="sm" variant="destructive" onClick={() => deleteProject(project._id, project.projectName)} disabled={saving || pendingId !== null}>Delete</Button>
+                      <Button type="button" size="iconSm" variant="outline" onClick={() => changeOrder(project._id, "down")} disabled={saving || pendingId !== null || (status === "Exhausted" && project._id === bounds?.last)} aria-label={`Move ${project.projectName} down`}>↓</Button>
                     </div>
                   </li>
                 );

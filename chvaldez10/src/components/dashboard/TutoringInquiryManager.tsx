@@ -66,15 +66,19 @@ export default function TutoringInquiryManager({
           href={dashboardSections.inquiries.href}
         />
       ) : (
-        <div className="flex flex-wrap gap-2" aria-label="Filter inquiries">
+        <div
+          className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1 sm:w-fit sm:grid-cols-[repeat(3,var(--button-min-width))]"
+          aria-label="Filter inquiries"
+        >
           {statuses.map((item) => (
             <Button
               key={item}
               type="button"
-              variant={status === item ? "default" : "outline"}
+              size="sm"
+              variant="ghost"
               onClick={() => setStatus(item)}
               aria-pressed={status === item}
-              className="capitalize"
+              className="rounded-md capitalize text-muted-foreground hover:text-heading aria-pressed:bg-card aria-pressed:text-heading aria-pressed:shadow-sm max-sm:min-w-0 max-sm:px-1"
             >
               {item}
             </Button>
@@ -156,6 +160,7 @@ export default function TutoringInquiryManager({
                   <Button
                     type="button"
                     variant="destructive"
+                    size="sm"
                     disabled={action.pending(inquiry._id)}
                     onClick={() => void remove(inquiry._id)}
                   >

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/buttons/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { ProjectStatus } from "@/constants/projectData";
 import {
@@ -146,12 +146,12 @@ export default function ProjectEditor({
                 id="projectStatus"
                 name="status"
                 defaultValue={project?.status ?? ProjectStatus.InProgress}
-                className={`${fieldClass} w-full rounded-md border px-3 text-sm`}
+                className="mt-2"
               >
                 {statuses.map((status) => (
-                  <option key={status} value={status}>
+                  <NativeSelectOption key={status} value={status}>
                     {status}
-                  </option>
+                  </NativeSelectOption>
                 ))}
               </NativeSelect>
             </div>

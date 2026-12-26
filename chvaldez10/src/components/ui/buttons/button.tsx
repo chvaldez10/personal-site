@@ -21,12 +21,20 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-11 px-4 py-2",
-        sm: "h-9 px-3 text-xs",
+        sm: "h-9 px-3 text-xs lg:rounded-md lg:px-2.5 lg:text-[13px]",
         lg: "h-12 px-8",
         icon: "h-10 w-10",
+        iconSm: "size-9",
         iconFit: "w-8",
       },
     },
+    compoundVariants: [
+      {
+        size: ["default", "sm", "lg"],
+        variant: ["default", "outline", "secondary", "destructive", "ghost"],
+        className: "min-w-[min(var(--button-min-width),100%)]",
+      },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

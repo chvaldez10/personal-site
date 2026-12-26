@@ -1,15 +1,18 @@
 "use client";
 
 import { toast } from "sonner";
-import { GripVertical } from "lucide-react";
+import { ArrowDownUp } from "lucide-react";
 import { useRef, useState, type SubmitEvent } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { api } from "@convex/_generated/api";
 import type { Doc } from "@convex/_generated/dataModel";
 import { searchItunes } from "@/actions/searchItunes";
-import { SortableList, SortableListItem } from "@/components/ui/SortableList";
-import { NativeSelect } from "@/components/ui/native-select";
+import OrderList from "./k-pop/OrderList";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import EditorToggle from "./EditorToggle";
 import { Button } from "@/components/ui/buttons/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -19,6 +22,10 @@ import DashboardField from "./DashboardField";
 import DashboardSessionStatus from "./DashboardSessionStatus";
 
 type Group = Pick<Doc<"kpopGroups">, "_id" | "name" | "songs">;
+
+function songCount(group: Group) {
+  return `${group.songs.length} ${group.songs.length === 1 ? "song" : "songs"}`;
+}
 
 function actionError(error: unknown, fallback: string) {
   return error instanceof ConvexError && typeof error.data === "string"
@@ -52,7 +59,6 @@ function GroupCard({
 
   const [orderStatus, setOrderStatus] = useState("");
   const ids = group.songs.map(({ trackId }) => trackId);
-  const reorderable = ids.length > 1;
 
   function reorder(trackId: number, targetId: number) {
     if (busy || searching) return;
@@ -146,9 +152,12 @@ function GroupCard({
     <Card className={dashboardCardClass}>
       <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
         <h2 className="min-w-0 wrap-break-word text-xl font-semibold">
-          {group.name}
+          {group.name}{" "}
+          <span className="ml-1 text-sm font-normal text-muted-foreground">
+            {songCount(group)}
+          </span>
         </h2>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:*:min-w-[var(--button-min-width)]">
           <Button
             type="button"
             variant="outline"
@@ -214,90 +223,49 @@ function GroupCard({
           <p className="text-sm text-gray-600">No songs added yet.</p>
         ) : (
           <>
-            <SortableList
-              ids={ids}
+            <OrderList
+              items={group.songs}
+              itemId={(song) => song.trackId}
+              name={(song) => song.title}
+              label={`Saved songs for ${group.name}`}
               onMove={reorder}
-              instructions="Use the up and down arrow keys to move a song."
-              aria-label={`Saved songs for ${group.name}`}
-              className="divide-y divide-orange-100"
+              disabled={busy || searching}
             >
-              {group.songs.map((song, index) => (
-                <SortableListItem
-                  key={song.trackId}
-                  itemId={song.trackId}
-                  disabled={!reorderable || busy || searching}
-                  className="flex items-center gap-2 bg-card py-2 motion-reduce:transition-none!"
-                >
-                  {(handle) => (
-                    <>
-                      {reorderable && (
-                        <Button
-                          {...handle}
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          aria-label={`Drag ${song.title}`}
-                          title="Drag or use the up and down arrow keys to reorder"
-                          className="shrink-0 touch-none cursor-grab active:cursor-grabbing"
-                          onKeyDown={(event) => {
-                            if (
-                              event.key !== "ArrowUp" &&
-                              event.key !== "ArrowDown"
-                            )
-                              return;
-                            event.preventDefault();
-                            const target =
-                              ids[index + (event.key === "ArrowUp" ? -1 : 1)];
-                            if (target !== undefined)
-                              reorder(song.trackId, target);
-                          }}
-                        >
-                          <GripVertical aria-hidden="true" />
-                        </Button>
-                      )}
-                      <span
-                        aria-hidden="true"
-                        className="w-5 shrink-0 text-xs text-muted-foreground tabular-nums"
-                      >
-                        {index + 1}
-                      </span>
-                      <div className="min-w-0 flex-1 wrap-anywhere">
-                        <p className="font-medium">{song.title}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {[song.artist, song.album]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </p>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={busy || searching}
-                        aria-label={`Remove ${song.title}`}
-                        onClick={() => {
-                          if (
-                            !window.confirm(
-                              `Remove ${song.title} from ${group.name}?`,
-                            )
-                          )
-                            return;
-                          void update(async () => {
-                            await removeSong({
-                              id: group._id,
-                              trackId: song.trackId,
-                            });
-                            toast.success("Song removed.");
-                          }, "Could not remove the song.");
-                        }}
-                      >
-                        Remove
-                      </Button>
-                    </>
-                  )}
-                </SortableListItem>
-              ))}
-            </SortableList>
+              {(song) => (
+                <>
+                  <div className="min-w-0 flex-1 wrap-anywhere">
+                    <p className="font-medium">{song.title}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {[song.artist, song.album].filter(Boolean).join(" · ")}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={busy || searching}
+                    aria-label={`Remove ${song.title}`}
+                    onClick={() => {
+                      if (
+                        !window.confirm(
+                          `Remove ${song.title} from ${group.name}?`,
+                        )
+                      )
+                        return;
+                      void update(async () => {
+                        await removeSong({
+                          id: group._id,
+                          trackId: song.trackId,
+                        });
+                        toast.success("Song removed.");
+                      }, "Could not remove the song.");
+                    }}
+                  >
+                    Remove
+                  </Button>
+                </>
+              )}
+            </OrderList>
             <output className="sr-only">{orderStatus}</output>
           </>
         )}
@@ -404,6 +372,10 @@ export default function KpopManager() {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const [selected, setSelected] = useState("");
   const [savingGroup, setSavingGroup] = useState(false);
+  const [ordering, setOrdering] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const [orderError, setOrderError] = useState("");
+  const moveGroup = useMutation(api.kpop.moveGroup);
   const [addingGroup, setAddingGroup] = useState(false);
   const groups = useQuery(api.kpop.listGroups, isAuthenticated ? {} : "skip");
   const saveGroup = useMutation(api.kpop.saveGroup);
@@ -429,10 +401,36 @@ export default function KpopManager() {
     }
   }
 
+  const active = groups?.find((group) => group._id === selected) ?? groups?.[0];
+  if (active && active._id !== selected) setSelected(active._id);
+
   if (isLoading || !isAuthenticated)
     return <DashboardSessionStatus loading={isLoading} />;
 
-  const active = groups?.find((group) => group._id === selected) ?? groups?.[0];
+  const locked = busy || savingGroup || moving;
+
+  async function reorderGroups(id: Group["_id"], targetId: Group["_id"]) {
+    if (!groups || !active || locked) return;
+    const from = groups.findIndex((group) => group._id === id);
+    const to = groups.findIndex((group) => group._id === targetId);
+    if (from < 0 || to < 0 || from === to) return;
+    setMoving(true);
+    setOrderError("");
+    try {
+      await moveGroup({
+        id,
+        targetId,
+        placement: from < to ? "after" : "before",
+      });
+      toast.success("Group order saved.");
+    } catch (cause) {
+      setOrderError(
+        actionError(cause, "Could not save the group order. Please try again."),
+      );
+    } finally {
+      setMoving(false);
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -441,27 +439,81 @@ export default function KpopManager() {
           <div className="min-w-0 flex-[1_1_14rem] sm:max-w-sm">
             <NativeSelect
               aria-label="Choose a group"
-              disabled={busy || savingGroup}
+              disabled={locked}
               value={active._id}
-              className="h-11"
               onChange={(event) => setSelected(event.target.value)}
             >
               {groups?.map((group) => (
-                <option key={group._id} value={group._id}>
-                  {group.name} · {group.songs.length}{" "}
-                  {group.songs.length === 1 ? "song" : "songs"}
-                </option>
+                <NativeSelectOption
+                  key={group._id}
+                  value={group._id}
+                  detail={songCount(group)}
+                >
+                  {group.name}
+                </NativeSelectOption>
               ))}
             </NativeSelect>
           </div>
+        )}
+        {groups && groups.length > 1 && (
+          <Button
+            type="button"
+            variant="outline"
+            aria-expanded={ordering}
+            aria-controls="group-order"
+            disabled={locked}
+            onClick={() => {
+              setOrdering(!ordering);
+              setAddingGroup(false);
+              setOrderError("");
+            }}
+          >
+            <ArrowDownUp aria-hidden="true" />
+            {ordering ? "Done" : "Reorder groups"}
+          </Button>
         )}
         <EditorToggle
           label="New group"
           controls="group-form"
           open={addingGroup}
-          disabled={busy || savingGroup}
-          onToggle={() => setAddingGroup(!addingGroup)}
+          disabled={locked}
+          onToggle={() => {
+            setAddingGroup(!addingGroup);
+            setOrdering(false);
+          }}
         />
+      </div>
+      <div id="group-order" hidden={!ordering || !groups || groups.length < 2}>
+        {ordering && groups && groups.length > 1 && (
+          <div className="rounded-xl border px-4 py-2" aria-busy={moving}>
+            <OrderList
+              items={groups}
+              itemId={(group) => group._id}
+              name={(group) => group.name}
+              label="Group order"
+              onMove={reorderGroups}
+              disabled={locked}
+            >
+              {(group) => (
+                <>
+                  <span className="min-w-0 flex-1 wrap-anywhere font-medium">
+                    {group.name}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    {group.songs.length
+                      ? songCount(group)
+                      : "Hidden until you add a song"}
+                  </span>
+                </>
+              )}
+            </OrderList>
+            {orderError && (
+              <p role="alert" className="py-2 text-sm text-red-700">
+                {orderError}
+              </p>
+            )}
+          </div>
+        )}
       </div>
       <Card
         id="group-form"
@@ -480,9 +532,9 @@ export default function KpopManager() {
               placeholder="e.g. ILLIT"
               maxLength={100}
               required
-              disabled={busy || savingGroup}
+              disabled={locked}
             />
-            <Button type="submit" disabled={busy || savingGroup}>
+            <Button type="submit" disabled={locked}>
               {busy ? "Adding…" : "Add group"}
             </Button>
           </form>
@@ -505,11 +557,8 @@ export default function KpopManager() {
         <GroupCard
           key={active._id}
           group={active}
-          busy={busy || savingGroup}
-          setBusy={(pending) => {
-            if (pending) setSelected(active._id);
-            setSavingGroup(pending);
-          }}
+          busy={locked}
+          setBusy={setSavingGroup}
         />
       )}
     </div>

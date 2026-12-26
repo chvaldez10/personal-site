@@ -90,6 +90,7 @@
   /* Keep Safari from recoloring the selected palette. */
   color-scheme: only light;
   --site-nav-height: 5rem;
+  --button-min-width: 7.5rem;
   --heading: var(--color-gray-950);
   --highlight: var(--color-orange-700);
   --action-hover: var(--color-orange-800);
@@ -126,6 +127,12 @@
   --brand-secondary-300: #fac67a;
 
   --brand-primary-300: #d20062;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --button-min-width: 6rem;
+  }
 }
 
 .dark:has(main[data-public]) {

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 export default function WorkoutSelectField({
   id,
@@ -33,16 +33,14 @@ export default function WorkoutSelectField({
           value={hasSelection ? value : ""}
           disabled={disabled || options.length === 0}
           onChange={(event) => onValueChange(event.currentTarget.value)}
-          className="h-12 cursor-pointer rounded-xl border-orange-200 bg-card px-4 pr-14 text-base font-medium text-gray-900 shadow-sm transition-[border-color,box-shadow] hover:border-orange-400 hover:shadow-md focus-visible:border-orange-500 focus-visible:ring-4 focus-visible:ring-orange-100 disabled:shadow-none"
-          iconClassName="right-2 size-8 rounded-lg border border-orange-200 bg-tint p-2 text-highlight"
         >
-          <option value="" disabled>
+          <NativeSelectOption value="" disabled>
             {placeholder}
-          </option>
+          </NativeSelectOption>
           {options.map((option) => (
-            <option key={option.value} value={option.value}>
+            <NativeSelectOption key={option.value} value={option.value}>
               {option.label}
-            </option>
+            </NativeSelectOption>
           ))}
         </NativeSelect>
       </div>

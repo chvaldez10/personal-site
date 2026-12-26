@@ -1,5 +1,10 @@
 import { ConvexError, v } from "convex/values";
-import { mutation, query, type MutationCtx } from "./_generated/server";
+import {
+  mutation,
+  query,
+  type MutationCtx,
+  type QueryCtx,
+} from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { requireOwner } from "./permissions";
 import {
@@ -25,13 +30,49 @@ async function getGroup(ctx: MutationCtx, id: Id<"kpopGroups">) {
   return group;
 }
 
+async function orderedGroups(ctx: QueryCtx) {
+  const groups = await ctx.db.query("kpopGroups").take(maxGroups);
+  return groups.sort(
+    (a, b) =>
+      (a.sortOrder ?? Number.MAX_SAFE_INTEGER) -
+        (b.sortOrder ?? Number.MAX_SAFE_INTEGER) ||
+      a.name.localeCompare(b.name),
+  );
+}
+
 export const listGroups = query({
   args: {},
-  handler: async (ctx) => {
-    const groups = await ctx.db.query("kpopGroups").take(maxGroups);
-    return groups
-      .map(({ _id, name, songs }) => ({ _id, name, songs }))
-      .sort((first, second) => first.name.localeCompare(second.name));
+  handler: async (ctx) =>
+    (await orderedGroups(ctx)).map(({ _id, name, songs }) => ({
+      _id,
+      name,
+      songs,
+    })),
+});
+
+export const moveGroup = mutation({
+  args: {
+    id: v.id("kpopGroups"),
+    targetId: v.id("kpopGroups"),
+    placement: v.union(v.literal("before"), v.literal("after")),
+  },
+  handler: async (ctx, { id, targetId, placement }) => {
+    await requireOwner(ctx);
+    if (id === targetId) return;
+    const groups = await orderedGroups(ctx);
+    const source = groups.find((group) => group._id === id);
+    const next = groups.filter((group) => group._id !== id);
+    const target = next.findIndex((group) => group._id === targetId);
+    if (!source || target === -1)
+      throw new ConvexError("A group in this move no longer exists.");
+    next.splice(target + (placement === "after" ? 1 : 0), 0, source);
+    if (next.every((group, index) => group._id === groups[index]._id)) return;
+
+    // The first move assigns positions to existing alphabetical records.
+    for (const [sortOrder, group] of next.entries()) {
+      if (group.sortOrder !== sortOrder)
+        await ctx.db.patch("kpopGroups", group._id, { sortOrder });
+    }
   },
 });
 
@@ -57,7 +98,13 @@ export const saveGroup = mutation({
     if (groups.length === maxGroups) {
       throw new ConvexError(`You can feature up to ${maxGroups} groups.`);
     }
-    return ctx.db.insert("kpopGroups", { name, nameKey, songs: [] });
+    const last = Math.max(-1, ...groups.map((group) => group.sortOrder ?? -1));
+    return ctx.db.insert("kpopGroups", {
+      name,
+      nameKey,
+      songs: [],
+      ...(last >= 0 ? { sortOrder: last + 1 } : {}),
+    });
   },
 });
 
