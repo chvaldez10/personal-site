@@ -20,6 +20,8 @@ import type * as kpop from "../kpop.js";
 import type * as permissions from "../permissions.js";
 import type * as projects from "../projects.js";
 import type * as shadowboxingWorkouts from "../shadowboxingWorkouts.js";
+import type * as showpass from "../showpass.js";
+import type * as showpassRefresh from "../showpassRefresh.js";
 import type * as siteAssets from "../siteAssets.js";
 import type * as tutoringInquiries from "../tutoringInquiries.js";
 
@@ -42,6 +44,8 @@ declare const fullApi: ApiFromModules<{
   permissions: typeof permissions;
   projects: typeof projects;
   shadowboxingWorkouts: typeof shadowboxingWorkouts;
+  showpass: typeof showpass;
+  showpassRefresh: typeof showpassRefresh;
   siteAssets: typeof siteAssets;
   tutoringInquiries: typeof tutoringInquiries;
 }>;

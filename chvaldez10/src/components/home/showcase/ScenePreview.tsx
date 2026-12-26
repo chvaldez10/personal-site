@@ -17,7 +17,13 @@ import styles from "./showcase.module.css";
 
 export type ScenePreviewProps =
   | { kind: "workbench"; selected: "sketch" | "build" | "test" }
-  | { kind: "box-office"; show: number; printCount: number };
+  | {
+      kind: "box-office";
+      show: number;
+      printCount: number;
+      eventTitle?: string;
+      eventUrl?: string;
+    };
 
 const ShowcaseCanvas = lazy(() => import("./ShowcaseCanvas"));
 
@@ -74,17 +80,27 @@ export default function ScenePreview({
         data-ready={ready}
       >
         {props.kind === "box-office" && (
-          <Image
-            src="/images/showcase/box-office.webp"
-            alt=""
-            fill
-            sizes="(min-width: 112rem) 54rem, (min-width: 861px) 49vw, (min-width: 544px) and (orientation: landscape) 49vw, 90vw"
-            quality={85}
-            className={styles.poster}
-          />
+          <div className={styles.poster}>
+            <Image
+              src="/images/showcase/box-office.webp"
+              alt=""
+              fill
+              sizes="(min-width: 112rem) 54rem, (min-width: 861px) 49vw, (min-width: 544px) and (orientation: landscape) 49vw, 90vw"
+              quality={85}
+            />
+            <span aria-hidden="true">{props.eventTitle ?? "Calgary"}</span>
+          </div>
         )}
         {shouldRender && (
-          <div className={styles.canvas} aria-hidden="true">
+          <div
+            className={styles.canvas}
+            style={
+              props.kind === "box-office" && props.eventUrl
+                ? { pointerEvents: "auto" }
+                : undefined
+            }
+            aria-hidden="true"
+          >
             <CanvasBoundary onFailure={onFailure}>
               <Suspense fallback={null}>
                 <ShowcaseCanvas
@@ -118,7 +134,8 @@ export default function ScenePreview({
           </fieldset>
         )}
         <output className={styles.sceneStatus}>
-          {failed ? "3D view unavailable." : !ready ? "Loading 3D…" : ""}
+          {props.kind === "workbench" &&
+            (failed ? "3D view unavailable." : !ready ? "Loading 3D…" : "")}
         </output>
       </div>
       {children}

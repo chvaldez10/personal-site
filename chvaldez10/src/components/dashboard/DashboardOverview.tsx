@@ -32,6 +32,10 @@ function SiteContent() {
             "No projects yet",
     },
     {
+      section: sections.showpass,
+      detail: "Calgary events, ticket types and fetch times",
+    },
+    {
       section: sections.brands,
       detail:
         brands.status === "LoadingFirstPage"

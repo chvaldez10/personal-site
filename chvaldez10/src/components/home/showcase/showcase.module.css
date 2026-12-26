@@ -127,11 +127,14 @@
   background: radial-gradient(ellipse at 55% 63%, #ffedcd, #ebc297);
 }
 
-.preview[data-scene="box-office"] {
-  min-height: 12rem;
+.boxOffice .scene {
   background:
     radial-gradient(ellipse at 87% 0%, #bd395a8c, transparent 51%),
     radial-gradient(ellipse at 51% 66%, #fff0d5, #e5a291);
+}
+.preview[data-scene="box-office"] {
+  aspect-ratio: 1920 / 1296;
+  background: transparent;
 }
 
 .preview[data-scene="workbench"] {
@@ -149,7 +152,11 @@
 }
 
 .preview[data-scene="workbench"][data-ready="true"] {
-  background: linear-gradient(light-dark(#fff8ed, var(--brand-cream)), light-dark(#f8e5ca, #392c28) 70%, light-dark(#e5c093, #644434));
+  background: linear-gradient(
+    light-dark(#fff8ed, var(--brand-cream)),
+    light-dark(#f8e5ca, #392c28) 70%,
+    light-dark(#e5c093, #644434)
+  );
 }
 
 .poster,
@@ -160,12 +167,35 @@
 
 .poster {
   z-index: 1;
-  object-fit: contain;
+  container-type: inline-size;
   pointer-events: none;
 }
 
+.poster span {
+  position: absolute;
+  left: 32%;
+  top: 51.6%;
+  width: 14%;
+  height: 4.1%;
+  transform: skewY(5deg);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+  color: #733245;
+  background: #f1bf65;
+  font-size: 1.13cqw;
+  line-height: 2.7cqw;
+  font-weight: 700;
+}
 .preview[data-ready="true"] .poster {
-  visibility: hidden;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .boxOffice .poster,
+  .boxOffice .canvas {
+    transition: opacity 0.16s ease-out;
+  }
 }
 
 .canvas {
@@ -266,8 +296,7 @@
   gap: 0.25rem;
 }
 
-.propChoices button,
-.showChoices button {
+.propChoices button {
   min-height: 2.75rem;
   border-radius: 0.65rem;
   color: light-dark(#633e31, var(--foreground));
@@ -291,7 +320,13 @@
 .experience {
   background:
     radial-gradient(ellipse at 72% 0%, #c958622e, transparent 52%),
-    linear-gradient(180deg, #3c1c25, light-dark(#e9b5ac, #42242b) 1.8rem, light-dark(#f8e1d7, #302024) 6rem, light-dark(#fff4e9, var(--brand-cream)));
+    linear-gradient(
+      180deg,
+      #3c1c25,
+      light-dark(#e9b5ac, #42242b) 1.8rem,
+      light-dark(#f8e1d7, #302024) 6rem,
+      light-dark(#fff4e9, var(--brand-cream))
+    );
 }
 
 .experienceCopy p + p {
@@ -304,40 +339,26 @@
   gap: 0.85rem;
   padding: clamp(0.9rem, 2vw, 1.45rem);
   border-top: 1px solid light-dark(#debdb4, var(--border));
-  background: linear-gradient(155deg, light-dark(#fffaf4, var(--card)), light-dark(#fffdf8, var(--card)) 62%);
+  background: linear-gradient(
+    155deg,
+    light-dark(#fffaf4, var(--card)),
+    light-dark(#fffdf8, var(--card)) 62%
+  );
   box-shadow: inset 0 1px 0 light-dark(#ffffff, #ffffff12);
 }
 
 .showChoices {
   min-width: 0;
-}
-
-.showChoices legend {
-  margin-bottom: 0.45rem;
-  color: light-dark(#634138, var(--muted-foreground));
-  font-size: 0.8rem;
-  font-weight: 800;
-}
-
-.showChoices > div {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.35rem;
+  font-weight: 700;
+  font-size: 0.85rem;
 }
-
-.showChoices button {
-  padding-inline: 0.45rem;
-  border-color: light-dark(#e1b8a6, var(--border));
-  border-radius: 0.36rem;
+.boxOfficeControls {
+  overflow-wrap: anywhere;
 }
-
-.showChoices button[aria-pressed="true"] {
-  border-color: var(--studio-signal-red);
-  background: var(--studio-signal-red);
-  color: white;
-}
-
 .ticketWell {
+  overflow-wrap: anywhere;
   width: 100%;
   overflow: hidden;
 }
@@ -400,7 +421,6 @@
   gap: 0.45rem;
 }
 
-.showChoices button,
 .ticketActions button {
   height: auto;
   line-height: 1.25;
@@ -469,11 +489,6 @@
   }
 }
 
-@media (min-width: 651px) and (max-width: 860px) and (orientation: portrait) {
-  .boxOffice .preview {
-    aspect-ratio: 1.75;
-  }
-}
 
 @media (min-width: 861px), (min-width: 544px) and (orientation: landscape) {
   .boxOffice {
@@ -482,10 +497,8 @@
     align-items: stretch;
   }
 
-  .boxOffice .preview {
-    height: 100%;
-    min-height: clamp(14rem, calc(47 * var(--scene-svh, 1svh)), 29rem);
-    aspect-ratio: auto;
+  .boxOffice .scene {
+    min-height: clamp(22rem, 38vw, 34rem);
   }
 
   .boxOfficeControls {

@@ -7,7 +7,6 @@ import {
   type Group,
   type MeshBasicMaterial,
 } from "three";
-import { sampleShows } from "../sampleShows";
 import type { ScenePreviewProps } from "./ScenePreview";
 
 export type Vector = [number, number, number];
@@ -102,16 +101,22 @@ const showColors = [gold, "#ee9ba5", "#9dc4b6"];
 function PrintedTicket({
   color,
   printCount,
+  eventUrl,
 }: {
   color: string;
   printCount: number;
+  eventUrl?: string;
 }) {
   const ticket = useRef<Group>(null);
   const elapsed = useRef(0);
   const invalidate = useThree((state) => state.invalidate);
 
   useEffect(() => {
-    elapsed.current = printCount > 0 ? 0 : 1;
+    elapsed.current =
+      printCount > 0 &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? 0
+        : 1;
     invalidate();
   }, [invalidate, printCount]);
 
@@ -132,7 +137,14 @@ function PrintedTicket({
   });
 
   return (
-    <group ref={ticket}>
+    <group
+      ref={ticket}
+      onClick={
+        eventUrl
+          ? () => window.open(eventUrl, "_blank", "noopener,noreferrer")
+          : undefined
+      }
+    >
       <Block size={[0.72, 0.028, 0.57]} color={ivory} />
       <Block size={[0.14, 0.012, 0.57]} color={color} at={[-0.28, 0.019, 0]} />
       {[0.09, 0.16, 0.21].map((offset) => (
@@ -150,11 +162,13 @@ function PrintedTicket({
 export function BoxOfficeModel({
   show,
   printCount,
+  eventTitle,
+  eventUrl,
 }: Pick<
   Extract<ScenePreviewProps, { kind: "box-office" }>,
-  "show" | "printCount"
+  "show" | "printCount" | "eventTitle" | "eventUrl"
 >) {
-  const color = showColors[show];
+  const color = showColors[show % showColors.length];
 
   return (
     <>
@@ -189,14 +203,14 @@ export function BoxOfficeModel({
         at={[-0.56, 0.85, 0.836]}
       />
       <Label
-        text="NOW SHOWING"
+        text={eventTitle ? "NOW SHOWING" : "SHOWPASS"}
         color={ink}
         at={[-0.56, 0.93, 0.848]}
         width={1.08}
         height={0.18}
       />
       <Label
-        text={sampleShows[show].name}
+        text={eventTitle ?? "Calgary"}
         color={wine}
         at={[-0.56, 0.76, 0.85]}
         width={1.1}
@@ -209,7 +223,13 @@ export function BoxOfficeModel({
         color="#241b23"
         at={[0.85, -0.018, 1.207]}
       />
-      <PrintedTicket color={color} printCount={printCount} />
+      {eventTitle && printCount > 0 && (
+        <PrintedTicket
+          eventUrl={eventUrl}
+          color={color}
+          printCount={printCount}
+        />
+      )}
       <Block size={[4.22, 0.77, 1.92]} color={coral} at={[0, 1.86, -0.04]} />
       <Block size={[4.35, 0.14, 2.02]} color={wine} at={[0, 2.24, -0.04]} />
       <Block size={[3.68, 0.43, 0.055]} color={wine} at={[0, 1.9, 0.95]} />
@@ -226,7 +246,7 @@ export function BoxOfficeModel({
           <meshStandardMaterial
             color={gold}
             emissive={gold}
-            emissiveIntensity={0.65}
+            emissiveIntensity={eventTitle ? 1.5 : 0.65}
           />
         </mesh>
       ))}

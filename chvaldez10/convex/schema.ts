@@ -48,7 +48,39 @@ export const savedWorkoutFields = {
   ),
 };
 
+export const eventSnapshot = v.object({
+  day: v.string(),
+  start: v.number(),
+  end: v.number(),
+  fetchedAt: v.number(),
+  events: v.array(
+    v.object({
+      title: v.string(),
+      startsAt: v.number(),
+      ticketTypes: v.optional(v.array(v.string())),
+      endsAt: v.optional(v.number()),
+      address: v.optional(v.string()),
+      soldOut: v.optional(v.boolean()),
+      tickets: v.optional(
+        v.array(
+          v.object({
+            id: v.number(),
+            name: v.string(),
+          }),
+        ),
+      ),
+      href: v.string(),
+      venue: v.union(v.string(), v.null()),
+      banner: v.union(v.string(), v.null()),
+    }),
+  ),
+});
+
 export default defineSchema({
+  showpass: defineTable({
+    attempt: v.number(),
+    snapshot: v.union(eventSnapshot, v.null()),
+  }),
   ...authTables,
   kpopGroups: defineTable({
     name: v.string(),

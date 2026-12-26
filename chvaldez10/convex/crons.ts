@@ -10,4 +10,6 @@ crons.interval(
   {},
 );
 
+crons.cron("Calgary events", "0 * * * *", internal.showpassRefresh.refresh, {});
+
 export default crons;

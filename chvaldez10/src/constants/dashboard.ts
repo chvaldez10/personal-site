@@ -3,6 +3,7 @@ import {
   FolderOpen,
   Inbox,
   LayoutGrid,
+  Ticket,
   Timer,
   Wrench,
 } from "lucide-react";
@@ -20,6 +21,12 @@ export const dashboardSections = {
     title: "Projects",
     icon: FolderOpen,
     preview: "/#projects",
+  },
+  showpass: {
+    href: "/dashboard/showpass",
+    title: "Showpass",
+    icon: Ticket,
+    preview: "/#current-work-experience",
   },
   brands: {
     href: "/dashboard/tech-finds",

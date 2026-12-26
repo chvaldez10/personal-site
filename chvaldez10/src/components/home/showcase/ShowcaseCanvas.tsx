@@ -267,7 +267,7 @@ export default function ShowcaseCanvas(props: SceneProps) {
         {props.kind === "workbench" ? (
           <WorkbenchModel selected={props.selected} />
         ) : (
-          <BoxOfficeModel show={props.show} printCount={props.printCount} />
+          <BoxOfficeModel {...props} />
         )}
       </Suspense>
     </Canvas>

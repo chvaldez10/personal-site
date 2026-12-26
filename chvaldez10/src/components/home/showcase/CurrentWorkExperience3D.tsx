@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { loadListings } from "./events/CalgaryEvents";
 import BoxOfficeExperience from "./BoxOfficeExperience";
 import styles from "./showcase.module.css";
 import studio from "../studio.module.css";
@@ -15,20 +17,23 @@ export default function CurrentWorkExperience3D() {
           <div>
             <p className={studio.kicker}>Showpass · Software QA Analyst</p>
             <h2 id="experience-heading" className={studio.sectionTitle}>
-              What happens if you scan a ticket twice?
+              Things to do this week in Calgary
             </h2>
           </div>
           <div className={`${studio.sectionCopy} ${styles.experienceCopy}`}>
             <p>
-              At Showpass, I test what happens when people buy tickets and use
-              them to get in.
+              At Showpass, I test everything from buying a ticket to scanning it
+              at the door.
             </p>
             <p>
-              Pick a show, print a sample ticket, and scan it twice to find out.
+              Pick an event to see the details, or try scanning a sample ticket
+              twice.
             </p>
           </div>
         </div>
-        <BoxOfficeExperience />
+        <Suspense fallback={<output>Loading Calgary events…</output>}>
+          <BoxOfficeExperience listings={loadListings()} />
+        </Suspense>
       </div>
     </section>
   );
