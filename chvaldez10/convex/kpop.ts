@@ -6,6 +6,7 @@ import {
   type QueryCtx,
 } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
+import { ownerUpload } from "./imageRecords";
 import { requireOwner } from "./permissions";
 import {
   itunesPreviewUrl,
@@ -43,11 +44,17 @@ async function orderedGroups(ctx: QueryCtx) {
 export const listGroups = query({
   args: {},
   handler: async (ctx) =>
-    (await orderedGroups(ctx)).map(({ _id, name, songs }) => ({
-      _id,
-      name,
-      songs,
-    })),
+    (await orderedGroups(ctx)).map(
+      ({ _id, name, songs, albumColor, albumPalette, logoUrl, sortOrder }) => ({
+        _id,
+        name,
+        songs,
+        albumColor,
+        albumPalette,
+        logoUrl,
+        sortOrder,
+      }),
+    ),
 });
 
 export const moveGroup = mutation({
@@ -77,8 +84,18 @@ export const moveGroup = mutation({
 });
 
 export const saveGroup = mutation({
-  args: { id: v.optional(v.id("kpopGroups")), name: v.string() },
-  handler: async (ctx, { id, name: value }) => {
+  args: {
+    id: v.optional(v.id("kpopGroups")),
+    name: v.string(),
+    expectedName: v.optional(v.string()),
+    albumPalette: v.optional(v.union(v.array(v.string()), v.null())),
+    albumColor: v.optional(v.union(v.string(), v.null())),
+    logoImageId: v.optional(v.union(v.string(), v.null())),
+  },
+  handler: async (
+    ctx,
+    { id, name: value, expectedName, albumColor, albumPalette, logoImageId },
+  ) => {
     await requireOwner(ctx);
     const name = groupName(value);
     const nameKey = name.toLowerCase();
@@ -89,9 +106,44 @@ export const saveGroup = mutation({
     if (existing && existing._id !== id) {
       throw new ConvexError("A group with that name already exists.");
     }
+    // Omitted fields preserve artwork for older clients. Null restores the default.
+    const artwork: {
+      albumColor?: string;
+      albumPalette?: string[];
+      logoUrl?: string;
+    } = {};
+    if (albumPalette !== undefined) {
+      if (
+        albumPalette !== null &&
+        (albumPalette.length < 3 ||
+          albumPalette.length > 5 ||
+          albumPalette.some((value) => !/^#[0-9a-f]{6}$/i.test(value)))
+      )
+        throw new ConvexError("Choose 3 to 5 six-digit hex colors.");
+      artwork.albumPalette = albumPalette?.map((value) => value.toLowerCase());
+      artwork.albumColor = undefined;
+    } else if (albumColor !== undefined) {
+      artwork.albumPalette = undefined;
+      if (albumColor !== null && !/^#[0-9a-f]{6}$/i.test(albumColor))
+        throw new ConvexError("Choose a six-digit hex color.");
+      artwork.albumColor = albumColor?.toLowerCase();
+    }
+    if (logoImageId === null) artwork.logoUrl = undefined;
+    else if (logoImageId !== undefined) {
+      const upload = await ownerUpload(ctx, logoImageId);
+      if (!upload.verifiedLogoUrl || upload.expiresAt < Date.now())
+        throw new ConvexError(
+          "Choose the logo file again to finish uploading.",
+        );
+      artwork.logoUrl = upload.verifiedLogoUrl;
+    }
     if (id) {
-      await getGroup(ctx, id);
-      await ctx.db.patch("kpopGroups", id, { name, nameKey });
+      const current = await getGroup(ctx, id);
+      if (expectedName !== undefined && current.name !== expectedName)
+        throw new ConvexError(
+          "This group was renamed. Reopen it to see the changes.",
+        );
+      await ctx.db.patch("kpopGroups", id, { name, nameKey, ...artwork });
       return id;
     }
     const groups = await ctx.db.query("kpopGroups").take(maxGroups);
@@ -103,6 +155,7 @@ export const saveGroup = mutation({
       name,
       nameKey,
       songs: [],
+      ...artwork,
       ...(last >= 0 ? { sortOrder: last + 1 } : {}),
     });
   },

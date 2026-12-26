@@ -44,7 +44,7 @@ export default function KpopStage({
       scene="concert"
       title="K-pop"
       color={color}
-      destination={{ href: "#songs", label: "Setlist" }}
+      destination={{ href: "#songs", label: "See setlist" }}
       action={action}
       status={status}
     >

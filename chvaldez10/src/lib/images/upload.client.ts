@@ -17,7 +17,7 @@ export function getImageFile(formData: FormData, field: string) {
 }
 
 export function isSupportedImage(file: File) {
-  return IMAGE_TYPES.includes(file.type) && file.size <= MAX_IMAGE_BYTES;
+  return file.size > 0 && IMAGE_TYPES.includes(file.type) && file.size <= MAX_IMAGE_BYTES;
 }
 
 export async function uploadImageFile(file: File, uploadUrl: string) {

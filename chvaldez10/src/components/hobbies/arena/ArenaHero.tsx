@@ -2,14 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowDown,
-  ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  Lightbulb,
-  RotateCcw,
-} from "lucide-react";
+import { ArrowDown, ArrowLeft } from "lucide-react";
 import {
   lazy,
   Suspense,
@@ -31,6 +24,9 @@ import {
 } from "@/lib/scenePan";
 import { CanvasBoundary, useWebGLPreview } from "@/components/ui/WebGLPreview";
 import hero from "@/components/ui/scene-hero.module.css";
+import { useSceneTransition } from "@/components/ui/useSceneTransition";
+import SceneLamp from "@/components/ui/SceneLamp";
+import SceneViewControls from "@/components/ui/SceneViewControls";
 import LookAround from "@/components/ui/LookAround";
 import { cn } from "@/lib/utils";
 import type { ArenaView } from "./ArenaCanvas";
@@ -83,6 +79,10 @@ export default function ArenaHero({
     "--arena-max-pan": maxPortraitPan,
   };
   const hintId = useId();
+  const { entranceCurtain, transitionToSection } = useSceneTransition(
+    frame,
+    freezeView,
+  );
   const view = useRef<ArenaView>({ yaw: 0, pitch: 0 });
   const displayed = useRef<ArenaView>({ yaw: 0, pitch: 0 });
   const requestFrame = useRef<(() => void) | null>(null);
@@ -128,6 +128,11 @@ export default function ArenaHero({
     drag.current = null;
   }
 
+  function freezeView() {
+    endDrag();
+    view.current = { ...displayed.current };
+  }
+
   function reset() {
     endDrag();
     view.current = { yaw: 0, pitch: 0 };
@@ -139,7 +144,13 @@ export default function ArenaHero({
   }
 
   return (
-    <header className={cn(styles.hero, scene === "octagon" && styles.octagon)}>
+    <header
+      className={cn(
+        hero.frame,
+        styles.hero,
+        scene === "octagon" && styles.octagon,
+      )}
+    >
       <div ref={frame} className={styles.stageViewport}>
         <Image
           src={src}
@@ -184,127 +195,92 @@ export default function ArenaHero({
         )}
       </div>
 
-      <div className={styles.heroContent}>
-        <div className={styles.masthead}>
-          <Link href="/#hobbies" className={styles.back} prefetch={false}>
-            <ArrowLeft size={16} aria-hidden="true" />
-            Back to hobbies
-          </Link>
-          {scoreboard}
-        </div>
-
-        <div className={styles.stageBar}>
-          <div className={styles.heroCopy}>
-            <h1 className={hero.title}>
-              {title}
-              <span>.</span>
-            </h1>
-            {children}
-            <div className={styles.actions}>
-              {action && (
-                <Button
-                  type="button"
-                  size="lg"
-                  className={cn(hero.primary, action.className)}
-                  onClick={action.onClick}
-                >
-                  {action.icon}
-                  {action.label}
-                </Button>
-              )}
-              <Button
-                asChild
-                variant="outline"
-                size={destination.primary ? "lg" : "default"}
-                className={
-                  destination.primary ? hero.primary : styles.stageButton
-                }
-              >
-                <a href={destination.href}>
-                  <ArrowDown aria-hidden="true" />
-                  {destination.label}
-                </a>
-              </Button>
-            </div>
-            {status && <output className={styles.status}>{status}</output>}
-          </div>
-
-          <fieldset
-            className={cn(styles.controls, !ready && styles.controlsPending)}
-            aria-describedby={hintId}
-            disabled={!ready}
+      {ready && (
+        <SceneLamp
+          title={effects ? "Turn off arena effects" : "Turn on arena effects"}
+          pressed={effects}
+          onClick={() => setEffects((active) => !active)}
+        >
+          <span className="sr-only">Effects</span>
+        </SceneLamp>
+      )}
+      <div className={styles.heroCopy}>
+        <h1 className={hero.title}>
+          {title}
+          <span>.</span>
+        </h1>
+        {children}
+        <div className={styles.actions}>
+          {action && (
+            <Button
+              type="button"
+              size="lg"
+              className={cn(hero.primary, action.className)}
+              onClick={action.onClick}
+            >
+              {action.icon}
+              {action.label}
+            </Button>
+          )}
+          <Button
+            asChild
+            variant="outline"
+            size={destination.primary ? "lg" : "default"}
+            className={destination.primary ? hero.primary : styles.stageButton}
           >
-            <legend className="sr-only">Arena controls</legend>
-            <span id={hintId} className={styles.hint}>
-              Drag to look around
-              <span className="sr-only">
-                . You can also focus a view button and use the arrow keys.
-              </span>
-            </span>
-            <div className={styles.actions}>
-              {ready && (
-                <LookAround
-                  frame={frame}
-                  onKeyDown={handleLookKeys}
-                  drag={{
-                    onPointerDown: (event) => startDrag(event, true),
-                    onPointerMove: moveDrag,
-                    onLostPointerCapture: endDrag,
-                  }}
-                  onTurn={(direction) => turn(direction * 0.5)}
-                  onReset={reset}
-                  onViewChange={() => {
-                    endDrag();
-                    view.current = { ...displayed.current };
-                  }}
-                />
-              )}
-              <div className={styles.look}>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Look left"
-                  onClick={() => turn(-0.5)}
-                  onKeyDown={handleLookKeys}
-                >
-                  <ChevronLeft aria-hidden="true" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Center view"
-                  onClick={reset}
-                  onKeyDown={handleLookKeys}
-                >
-                  <RotateCcw aria-hidden="true" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Look right"
-                  onClick={() => turn(0.5)}
-                  onKeyDown={handleLookKeys}
-                >
-                  <ChevronRight aria-hidden="true" />
-                </Button>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                className={styles.stageButton}
-                aria-pressed={effects}
-                onClick={() => setEffects((active) => !active)}
-              >
-                <Lightbulb aria-hidden="true" />
-                Effects
-              </Button>
-            </div>
-          </fieldset>
+            <a href={destination.href} onClick={transitionToSection}>
+              <ArrowDown aria-hidden="true" />
+              {destination.label}
+            </a>
+          </Button>
+          {status && <output className={styles.status}>{status}</output>}
         </div>
+        <Link href="/#hobbies" className={styles.back} prefetch={false}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          Back to hobbies
+        </Link>
       </div>
+
+      <div className={styles.side}>
+        {scoreboard}
+        <fieldset
+          className={cn(styles.controls, !ready && styles.controlsPending)}
+          aria-describedby={hintId}
+          disabled={!ready}
+        >
+          <legend className="sr-only">Arena controls</legend>
+          <span id={hintId} className="sr-only">
+            Use the arrow keys on a view button to look around.
+          </span>
+          <div>
+            {ready && (
+              <LookAround
+                frame={frame}
+                onKeyDown={handleLookKeys}
+                drag={{
+                  onPointerDown: (event) => startDrag(event, true),
+                  onPointerMove: moveDrag,
+                  onLostPointerCapture: endDrag,
+                }}
+                onTurn={(direction) => turn(direction * 0.5)}
+                onReset={reset}
+                onViewChange={freezeView}
+              />
+            )}
+            <SceneViewControls
+              disabled={!ready}
+              onTurn={(direction) => turn(direction * 0.5)}
+              onReset={reset}
+              onKeyDown={handleLookKeys}
+            />
+          </div>
+        </fieldset>
+      </div>
+      <div
+        ref={entranceCurtain}
+        className={hero.entranceCurtain}
+        aria-hidden="true"
+      />
     </header>
   );
 }

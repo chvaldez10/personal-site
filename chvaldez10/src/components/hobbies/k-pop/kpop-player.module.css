@@ -95,55 +95,13 @@
   inset-block-start: 8%;
   inset-inline-start: 2%;
   width: 52%;
-  display: grid;
-  align-content: start;
-  overflow: hidden;
-  padding: 10% 7% 0;
-  border: 1px solid #fff8;
-  border-radius: 0.6rem;
-  background:
-    radial-gradient(ellipse at 100% 100%, #f9c9f0, transparent 65%),
-    repeating-linear-gradient(115deg, #fff0 0 15px, #fff4 16px 17px),
-    linear-gradient(155deg, #ffeff9, currentColor 50%, #b799e3);
-  box-shadow: 0 1rem 2rem #140d1b6b;
   transform: rotate(-12deg);
-}
-
-.sleeve span {
-  color: #321b43;
-  font-size: clamp(1rem, 3.6vw, 2.75rem);
-  font-weight: 900;
-  letter-spacing: -0.045em;
-  line-height: 0.95;
-  overflow-wrap: anywhere;
 }
 
 .disc {
   inset-block-start: 5%;
   inset-inline-end: 3%;
   width: 58%;
-  border: 1px solid #fff9;
-  border-radius: 50%;
-  background-image:
-    radial-gradient(
-      circle,
-      #221329 0 6%,
-      #96718a 6.5% 8%,
-      #fae2f4 8.5% 21%,
-      transparent 21.5%
-    ),
-    repeating-radial-gradient(circle, transparent 0 2px, #fff3 2px 3px),
-    conic-gradient(
-      from -17deg,
-      #fff9,
-      #f9c3fd,
-      #eef8ff,
-      #c7cafa,
-      #fff7b5,
-      #f9d3ed,
-      #fff9
-    );
-  background-color: currentColor;
   box-shadow: 0 0.75rem 2rem #180c2166;
   transform: rotate(-18deg) scaleY(0.91);
 }

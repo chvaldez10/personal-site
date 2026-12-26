@@ -14,6 +14,8 @@ import LookAround from "@/components/ui/LookAround";
 import { beginPan, movePan, type ScenePan } from "@/lib/scenePan";
 import { CanvasBoundary, useWebGLPreview } from "@/components/ui/WebGLPreview";
 import { cn } from "@/lib/utils";
+import type { AlbumPaint } from "@/lib/kpop/album";
+import AlbumSleeve, { AlbumDisc } from "./AlbumSleeve";
 import styles from "./kpop-player.module.css";
 
 const DiscCanvas = lazy(() => import("./KpopDiscCanvas"));
@@ -21,17 +23,22 @@ const initialOrbit = { yaw: 0.12, pitch: 0.17 };
 
 export default function KpopRecordScene({
   name,
+  logoUrl,
   color,
+  palette,
   playing,
   expanded,
   onToggleExpanded,
 }: {
   name: string;
+  logoUrl?: string;
   color: string;
+  palette?: AlbumPaint;
   playing: boolean;
   expanded: boolean;
   onToggleExpanded: () => void;
 }) {
+  const [logo, setLogo] = useState<HTMLImageElement>();
   const [enabled, setEnabled] = useState(false);
   const { frame, nearby, shouldRender, ready, failed, onReady, onFailure } =
     useWebGLPreview({ enabled });
@@ -97,9 +104,16 @@ export default function KpopRecordScene({
         aria-hidden="true"
       >
         <div className={styles.sleeve}>
-          <span>{name}</span>
+          <AlbumSleeve
+            key={logoUrl}
+            name={name}
+            color={color}
+            palette={palette}
+            logoUrl={logoUrl}
+            onLogoLoad={setLogo}
+          />
         </div>
-        <div className={styles.disc} />
+        <AlbumDisc className={styles.disc} palette={palette} />
       </div>
       {shouldRender && (
         <div
@@ -118,8 +132,10 @@ export default function KpopRecordScene({
           <CanvasBoundary onFailure={onFailure}>
             <Suspense fallback={null}>
               <DiscCanvas
-                color={color}
+                palette={palette}
+                color={palette?.disc ?? color}
                 name={name}
+                logo={logo?.src === logoUrl ? logo : undefined}
                 orbit={orbit}
                 spinning={ready && nearby && playing}
                 onReady={onReady}

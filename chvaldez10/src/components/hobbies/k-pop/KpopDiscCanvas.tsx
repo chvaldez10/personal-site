@@ -1,5 +1,6 @@
 "use client";
 
+import type { AlbumPaint } from "@/lib/kpop/album";
 import { useFirstFrame } from "@/components/ui/useFirstFrame";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
@@ -109,7 +110,17 @@ function Disc({
   );
 }
 
-function JewelCase({ color, name }: { color: string; name: string }) {
+function JewelCase({
+  palette,
+  color,
+  name,
+  logo,
+}: {
+  color: string;
+  palette?: AlbumPaint;
+  name: string;
+  logo?: HTMLImageElement;
+}) {
   const cover = useMemo(() => {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 1024;
@@ -117,21 +128,37 @@ function JewelCase({ color, name }: { color: string; name: string }) {
     if (!context) return null;
     context.scale(2, 2);
     const gradient = context.createLinearGradient(0, 0, 512, 512);
-    gradient.addColorStop(0, "#fff2fa");
-    gradient.addColorStop(0.46, color);
-    gradient.addColorStop(1, "#775493");
+    gradient.addColorStop(0, palette?.light ?? "#fff2fa");
+    gradient.addColorStop(0.46, palette?.base ?? color);
+    gradient.addColorStop(1, palette?.shade ?? "#775493");
     context.fillStyle = gradient;
     context.fillRect(0, 0, 512, 512);
+    if (palette) {
+      const glow = context.createRadialGradient(512, 512, 0, 512, 512, 460);
+      glow.addColorStop(0, palette.glow);
+      glow.addColorStop(1, palette.glow + "00");
+      context.fillStyle = glow;
+      context.fillRect(0, 0, 512, 512);
+    }
     context.strokeStyle = "#ffffffaa";
     context.lineWidth = 3;
     context.strokeRect(22, 22, 468, 468);
-    context.fillStyle = "#321b43";
-    context.font = "900 67px system-ui";
-    context.fillText(name, 42, 112, 417);
+    if (logo) {
+      const scale = Math.min(300 / logo.naturalWidth, 260 / logo.naturalHeight);
+      const width = logo.naturalWidth * scale;
+      const height = logo.naturalHeight * scale;
+      context.drawImage(logo, 197 - width / 2, 202 - height / 2, width, height);
+    } else {
+      context.fillStyle = "#321b43";
+      context.shadowColor = "white";
+      context.shadowBlur = 12;
+      context.font = "900 67px system-ui";
+      context.fillText(name, 42, 112, 417);
+    }
     const texture = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
     return texture;
-  }, [color, name]);
+  }, [color, name, logo, palette]);
 
   useEffect(() => () => cover?.dispose(), [cover]);
 
@@ -157,31 +184,38 @@ function JewelCase({ color, name }: { color: string; name: string }) {
         <boxGeometry args={[0.2, 2.46, 0.07]} />
         <meshStandardMaterial color="#5a386a" roughness={0.24} />
       </mesh>
-      {[0.43, 0.67, 0.91].map((radius) => (
-        <mesh
-          key={radius}
-          position={[-0.08, -0.25, 0.16]}
-          scale={[1, 0.62, 1]}
-          rotation={[0, 0, Math.PI / 7]}
-        >
-          <torusGeometry args={[radius, 0.022, 8, 40]} />
-          <meshStandardMaterial color="#fff0fd" roughness={0.27} />
+      {!logo &&
+        [0.43, 0.67, 0.91].map((radius) => (
+          <mesh
+            key={radius}
+            position={[-0.08, -0.25, 0.16]}
+            scale={[1, 0.62, 1]}
+            rotation={[0, 0, Math.PI / 7]}
+          >
+            <torusGeometry args={[radius, 0.022, 8, 40]} />
+            <meshStandardMaterial color="#fff0fd" roughness={0.27} />
+          </mesh>
+        ))}
+      {!logo && (
+        <mesh position={[-0.63, 0.2, 0.173]} rotation={[0, 0, Math.PI / 4]}>
+          <boxGeometry args={[0.2, 0.2, 0.035]} />
+          <meshStandardMaterial color="#fff8ff" roughness={0.28} />
         </mesh>
-      ))}
-      <mesh position={[-0.63, 0.2, 0.173]} rotation={[0, 0, Math.PI / 4]}>
-        <boxGeometry args={[0.2, 0.2, 0.035]} />
-        <meshStandardMaterial color="#fff8ff" roughness={0.28} />
-      </mesh>
+      )}
     </group>
   );
 }
 
 function Stage({
   orbit,
+  palette,
   name,
+  logo,
   ...props
 }: Parameters<typeof Disc>[0] & {
+  palette?: AlbumPaint;
   name: string;
+  logo?: HTMLImageElement;
   orbit: { yaw: number; pitch: number };
 }) {
   const scale = useThree(({ size }) =>
@@ -189,7 +223,12 @@ function Stage({
   );
   return (
     <group rotation={[orbit.pitch, orbit.yaw, -0.035]} scale={scale}>
-      <JewelCase color={props.color} name={name} />
+      <JewelCase
+        palette={palette}
+        logo={logo}
+        color={props.color}
+        name={name}
+      />
       <Disc {...props} />
     </group>
   );

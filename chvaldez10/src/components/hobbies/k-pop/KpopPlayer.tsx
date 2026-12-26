@@ -2,8 +2,12 @@
 
 import Image from "next/image";
 import { ArrowUp, AudioLines, Check } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
-import type { Doc } from "@convex/_generated/dataModel";
+import { useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  albumPaint,
+  defaultAlbumColor,
+  type KpopGroup as Group,
+} from "@/lib/kpop/album";
 import { Button } from "@/components/ui/buttons/button";
 import { itunesPreviewUrl, itunesStoreUrl } from "@/lib/itunes/track";
 import KpopRecordScene from "./KpopRecordScene";
@@ -12,9 +16,6 @@ import KpopStage from "./KpopStage";
 import concertStyles from "./kpop-concert.module.css";
 import styles from "./kpop-player.module.css";
 
-const stageColors = ["#ffb4da", "#c2afff", "#ffb39a"];
-
-type Group = Pick<Doc<"kpopGroups">, "_id" | "name" | "songs">;
 type Track = Group["songs"][number];
 
 function Concert({
@@ -79,7 +80,17 @@ function ConcertPlayer({ groups }: { groups: Group[] }) {
   const song =
     activeGroup.songs.find(({ trackId }) => trackId === selection.trackId) ??
     activeGroup.songs[0];
-  const color = stageColors[groups.indexOf(activeGroup) % stageColors.length];
+  const palette = useMemo(
+    () =>
+      activeGroup.albumPalette
+        ? albumPaint(activeGroup.albumPalette)
+        : undefined,
+    [activeGroup.albumPalette],
+  );
+  const color =
+    palette?.base ??
+    activeGroup.albumColor ??
+    defaultAlbumColor(groups.indexOf(activeGroup));
   const storeUrl = itunesStoreUrl(song.storeUrl, song.trackId);
   const previewUrl = itunesPreviewUrl(song.previewUrl);
   const playerKey = `${activeGroup._id}-${song.trackId}-${song.previewUrl}`;
@@ -128,6 +139,8 @@ function ConcertPlayer({ groups }: { groups: Group[] }) {
         <div className="min-w-0">
           <KpopRecordScene
             name={activeGroup.name}
+            palette={palette}
+            logoUrl={activeGroup.logoUrl}
             color={color}
             playing={playing}
             expanded={expanded}

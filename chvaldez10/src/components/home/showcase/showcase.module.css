@@ -500,10 +500,6 @@
     grid-template-rows: auto minmax(11rem, 1fr) auto auto;
   }
 
-  .station .sceneStatus[data-hint="true"] {
-    display: none;
-  }
-
   .workbenchControls {
     padding-block: 0.5rem 0.75rem;
   }

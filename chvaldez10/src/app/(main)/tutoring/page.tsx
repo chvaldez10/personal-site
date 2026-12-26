@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/pageMetadata";
 import Link from "next/link";
 import TutoringInquiryDialog from "@/components/tutoring/TutoringInquiryDialog";
 import styles from "./tutoring.module.css";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Grades 7–12 Math & Science Tutoring | Christian Valdez",
   description:
     "Clear, thoughtful math and science tutoring for students in grades 7–12 from Christian Valdez.",
-};
+});
 
 const topics = [
   {

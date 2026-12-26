@@ -1,21 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { PercentCrop } from "react-image-crop";
+import type { LogoCrop } from "@/lib/images/crop.client";
 import { Button } from "@/components/ui/buttons/button";
 import LogoImage from "@/components/ui/LogoImage";
 import {
   isSupportedImage,
   unsupportedImageMessage,
 } from "@/lib/images/upload.client";
-import type { AdminLogo } from "@/types/media";
+
 import DashboardImageField from "../DashboardImageField";
 import LogoCropEditor from "./LogoCropEditor";
 
 type ImageSelection = {
   file: File;
   objectUrl: string | null;
-  crop?: { file: File; objectUrl: string; area: PercentCrop };
+  crop?: { file: File; objectUrl: string; area: LogoCrop };
 };
 
 function useObjectUrlCleanup(url: string | null | undefined) {
@@ -57,7 +57,7 @@ export function useLogoImage(resetImage: () => void) {
     focusCropButton();
   }
 
-  function applyCrop(file: File, area: PercentCrop) {
+  function applyCrop(file: File, area: LogoCrop) {
     if (!selection) return;
     setSelection({
       ...selection,
@@ -76,6 +76,7 @@ export function useLogoImage(resetImage: () => void) {
 
   return {
     selection,
+    previewUrl: selection?.crop?.objectUrl ?? selection?.objectUrl,
     cropping,
     setCropping,
     cropButton,
@@ -92,9 +93,13 @@ export function useLogoImage(resetImage: () => void) {
 
 export default function LogoImageField({
   logo,
+  label,
+  required = false,
   picker,
 }: {
-  logo?: AdminLogo;
+  logo?: { src: string; alt: string };
+  label: string;
+  required?: boolean;
   picker: ReturnType<typeof useLogoImage>;
 }) {
   const {
@@ -119,11 +124,11 @@ export default function LogoImageField({
   return (
     <div className="space-y-2">
       <DashboardImageField
-        label={logo ? "Replace image (optional)" : "Image"}
+        label={label}
         name="image"
         selected={!!selection}
         onSelect={chooseImage}
-        required={!logo}
+        required={required}
       />
       {selection && !objectUrl && (
         <output className="block text-sm text-red-700">

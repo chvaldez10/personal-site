@@ -1,0 +1,63 @@
+.cover {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  container-type: inline-size;
+  display: grid;
+  align-content: start;
+  overflow: hidden;
+  padding: 19% 13% 0;
+  border: 1px solid #fff8;
+  border-radius: 0.6rem;
+  background:
+    radial-gradient(
+      ellipse at 100% 100%,
+      var(--glow, #f9c9f0),
+      transparent 65%
+    ),
+    repeating-linear-gradient(115deg, #fff0 0 15px, #fff4 16px 17px),
+    linear-gradient(
+      155deg,
+      var(--light, #ffeff9),
+      currentColor 50%,
+      var(--shade, #b799e3)
+    );
+  box-shadow: 0 1rem 2rem #140d1b6b;
+}
+
+.cover span {
+  color: #321b43;
+  text-shadow:
+    0 0 4px #fff,
+    0 0 12px #fff9;
+  font-size: min(22cqw, 2.75rem);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+
+.disc {
+  border-radius: 50%;
+  border: 1px solid #fff9;
+  background-image:
+    radial-gradient(
+      circle,
+      #221329 0 6%,
+      #96718a 6.5% 8%,
+      var(--disc, #fae2f4) 8.5% 21%,
+      transparent 21.5%
+    ),
+    repeating-radial-gradient(circle, transparent 0 2px, #fff3 2px 3px),
+    conic-gradient(
+      from -17deg,
+      #fff9,
+      var(--disc, #f9c3fd),
+      #eef8ff,
+      #c7cafa,
+      #fff7b5,
+      var(--disc, #f9d3ed),
+      #fff9
+    );
+  background-color: currentColor;
+}

@@ -1,0 +1,85 @@
+@supports (appearance: base-select) {
+  .picker,
+  .picker::picker(select) {
+    appearance: base-select;
+  }
+
+  .picker {
+    align-content: center;
+  }
+
+  .picker::picker-icon {
+    display: none;
+  }
+
+  .picker:open {
+    border-color: var(--highlight);
+  }
+
+  .picker::picker(select) {
+    width: anchor-size(width);
+    max-height: min(20rem, 50dvh);
+    overflow-y: auto;
+    box-sizing: border-box;
+    margin-block: 0.3rem;
+    padding: 0.3rem;
+    border: 1px solid var(--border);
+    border-radius: 0.65rem;
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow:
+      0 8px 24px #301b091a,
+      0 2px 5px #301b090a;
+  }
+
+  .picker option {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 0.4rem;
+    cursor: pointer;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .picker option::checkmark {
+    color: var(--highlight);
+  }
+
+  .picker option[data-detail]::after {
+    content: attr(data-detail);
+    margin-left: auto;
+    color: var(--muted-foreground);
+    font-size: 0.8rem;
+    white-space: nowrap;
+    font-weight: 400;
+  }
+
+  .picker option:checked {
+    background: var(--tint);
+    color: var(--highlight);
+    font-weight: 600;
+  }
+
+  .picker option:disabled[value=""] {
+    display: none;
+  }
+
+  .picker option:disabled {
+    color: var(--muted-foreground);
+    cursor: default;
+  }
+
+  .picker option:not(:disabled):hover {
+    background: var(--muted);
+  }
+
+  .picker option:focus-visible {
+    outline: 2px solid var(--highlight);
+    outline-offset: -2px;
+  }
+}

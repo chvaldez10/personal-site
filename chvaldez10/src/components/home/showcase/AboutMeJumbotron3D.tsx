@@ -6,7 +6,10 @@ import styles from "./check-in/check-in.module.css";
 
 export default function AboutMeJumbotron3D() {
   return (
-    <section className={styles.hero} aria-labelledby="about-heading">
+    <section
+      className={`${hero.frame} ${styles.hero}`}
+      aria-labelledby="about-heading"
+    >
       <CheckInPreview
         intro={
           <>

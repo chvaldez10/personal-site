@@ -54,6 +54,9 @@ export default defineSchema({
     name: v.string(),
     nameKey: v.string(),
     songs: v.array(itunesTrack),
+    albumColor: v.optional(v.string()),
+    albumPalette: v.optional(v.array(v.string())),
+    logoUrl: v.optional(v.string()),
     sortOrder: v.optional(v.number()),
   }).index("by_nameKey", ["nameKey"]),
   brandLogos: defineTable({
@@ -76,6 +79,7 @@ export default defineSchema({
     imageId: v.string(),
     ownerId: v.id("users"),
     expiresAt: v.number(),
+    verifiedLogoUrl: v.optional(v.string()),
     logoId: v.optional(v.id("brandLogos")),
   }).index("by_imageId", ["imageId"]),
   projectSection: defineTable({

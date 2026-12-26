@@ -8,7 +8,10 @@ import {
 import { requireOwner } from "./permissions";
 import { logoChanges, logoPatch } from "./brandLogos";
 
-async function ownerUpload(ctx: QueryCtx | MutationCtx, imageId: string) {
+export async function ownerUpload(
+  ctx: QueryCtx | MutationCtx,
+  imageId: string,
+) {
   const owner = await requireOwner(ctx);
   const pending = await ctx.db
     .query("pendingImages")
@@ -41,6 +44,18 @@ export const pending = internalQuery({
     return { expiresAt: pending.expiresAt, logoId: pending.logoId ?? null };
   },
 });
+export const verifyGroupLogo = internalMutation({
+  args: { imageId: v.string(), src: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { imageId, src }) => {
+    const pending = await ownerUpload(ctx, imageId);
+    if (pending.expiresAt < Date.now())
+      throw new ConvexError("Upload expired. Please choose the file again.");
+    await ctx.db.patch("pendingImages", pending._id, { verifiedLogoUrl: src });
+    return null;
+  },
+});
+
 export const complete = internalMutation({
   args: {
     imageId: v.string(),

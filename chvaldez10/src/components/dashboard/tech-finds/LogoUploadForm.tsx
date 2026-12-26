@@ -20,7 +20,7 @@ import {
 } from "../formStyles";
 import EditorToggle from "../EditorToggle";
 import DashboardField from "../DashboardField";
-import LogoImageField, { useLogoImage } from "./LogoImageField";
+import LogoImageField, { useLogoImage } from "../logos/LogoImageField";
 import { useLogoUpload } from "./useLogoUpload";
 
 function LogoForm({
@@ -52,7 +52,12 @@ function LogoForm({
       aria-labelledby={titleId}
     >
       <fieldset disabled={pending} className="space-y-4">
-        <LogoImageField logo={logo} picker={picker} />
+        <LogoImageField
+          required={!logo}
+          label={logo ? "Replace image (optional)" : "Image"}
+          logo={logo}
+          picker={picker}
+        />
         <DashboardField
           label="Label"
           name="label"

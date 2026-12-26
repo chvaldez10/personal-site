@@ -1,13 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import {
-  ArrowDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsUp,
-  RotateCcw,
-} from "lucide-react";
+import { ArrowDown, ChevronsUp } from "lucide-react";
 import {
   lazy,
   Suspense,
@@ -16,13 +10,12 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
-  type MouseEvent,
   type PointerEvent,
   type ReactNode,
   type SyntheticEvent,
 } from "react";
 import { Button } from "@/components/ui/buttons/button";
-import { sectionScrollOffset } from "@/lib/sectionScroll";
+import { useSceneTransition } from "@/components/ui/useSceneTransition";
 import {
   beginPan,
   handleSceneKey,
@@ -32,6 +25,7 @@ import {
 import { CanvasBoundary, useWebGLPreview } from "@/components/ui/WebGLPreview";
 import hero from "@/components/ui/scene-hero.module.css";
 import LookAround from "@/components/ui/LookAround";
+import SceneViewControls from "@/components/ui/SceneViewControls";
 import EntranceLamp from "./EntranceLamp";
 import { useAdmission } from "./useAdmission";
 import EventDetails from "./EventDetails";
@@ -44,12 +38,6 @@ const lookStep = 0.12;
 const maxPanLead = 0.14;
 const panResponse = 13;
 const panSpeed = 0.6;
-
-const viewActions = [
-  { label: "Look left", Icon: ChevronLeft, direction: -1 },
-  { label: "Reset view", Icon: RotateCcw, direction: 0 },
-  { label: "Look right", Icon: ChevronRight, direction: 1 },
-] as const;
 
 function clampLook(angle: number, displayed: number) {
   return Math.max(
@@ -94,13 +82,13 @@ export default function CheckInPreview({
   const scanButton = useRef<HTMLButtonElement>(null);
   const enterLink = useRef<HTMLAnchorElement>(null);
   const entryTrack = useRef<HTMLDivElement>(null);
-  const entranceCurtain = useRef<HTMLDivElement>(null);
-  const entranceAnimations = useRef<Animation[]>([]);
   const restoreScanFocus = useRef(false);
   const drag = useRef<(ScenePan & { scale: number }) | null>(null);
   const { frame, nearby, shouldRender, ready, failed, onReady, onFailure } =
     useWebGLPreview({ rootMargin: "-81px 0px 0px" });
 
+  const { entranceCurtain, entranceAnimations, transitionToSection } =
+    useSceneTransition(frame, stopPanning, enterLink);
   const showFallbackLights = !ready && (failed || contextLost || imageFailed);
 
   const advanceView = useCallback((delta: number) => {
@@ -149,21 +137,14 @@ export default function CheckInPreview({
       restoreScanFocus.current = false;
       scanButton.current?.focus({ preventScroll: true });
     }
-  }, [entranceOpen, scanState]);
+  }, [entranceOpen, scanState, entranceAnimations]);
 
-  useEffect(() => {
-    const animations = entranceAnimations.current;
-    function cancelEntrance() {
-      animations.splice(0).forEach((animation) => animation.cancel());
-    }
-
-    window.addEventListener("popstate", cancelEntrance);
-    return () => {
-      window.removeEventListener("popstate", cancelEntrance);
-      cancelEntrance();
+  useEffect(
+    () => () => {
       resetFade.current?.cancel();
-    };
-  }, []);
+    },
+    [],
+  );
 
   function usePhoto(event: SyntheticEvent<HTMLImageElement>) {
     const element = event.currentTarget;
@@ -181,93 +162,6 @@ export default function CheckInPreview({
     restoreScanFocus.current = true;
     resetTicket();
     resetView();
-  }
-
-  async function transitionToSection(event: MouseEvent<HTMLAnchorElement>) {
-    if (
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return;
-    }
-
-    const { hash } = event.currentTarget;
-    const destination = document.getElementById(hash.slice(1));
-    const curtain = entranceCurtain.current;
-    if (!destination || !curtain?.animate) return;
-
-    event.preventDefault();
-    const animations = entranceAnimations.current;
-    if (animations.length) return;
-    stopPanning();
-
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duration = reduce ? 340 : 500;
-    const departure = curtain.animate(
-      [{ opacity: 0 }, { opacity: 0, offset: 0.16 }, { opacity: 1 }],
-      { duration, easing: "ease-in-out", fill: "both" },
-    );
-    animations.push(departure);
-
-    let approach: Animation | undefined;
-    if (frame.current) {
-      const stage = frame.current.getBoundingClientRect();
-      const gate = enterLink.current;
-      const entrance =
-        gate && getComputedStyle(gate).position === "absolute"
-          ? gate.getBoundingClientRect()
-          : null;
-      const originX = entrance
-        ? entrance.left + entrance.width / 2 - stage.left
-        : stage.width * 0.55;
-      const originY = entrance
-        ? entrance.top + entrance.height / 2 - stage.top
-        : stage.height * 0.5;
-      const transformOrigin = `${originX}px ${originY}px`;
-      approach = frame.current.animate(
-        [
-          { transform: "scale(1)", transformOrigin },
-          {
-            transform: reduce ? "scale(1.02)" : "scale(1.12)",
-            transformOrigin,
-          },
-        ],
-        { duration, easing: "ease-in", fill: "both" },
-      );
-      animations.push(approach);
-    }
-
-    try {
-      await departure.finished;
-      approach?.cancel();
-      if (window.location.hash !== hash)
-        window.history.pushState(null, "", hash);
-      destination.focus({ preventScroll: true });
-      window.scrollTo({
-        top:
-          window.scrollY +
-          destination.getBoundingClientRect().top -
-          sectionScrollOffset(),
-        behavior: "instant",
-      });
-
-      const arrival = curtain.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: reduce ? 200 : 320,
-        easing: "ease-out",
-        fill: "both",
-      });
-      animations.push(arrival);
-      await arrival.finished;
-    } catch (error) {
-      if (!(error instanceof DOMException && error.name === "AbortError")) {
-        throw error;
-      }
-    } finally {
-      animations.splice(0).forEach((animation) => animation.cancel());
-    }
   }
 
   function stopPanning() {
@@ -526,25 +420,14 @@ export default function CheckInPreview({
             onViewChange={freezeView}
           />
         )}
-        <fieldset className={styles.viewControls}>
-          <legend className="sr-only">Venue view controls</legend>
-          {viewActions.map(({ label, Icon, direction }) => (
-            <Button
-              key={label}
-              type="button"
-              size="icon"
-              variant="ghost"
-              disabled={!ready}
-              aria-label={label}
-              onPointerUp={direction === 0 ? resetAfterTouch : undefined}
-              onClick={() =>
-                direction === 0 ? resetView() : look(direction * lookStep)
-              }
-            >
-              <Icon aria-hidden="true" />
-            </Button>
-          ))}
-        </fieldset>
+        <SceneViewControls
+          className={styles.viewControls}
+          disabled={!ready}
+          onKeyDown={handleLookKeys}
+          onResetPointerUp={resetAfterTouch}
+          onReset={resetView}
+          onTurn={(direction) => look(direction * lookStep)}
+        />
         <output className="sr-only">
           {(failed || contextLost || imageFailed) &&
             "Still view. Phone check-in is available."}
@@ -552,7 +435,7 @@ export default function CheckInPreview({
       </div>
       <div
         ref={entranceCurtain}
-        className={styles.entranceCurtain}
+        className={hero.entranceCurtain}
         aria-hidden="true"
       />
     </>

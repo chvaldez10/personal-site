@@ -227,15 +227,30 @@ export const replaceLogo = action({
   },
 });
 
+async function verifyPendingImage(ctx: ActionCtx, imageId: string) {
+  const pending = await ctx.runQuery(internal.imageRecords.pending, {
+    imageId,
+  });
+  if (pending.expiresAt < Date.now())
+    throw new ConvexError("Upload expired. Please choose the file again.");
+  return verifyUploadedImage(ctx, imageId);
+}
+
 export const completeProjectUpload = action({
   args: { imageId: v.string() },
   returns: v.string(),
-  handler: async (ctx, { imageId }): Promise<string> => {
-    const pending = await ctx.runQuery(internal.imageRecords.pending, {
+  handler: async (ctx, { imageId }): Promise<string> =>
+    verifyPendingImage(ctx, imageId),
+});
+
+export const completeGroupLogo = action({
+  args: { imageId: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { imageId }): Promise<null> => {
+    const src = await verifyPendingImage(ctx, imageId);
+    return ctx.runMutation(internal.imageRecords.verifyGroupLogo, {
       imageId,
+      src,
     });
-    if (pending.expiresAt < Date.now())
-      throw new ConvexError("Upload expired. Please choose the file again.");
-    return verifyUploadedImage(ctx, imageId);
   },
 });

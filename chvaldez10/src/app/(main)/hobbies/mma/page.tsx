@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/pageMetadata";
+import { arenas } from "@/components/hobbies/arena/arena-config";
 import ArenaHero from "@/components/hobbies/arena/ArenaHero";
 import {
   OctagonClock,
@@ -9,10 +10,11 @@ import { availableAudioOptions } from "@/lib/workouts/audio/models.server";
 import { availableWorkoutModels } from "@/lib/workouts/models.server";
 import { workoutOwnerAccess } from "@/lib/workouts/owner.server";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "MMA | Christian Valdez",
   description: "Christian Valdez's MMA hub and shadowboxing training space.",
-};
+  image: arenas.octagon,
+});
 
 export default async function MmaPage() {
   const isOwner = (await workoutOwnerAccess()).status === "owner";
@@ -43,6 +45,7 @@ export default async function MmaPage() {
 
       <section
         id="shadowboxing"
+        tabIndex={-1}
         aria-labelledby="shadowboxing-heading"
         className="scroll-mt-(--site-nav-height) bg-card py-24 sm:py-32"
       >

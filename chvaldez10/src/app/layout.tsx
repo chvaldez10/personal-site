@@ -1,21 +1,17 @@
 import { ThemeProvider } from "next-themes";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/pageMetadata";
 import "@/styles/globals.css";
 import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
 import ConvexClientProvider from "@/components/providers/ConvexClientProvider";
 
-const siteDescription =
-  "Christian Valdez's side projects, AI experiments, and a few things that still need testing.";
-
 export const metadata: Metadata = {
   metadataBase: new URL("https://chvaldez10.vercel.app"),
-  title: "Christian Valdez",
-  description: siteDescription,
-  openGraph: {
+  ...pageMetadata({
     title: "Christian Valdez",
-    description: siteDescription,
-    type: "website",
-  },
+    description:
+      "Christian Valdez's side projects, AI experiments, and a few things that still need testing.",
+  }),
 };
 
 export default function RootLayout({

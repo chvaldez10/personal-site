@@ -5,6 +5,7 @@ import DashboardSessionStatus from "@/components/dashboard/DashboardSessionStatu
 import { useConvexAuth, useMutation, usePaginatedQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { dashboardSections } from "@/constants/dashboard";
+import DashboardSwitch from "./DashboardSwitch";
 import OverviewSection from "./OverviewSection";
 import { useRowAction } from "./useRowAction";
 import { Button } from "@/components/ui/buttons/button";
@@ -66,24 +67,12 @@ export default function TutoringInquiryManager({
           href={dashboardSections.inquiries.href}
         />
       ) : (
-        <div
-          className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1 sm:w-fit sm:grid-cols-[repeat(3,var(--button-min-width))]"
-          aria-label="Filter inquiries"
-        >
-          {statuses.map((item) => (
-            <Button
-              key={item}
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={() => setStatus(item)}
-              aria-pressed={status === item}
-              className="rounded-md capitalize text-muted-foreground hover:text-heading aria-pressed:bg-card aria-pressed:text-heading aria-pressed:shadow-sm max-sm:min-w-0 max-sm:px-1"
-            >
-              {item}
-            </Button>
-          ))}
-        </div>
+        <DashboardSwitch
+          label="Filter inquiries"
+          options={statuses}
+          value={status}
+          onChange={setStatus}
+        />
       )}
       {pageStatus === "LoadingFirstPage" ? (
         <p>Loading inquiries…</p>

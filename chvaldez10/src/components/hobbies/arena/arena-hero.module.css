@@ -1,7 +1,6 @@
 .hero {
   --stage-control-size: 2.75rem;
   --stage-control-border: #ffe1f280;
-  --arena-accent: #ffabd4;
   --arena-title-accent: #ff91c6;
   --arena-panel: #261424eb;
   --arena-panel-hover: #4b2645;
@@ -9,11 +8,6 @@
   --arena-scrim: #160a18;
   --arena-opening-light: #f399dc;
   --arena-opening-focus: 67%;
-  /* Extend the arena behind the fixed navbar, keeping controls below it. */
-  margin-top: calc(-1 * var(--site-nav-height));
-  padding-top: var(--site-nav-height);
-  position: relative;
-  isolation: isolate;
   overflow: hidden;
   background: #241121;
   color: #fff9fb;
@@ -21,7 +15,6 @@
 
 .octagon {
   --stage-control-border: #ffe1ca80;
-  --arena-accent: #ffbf85;
   --arena-title-accent: #ffbf85;
   --arena-panel: #241b17ef;
   --arena-panel-hover: #513523;
@@ -114,45 +107,16 @@
   cursor: grabbing;
 }
 
-.heroContent {
-  width: 100%;
-  max-width: 112rem;
-  margin-inline: auto;
-  padding-inline: clamp(1.25rem, 5vw, 6rem);
+.heroCopy,
+.side {
   position: relative;
-  display: flex;
-  min-height: max(31rem, calc(100 * var(--scene-svh, 1svh) - var(--site-nav-height)));
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 7rem;
-  padding-block: 0.75rem clamp(2rem, 5vw, 4.25rem);
+  min-width: 0;
   pointer-events: none;
 }
 
-.masthead {
-  display: flex;
-  width: 100%;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.heroContent :is(a, button) {
+.heroCopy :is(a, button),
+.side button {
   pointer-events: auto;
-}
-
-.stageBar {
-  display: flex;
-  width: 100%;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.25rem;
-}
-
-.heroCopy {
-  position: relative;
-  min-width: 0;
 }
 
 .heroCopy h1 span {
@@ -167,10 +131,11 @@
 }
 
 .heroCopy .actions {
-  margin-block-start: 0.8rem;
+  margin-block-start: 1.3rem;
 }
 
 .back {
+  margin-top: 0.55rem;
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
@@ -186,33 +151,20 @@
   text-underline-offset: 0.25rem;
 }
 
-.stageButton,
-.look {
+.stageButton {
   height: var(--stage-control-size);
   border-radius: 999px;
   background: var(--arena-panel);
   color: #fff4fa;
-}
-
-.stageButton {
   padding-inline: 1rem;
   border: 1px solid var(--stage-control-border);
   font-weight: 600;
   box-shadow: none;
 }
 
-.stageButton:hover,
-.look > button:hover {
+.stageButton:hover {
   background: var(--arena-panel-hover);
   color: white;
-}
-
-.stageButton[aria-pressed="true"] {
-  border-color: var(--arena-accent);
-}
-
-.stageButton[aria-pressed="true"] svg {
-  color: var(--arena-accent);
 }
 
 .back:focus-visible,
@@ -225,7 +177,9 @@
 .controls {
   display: grid;
   flex-shrink: 0;
-  justify-items: end;
+  min-width: 0;
+  justify-items: stretch;
+  text-align: right;
   gap: 0.45rem;
 }
 
@@ -233,65 +187,52 @@
   visibility: hidden;
 }
 
-.hint,
 .status {
   color: #f6dbea;
   font-size: 0.75rem;
   font-weight: 600;
-}
-
-.status {
   position: absolute;
-  inset-block-start: calc(100% + 0.25rem);
+  inset-block-start: 100%;
   inset-inline-start: 0;
 }
 
-.look {
-  display: flex;
-  overflow: hidden;
-  box-shadow: inset 0 0 0 1px var(--stage-control-border);
+.side {
+  width: var(--kiosk-width);
+  justify-self: end;
+  display: grid;
+  gap: 0.55rem;
+  flex-shrink: 0;
 }
 
-.look > button {
-  width: var(--stage-control-size);
-  height: 100%;
-  border-radius: 0;
-  color: inherit;
-}
-
-.look > button + button {
-  border-inline-start: 1px solid #ffe1f240;
-}
-
-.look > button:focus-visible {
-  outline: 2px solid #fff9fb;
-  outline-offset: -4px;
-  box-shadow: none;
-}
-
-@media (max-width: 639px) {
-  .heroContent {
-    gap: 9rem;
-    padding-block: 1rem;
-  }
-
-  .stageBar {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .controls {
-    align-self: flex-end;
+@media (max-width: 700px) {
+  .side {
+    align-self: flex-start;
   }
 
   .stageViewport::after {
     background: linear-gradient(
       180deg,
       color-mix(in srgb, var(--arena-top-scrim) 80%, transparent),
-      color-mix(in srgb, var(--arena-top-scrim) 55%, transparent) 19%,
-      transparent 36%,
+      color-mix(in srgb, var(--arena-top-scrim) 65%, transparent) 27%,
+      transparent 54%,
       color-mix(in srgb, var(--arena-scrim) 96%, transparent)
     );
+  }
+}
+
+@media (max-width: 700px), (min-width: 34rem) and (max-height: 30rem) and (orientation: landscape) {
+  .heroCopy .actions {
+    margin-top: 0.62rem;
+  }
+
+  .back {
+    margin-top: 0.1rem;
+  }
+}
+
+@media (max-width: 22rem) {
+  .actions :is(button, a) {
+    padding-inline: 0.75rem;
   }
 }
 
@@ -324,10 +265,11 @@
     translate: 0 -50%;
   }
 
-  .look,
-  .hint {
-    display: none;
+  .controls {
+    min-height: var(--stage-control-size);
+    text-align: center;
   }
+
 }
 
 .hero:has(dialog:modal) {

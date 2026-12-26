@@ -117,14 +117,8 @@ export default function ScenePreview({
             ))}
           </fieldset>
         )}
-        <output className={styles.sceneStatus} data-hint={interactive}>
-          {failed
-            ? "3D view unavailable."
-            : !ready
-              ? "Loading 3D…"
-              : interactive
-                ? "Drag to look around"
-                : ""}
+        <output className={styles.sceneStatus}>
+          {failed ? "3D view unavailable." : !ready ? "Loading 3D…" : ""}
         </output>
       </div>
       {children}
