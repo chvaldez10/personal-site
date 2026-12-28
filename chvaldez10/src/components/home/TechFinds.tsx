@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { fetchBrandLogos } from "@/lib/data/brandLogos";
+import DelayedLoadingMessage from "@/components/ui/DelayedLoadingMessage";
 import ToolDrawer from "./ToolDrawer";
 import styles from "./studio.module.css";
 
@@ -36,9 +37,9 @@ export default function TechFinds() {
         </div>
         <Suspense
           fallback={
-            <output className={`block ${styles.empty}`}>
+            <DelayedLoadingMessage className={`block ${styles.empty}`}>
               Loading tools…
-            </output>
+            </DelayedLoadingMessage>
           }
         >
           <ToolResults />

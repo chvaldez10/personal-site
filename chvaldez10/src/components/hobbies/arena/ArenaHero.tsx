@@ -41,6 +41,7 @@ const ArenaCanvas = lazy(() => import("./ArenaCanvas"));
 type ArenaHeroProps = ArenaHeroCopyProps & {
   scene: ArenaScene;
   color?: string;
+  previewEnabled?: boolean;
   scoreboard?: ReactNode;
 };
 
@@ -48,6 +49,7 @@ export default function ArenaHero({
   scene,
   title,
   color,
+  previewEnabled = true,
   destination,
   action,
   status,
@@ -55,7 +57,7 @@ export default function ArenaHero({
   scoreboard,
 }: ArenaHeroProps) {
   const { frame, nearby, shouldRender, ready, onReady, onFailure } =
-    useWebGLPreview();
+    useWebGLPreview({ enabled: previewEnabled });
   const [effects, setEffects] = useState(true);
   const { src, alt, framing } = arenas[scene];
   const posterStyle: CSSProperties & Record<`--arena-${string}`, number> = {
@@ -147,10 +149,12 @@ export default function ArenaHero({
           className={styles.arena}
           style={posterStyle}
         />
-        <div
-          aria-hidden="true"
-          className={cn(styles.openingLight, ready && styles.openingComplete)}
-        />
+        {previewEnabled && (
+          <div
+            aria-hidden="true"
+            className={cn(styles.openingLight, ready && styles.openingComplete)}
+          />
+        )}
         {shouldRender && (
           <div
             aria-hidden="true"

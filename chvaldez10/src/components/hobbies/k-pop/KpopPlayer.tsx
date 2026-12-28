@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   albumPaint,
   defaultAlbumColor,
   type KpopGroup as Group,
 } from "@/lib/kpop/album";
 import { itunesPreviewUrl, itunesStoreUrl } from "@/lib/itunes/track";
+import KpopConcert from "./KpopConcert";
 import KpopNowPlaying from "./KpopNowPlaying";
 import KpopRecordScene from "./KpopRecordScene";
 import KpopSetlist from "./KpopSetlist";
@@ -16,28 +17,6 @@ import concertStyles from "./kpop-concert.module.css";
 import styles from "./kpop-player.module.css";
 
 type Track = Group["songs"][number];
-
-function Concert({
-  stage,
-  children,
-}: {
-  stage: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <div className={concertStyles.page}>
-      {stage}
-      <section
-        id="songs"
-        aria-labelledby="songs-heading"
-        tabIndex={-1}
-        className={concertStyles.setlist}
-      >
-        {children}
-      </section>
-    </div>
-  );
-}
 
 export default function KpopPlayer({
   groups,
@@ -49,7 +28,7 @@ export default function KpopPlayer({
   if (groups.length > 0) return <ConcertPlayer groups={groups} />;
 
   return (
-    <Concert stage={<KpopStage />}>
+    <KpopConcert stage={<KpopStage />}>
       <div className={concertStyles.empty}>
         <h2 id="songs-heading">Setlist</h2>
         <p className="text-sm text-gray-700">
@@ -58,7 +37,7 @@ export default function KpopPlayer({
             : "Songs I want to highlight will live here."}
         </p>
       </div>
-    </Concert>
+    </KpopConcert>
   );
 }
 
@@ -122,7 +101,7 @@ function ConcertPlayer({ groups }: { groups: Group[] }) {
   }
 
   return (
-    <Concert
+    <KpopConcert
       stage={
         <KpopStage
           color={color}
@@ -176,6 +155,6 @@ function ConcertPlayer({ groups }: { groups: Group[] }) {
           onSelectTrack={(track) => selectTrack(activeGroup, track)}
         />
       </div>
-    </Concert>
+    </KpopConcert>
   );
 }

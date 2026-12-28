@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import DelayedLoadingMessage from "@/components/ui/DelayedLoadingMessage";
 import { loadListings } from "./events/CalgaryEvents";
 import BoxOfficeExperience from "./BoxOfficeExperience";
 import styles from "./showcase.module.css";
@@ -27,7 +28,11 @@ export default function CurrentWorkExperience3D() {
             </p>
           </div>
         </div>
-        <Suspense fallback={<output>Loading Calgary events…</output>}>
+        <Suspense
+          fallback={
+            <DelayedLoadingMessage>Loading Calgary events…</DelayedLoadingMessage>
+          }
+        >
           <BoxOfficeExperience listings={loadListings()} />
         </Suspense>
       </div>

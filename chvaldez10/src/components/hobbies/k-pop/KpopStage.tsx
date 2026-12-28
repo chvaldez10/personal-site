@@ -12,9 +12,11 @@ type StagePlayback = {
 export default function KpopStage({
   color,
   playback,
+  previewEnabled,
 }: {
   color?: string;
   playback?: StagePlayback;
+  previewEnabled?: boolean;
 }) {
   const previewActive =
     playback?.status === "playing" || playback?.status === "loading";
@@ -44,6 +46,7 @@ export default function KpopStage({
       scene="concert"
       title="K-pop"
       color={color}
+      previewEnabled={previewEnabled}
       destination={{ href: "#songs", label: "See setlist" }}
       action={action}
       status={status}

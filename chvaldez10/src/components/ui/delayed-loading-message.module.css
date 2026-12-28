@@ -1,0 +1,10 @@
+.message {
+  visibility: hidden;
+  animation: reveal 0s 350ms forwards;
+}
+
+@keyframes reveal {
+  to {
+    visibility: visible;
+  }
+}

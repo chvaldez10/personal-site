@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { fetchQuery } from "convex/nextjs";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@convex/_generated/api";
+import DelayedLoadingMessage from "@/components/ui/DelayedLoadingMessage";
 import {
   projectData,
   projectSectionDefaults,
@@ -62,9 +63,9 @@ export default function Projects() {
               <h2 id="projects-heading" className={styles.sectionTitle}>
                 {projectSectionDefaults.heading}
               </h2>
-              <output className={`block ${styles.empty}`}>
+              <DelayedLoadingMessage className={`block ${styles.empty}`}>
                 Loading projects…
-              </output>
+              </DelayedLoadingMessage>
             </>
           }
         >
