@@ -44,17 +44,36 @@ async function orderedGroups(ctx: QueryCtx) {
 export const listGroups = query({
   args: {},
   handler: async (ctx) =>
-    (await orderedGroups(ctx)).map(
-      ({ _id, name, songs, albumColor, albumPalette, logoUrl, sortOrder }) => ({
-        _id,
-        name,
-        songs,
-        albumColor,
-        albumPalette,
-        logoUrl,
-        sortOrder,
-      }),
-    ),
+    (await orderedGroups(ctx))
+      .filter((group) => !group.hidden)
+      .map(
+        ({ _id, name, songs, albumColor, albumPalette, logoUrl, sortOrder }) => ({
+          _id,
+          name,
+          songs,
+          albumColor,
+          albumPalette,
+          logoUrl,
+          sortOrder,
+        }),
+      ),
+});
+
+export const listGroupsForOwner = query({
+  args: {},
+  handler: async (ctx) => {
+    await requireOwner(ctx);
+    return orderedGroups(ctx);
+  },
+});
+
+export const setGroupHidden = mutation({
+  args: { id: v.id("kpopGroups"), hidden: v.boolean() },
+  handler: async (ctx, { id, hidden }) => {
+    await requireOwner(ctx);
+    await getGroup(ctx, id);
+    await ctx.db.patch("kpopGroups", id, { hidden });
+  },
 });
 
 export const moveGroup = mutation({

@@ -90,6 +90,7 @@ export default defineSchema({
     albumPalette: v.optional(v.array(v.string())),
     logoUrl: v.optional(v.string()),
     sortOrder: v.optional(v.number()),
+    hidden: v.optional(v.boolean()),
   }).index("by_nameKey", ["nameKey"]),
   brandLogos: defineTable({
     ...logoFields,

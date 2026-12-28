@@ -21,7 +21,7 @@ function SiteContent() {
     {},
     { initialNumItems: 4 },
   );
-  const groups = useQuery(api.kpop.listGroups, {});
+  const groups = useQuery(api.kpop.listGroupsForOwner, {});
   const rows = [
     {
       section: sections.projects,

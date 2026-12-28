@@ -22,12 +22,17 @@ const views = ["Songs", "Groups"] as const;
 
 export default function KpopManager() {
   const { isLoading, isAuthenticated } = useConvexAuth();
-  const groups = useQuery(api.kpop.listGroups, isAuthenticated ? {} : "skip");
+  const groups = useQuery(
+    api.kpop.listGroupsForOwner,
+    isAuthenticated ? {} : "skip",
+  );
   const moveGroup = useMutation(api.kpop.moveGroup);
+  const setGroupHidden = useMutation(api.kpop.setGroupHidden);
   const [view, setView] = useState<(typeof views)[number]>("Songs");
   const [selected, setSelected] = useState("");
   const [savingSong, setSavingSong] = useState(false);
   const [moving, setMoving] = useState(false);
+  const [savingVisibility, setSavingVisibility] = useState(false);
   const [orderError, setOrderError] = useState("");
   const createButton = useRef<HTMLButtonElement>(null);
   const picker = useRef<HTMLSelectElement>(null);
@@ -46,7 +51,7 @@ export default function KpopManager() {
   let featured = 0;
   for (const group of groups) {
     positions.set(group._id, featured);
-    if (group.songs.length) featured++;
+    if (!group.hidden && group.songs.length) featured++;
     if (group.sortOrder !== undefined) ordered = true;
   }
   const automaticColor = (name: string, group?: Group) => {
@@ -55,6 +60,7 @@ export default function KpopManager() {
         groups.filter(
           (item) =>
             item._id !== group?._id &&
+            !item.hidden &&
             item.songs.length &&
             item.name.localeCompare(name) < 0,
         ).length,
@@ -64,13 +70,34 @@ export default function KpopManager() {
       group ? (positions.get(group._id) ?? 0) : featured,
     );
   };
-  const locked = savingSong || moving;
+  const locked = savingSong || moving || savingVisibility;
   const showGroups = view === "Groups" || !active;
 
   function showSongs(id: Group["_id"]) {
     setSelected(id);
     setView("Songs");
     requestAnimationFrame(() => picker.current?.focus());
+  }
+
+  async function changeVisibility(id: Group["_id"]) {
+    const group = groups?.find((group) => group._id === id);
+    if (locked || !group) return;
+    const hidden = !group.hidden;
+    setSavingVisibility(true);
+    try {
+      await setGroupHidden({ id, hidden });
+      if (!hidden && !group.songs.length) {
+        toast.success("Visibility saved. Add a song to show this group.");
+      } else {
+        toast.success(hidden ? "Group hidden." : "Group shown.");
+      }
+    } catch (cause) {
+      toast.error(
+        actionError(cause, "Could not change group visibility. Try again."),
+      );
+    } finally {
+      setSavingVisibility(false);
+    }
   }
 
   async function reorderGroups(id: Group["_id"], targetId: Group["_id"]) {
@@ -126,7 +153,7 @@ export default function KpopManager() {
         ) : (
           <div
             className="rounded-xl border px-3 py-2 sm:px-5"
-            aria-busy={moving}
+            aria-busy={moving || savingVisibility}
           >
             <OrderList
               items={groups}
@@ -158,6 +185,16 @@ export default function KpopManager() {
                       className="text-muted-foreground"
                       aria-hidden="true"
                     />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={locked}
+                    aria-label={`${group.hidden ? "Show" : "Hide"} ${group.name} on the public page`}
+                    onClick={() => changeVisibility(group._id)}
+                  >
+                    {group.hidden ? "Show" : "Hide"}
                   </Button>
                   <GroupDialog
                     defaultColor={(name) => automaticColor(name, group)}

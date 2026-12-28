@@ -36,6 +36,7 @@ const authenticate = convexAuthNextjsMiddleware(
     if (!owner) return nextjsMiddlewareRedirect(request, "/login");
   },
   {
+    cookieConfig: { maxAge: 30 * 24 * 60 * 60 },
     shouldHandleCode: (request) =>
       request.nextUrl.pathname === "/login" &&
       request.nextUrl.searchParams.get("google") === "1",

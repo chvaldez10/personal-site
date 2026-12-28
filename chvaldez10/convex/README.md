@@ -9,7 +9,7 @@ This site uses one populated Convex deployment for local development, Vercel pre
 | Convex Auth tables           | Password login and owner session                        | Convex Auth; account setup is limited to `OWNER_EMAIL` and the one-time `OWNER_SETUP_KEY`     |
 | `brandLogos`                 | Tech Finds content and Cloudflare image references      | Public list; owner-only admin list and status mutation                                        |
 | `projectSection`, `projects` | Home page Projects copy and cards                       | Public read; owner-only import, edit, order, and delete                                       |
-| `kpopGroups`                 | Featured groups and iTunes tracks                       | Public list and owner-only edits                                                              |
+| `kpopGroups`                 | Featured groups and iTunes tracks                       | Public list excludes hidden groups. Owners can list and edit all groups.                     |
 | `pendingImages`              | Owner-bound direct-upload tickets and completion IDs    | Internal functions only                                                                       |
 | `tutoringInquiries`          | Public form submissions and owner-managed status        | Public submit; owner-only list, status update, and delete                                     |
 | `shadowboxingWorkouts`       | Named practice plans                                    | Owner-only paginated summaries, detail read, save, and delete; records are scoped by owner ID |
