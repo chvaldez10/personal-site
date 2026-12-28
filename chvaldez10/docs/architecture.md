@@ -175,6 +175,10 @@ Add `"typecheck": "tsc --noEmit"` and `"lint": "oxlint"` scripts to the new app.
 
 ## Data fetching
 
+Keep routes and layouts as Server Components. Fetch the data needed for the initial view on the server and pass serializable props to interactive components. Keep browser state, event handlers, and subscriptions at the smallest useful client boundary. Lazy-load optional WebGL scenes and keep a usable fallback visible while they load.
+
+Use `loading.tsx` with `RouteLoading` when a whole route waits on server work. Keep navigation in the shared layout so it remains usable. Use a nearby `Suspense` boundary if only one part of the page is waiting, as on the home page. Keep async layout checks in mind because a loading file inside that layout only covers its children. For client subscriptions, distinguish initial loading, empty results, and errors in the component that owns the query.
+
 | Need                                                | Use                                                            | Current example                                                |
 | --------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------- |
 | Public data in server-rendered HTML                 | `fetchQuery` from `convex/nextjs`                              | `Projects.tsx`, `src/lib/data/brandLogos.ts`                   |
