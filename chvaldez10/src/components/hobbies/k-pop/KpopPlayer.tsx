@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   albumPaint,
   defaultAlbumColor,
@@ -13,6 +13,7 @@ import KpopRecordScene from "./KpopRecordScene";
 import KpopSetlist from "./KpopSetlist";
 import KpopSongPreview, { type PreviewStatus } from "./KpopSongPreview";
 import KpopStage from "./KpopStage";
+import { usePreviewFade } from "./usePreviewFade";
 import concertStyles from "./kpop-concert.module.css";
 import styles from "./kpop-player.module.css";
 
@@ -51,7 +52,6 @@ function ConcertPlayer({ groups }: { groups: Group[] }) {
     status: PreviewStatus;
   } | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const audio = useRef<HTMLAudioElement>(null);
 
   const activeGroup =
     groups.find(({ _id }) => _id === selection.groupId) ?? groups[0];
@@ -75,20 +75,9 @@ function ConcertPlayer({ groups }: { groups: Group[] }) {
   const status = playback?.key === playerKey ? playback.status : "paused";
   const previewStatus = previewUrl ? status : "unavailable";
   const playing = previewStatus === "playing";
-
-  function togglePreview() {
-    const element = audio.current;
-    if (!element) return;
-    if (!element.paused) {
-      element.pause();
-      return;
-    }
-    void element.play().catch((error: unknown) => {
-      if (audio.current !== element) return;
-      if (error instanceof DOMException && error.name === "AbortError") return;
-      setPlayback({ key: playerKey, status: "unavailable" });
-    });
-  }
+  const preview = usePreviewFade(() =>
+    setPlayback({ key: playerKey, status: "unavailable" }),
+  );
 
   function selectGroup(group: Group) {
     if (group._id !== activeGroup._id) selectTrack(group, group.songs[0]);
@@ -96,8 +85,10 @@ function ConcertPlayer({ groups }: { groups: Group[] }) {
 
   function selectTrack(group: Group, track: Track) {
     if (group._id === activeGroup._id && track.trackId === song.trackId) return;
-    setPlayback(null);
-    setSelection({ groupId: group._id, trackId: track.trackId });
+    preview.pause(() => {
+      setPlayback(null);
+      setSelection({ groupId: group._id, trackId: track.trackId });
+    });
   }
 
   return (
@@ -110,7 +101,7 @@ function ConcertPlayer({ groups }: { groups: Group[] }) {
               ? {
                   title: song.title,
                   status: previewStatus,
-                  onToggle: togglePreview,
+                  onToggle: preview.toggle,
                 }
               : undefined
           }
@@ -125,6 +116,7 @@ function ConcertPlayer({ groups }: { groups: Group[] }) {
             logoUrl={activeGroup.logoUrl}
             color={color}
             playing={playing}
+            recordEngaged={playing || previewStatus === "loading"}
             expanded={expanded}
             onToggleExpanded={() => setExpanded((current) => !current)}
           />
@@ -134,7 +126,11 @@ function ConcertPlayer({ groups }: { groups: Group[] }) {
                 key={playerKey}
                 src={previewUrl}
                 title={song.title}
-                audioRef={audio}
+                audioRef={preview.audio}
+                status={previewStatus}
+                onToggle={preview.toggle}
+                volume={preview.volume}
+                onVolumeChange={preview.changeVolume}
                 unavailable={previewStatus === "unavailable"}
                 onPlaybackChange={(status) =>
                   setPlayback({ key: playerKey, status })

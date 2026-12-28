@@ -39,25 +39,22 @@
 
 .disc {
   border-radius: 50%;
-  border: 1px solid #fff9;
+  border: 1px solid #fff5;
   background-image:
     radial-gradient(
       circle,
-      #221329 0 6%,
-      #96718a 6.5% 8%,
-      var(--disc, #fae2f4) 8.5% 21%,
-      transparent 21.5%
+      #221329 0 2%,
+      var(--disc, currentColor) 2.5% 32%,
+      transparent 33%
     ),
-    repeating-radial-gradient(circle, transparent 0 2px, #fff3 2px 3px),
+    repeating-radial-gradient(circle, transparent 0 2px, #fff2 2px 3px),
     conic-gradient(
       from -17deg,
-      #fff9,
-      var(--disc, #f9c3fd),
-      #eef8ff,
-      #c7cafa,
-      #fff7b5,
-      var(--disc, #f9d3ed),
-      #fff9
+      #211722,
+      color-mix(in srgb, var(--disc, currentColor) 55%, #211722),
+      #211722,
+      color-mix(in srgb, var(--disc, currentColor) 45%, #211722),
+      #211722
     );
   background-color: currentColor;
 }

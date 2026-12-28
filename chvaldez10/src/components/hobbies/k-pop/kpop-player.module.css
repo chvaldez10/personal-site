@@ -15,14 +15,13 @@
   aspect-ratio: 1.75;
   place-items: center;
   overflow: hidden;
-  border: 1px solid #533048;
+  border: 1px solid #55434b;
   border-radius: 1.4rem 1.4rem 0 0;
   background:
-    radial-gradient(ellipse at 50% 12%, #654055, transparent 62%),
-    linear-gradient(180deg, #341c32, #1e1222 72%, #322235);
+    radial-gradient(ellipse at 44% 28%, #554952, transparent 74%),
+    linear-gradient(155deg, #312a33, #211c25);
 }
 
-.art::before,
 .art::after {
   position: absolute;
   z-index: -1;
@@ -31,20 +30,19 @@
   pointer-events: none;
 }
 
-.art::before {
-  inset-block-start: 74%;
-  border-top: 1px solid #95607955;
-  background: radial-gradient(ellipse at 50% 0%, #b6679640, transparent 70%);
-}
-
 .art::after {
   background: radial-gradient(
     ellipse at 50% 0%,
-    color-mix(in srgb, currentColor 55%, transparent),
+    color-mix(in srgb, currentColor 26%, transparent),
     transparent 67%
   );
   opacity: 0;
-  transition: opacity 350ms ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .art::after {
+    transition: opacity 350ms ease-out;
+  }
 }
 
 .art[data-playing="true"]::after {
@@ -108,18 +106,22 @@
 
 .sceneControls {
   position: absolute;
-  inset: 0.75rem 0.75rem auto;
+  inset-block-start: 0.65rem;
+  inset-inline-end: 0.65rem;
   display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
+  align-items: center;
+  padding: 0.125rem;
+  border: 1px solid #ffffff42;
+  border-radius: 999px;
+  background: #211b24e8;
 }
 
 .sceneButton {
   min-width: 2.75rem;
   min-height: 2.75rem;
-  border-color: #ac7e99;
+  border-color: transparent;
   border-radius: 999px;
-  background: #2d182b;
+  background: transparent;
   color: #fff0f6;
 }
 
@@ -128,11 +130,6 @@
   border-color: #ffd3e6;
   background: #ffe0ed;
   color: #351126;
-}
-
-.sceneButton[aria-disabled="true"] {
-  cursor: default;
-  opacity: 0.7;
 }
 
 .sceneButton:focus-visible {
@@ -148,6 +145,50 @@
   font-weight: 600;
   pointer-events: none;
   text-align: center;
+}
+
+.audioControls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(3.5rem, 6rem);
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 27rem;
+}
+
+.previewButton {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 999px;
+}
+
+.audioProgress,
+.audioVolume {
+  min-width: 0;
+}
+
+.audioProgress {
+  display: grid;
+  gap: 0.15rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.audioVolume {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--muted-foreground);
+}
+
+.audioVolume svg {
+  flex: none;
+}
+
+.audioControls input {
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--highlight);
 }
 
 .nowPlaying,

@@ -74,6 +74,10 @@
   ::file-selector-button {
     border-color: var(--color-gray-200, currentcolor);
   }
+
+  button:enabled:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
 }
 
 @utility text-balance {

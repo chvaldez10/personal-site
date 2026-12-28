@@ -50,7 +50,7 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-Use `pnpm test:e2e --list` to discover tests without building. Put `--list` first when combining it with a filter. Use `pnpm test:e2e --grep "anonymous users"` to run a focused check. Browser tests build against a temporary local backend. Check the configured owner sign-in provider and any changed Cloudflare upload flow separately.
+Use `pnpm test:e2e --list` to discover tests without building. Put `--list` first when combining it with a filter. Browser tests build against a temporary local backend and run with standard and reduced motion. Use `pnpm test:e2e --grep "anonymous users"` to run a focused check in both settings, or add `--project motion-default` or `--project motion-reduced` to select one. Check the configured owner sign-in provider and any changed Cloudflare upload flow separately.
 
 After running browser tests, rebuild with your real Convex URL before using `pnpm start`.
 

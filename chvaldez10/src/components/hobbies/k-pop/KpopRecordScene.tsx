@@ -1,6 +1,12 @@
 "use client";
 
-import { Box, ChevronLeft, ChevronRight, Expand, Shrink } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Expand,
+  RotateCcw,
+  Shrink,
+} from "lucide-react";
 import {
   type PointerEvent,
   lazy,
@@ -8,6 +14,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { Button } from "@/components/ui/buttons/button";
 import LookAround from "@/components/ui/LookAround";
@@ -19,7 +26,22 @@ import AlbumSleeve, { AlbumDisc } from "./AlbumSleeve";
 import styles from "./kpop-player.module.css";
 
 const DiscCanvas = lazy(() => import("./KpopDiscCanvas"));
-const initialOrbit = { yaw: 0.12, pitch: 0.17 };
+const initialOrbit = { yaw: 0.05, pitch: 0.1 };
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function subscribeToMotionPreference(change: () => void) {
+  const media = matchMedia(reducedMotionQuery);
+  media.addEventListener("change", change);
+  return () => media.removeEventListener("change", change);
+}
+
+function prefersReducedMotion() {
+  return matchMedia(reducedMotionQuery).matches;
+}
+
+function initialMotionPreference() {
+  return true;
+}
 
 export default function KpopRecordScene({
   name,
@@ -27,6 +49,7 @@ export default function KpopRecordScene({
   color,
   palette,
   playing,
+  recordEngaged,
   expanded,
   onToggleExpanded,
 }: {
@@ -35,18 +58,23 @@ export default function KpopRecordScene({
   color: string;
   palette?: AlbumPaint;
   playing: boolean;
+  recordEngaged: boolean;
   expanded: boolean;
   onToggleExpanded: () => void;
 }) {
   const [logo, setLogo] = useState<HTMLImageElement>();
-  const [enabled, setEnabled] = useState(false);
   const { frame, nearby, shouldRender, ready, failed, onReady, onFailure } =
-    useWebGLPreview({ enabled });
+    useWebGLPreview();
+  const reduceMotion = useSyncExternalStore(
+    subscribeToMotionPreference,
+    prefersReducedMotion,
+    initialMotionPreference,
+  );
   const [orbit, setOrbit] = useState(initialOrbit);
   const nextOrbit = useRef(initialOrbit);
   const animationFrame = useRef<number | null>(null);
   const drag = useRef<ScenePan | null>(null);
-  const loading = enabled && !ready && !failed;
+  const loading = nearby && !ready && !failed;
 
   function rotate(yaw: number, pitch = 0) {
     const current = nextOrbit.current;
@@ -119,7 +147,7 @@ export default function KpopRecordScene({
         <div
           aria-hidden="true"
           className={cn(
-            "absolute inset-0 transition-opacity",
+            "absolute inset-0 motion-safe:transition-opacity",
             styles.discCanvas,
             ready
               ? "cursor-grab opacity-100 active:cursor-grabbing"
@@ -137,7 +165,9 @@ export default function KpopRecordScene({
                 name={name}
                 logo={logo?.src === logoUrl ? logo : undefined}
                 orbit={orbit}
-                spinning={ready && nearby && playing}
+                engaged={recordEngaged}
+                inView={ready && nearby}
+                reduceMotion={reduceMotion}
                 onReady={onReady}
               />
             </Suspense>
@@ -145,102 +175,95 @@ export default function KpopRecordScene({
         </div>
       )}
 
-      <div className={styles.sceneControls}>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className={styles.sceneButton}
-          aria-pressed={enabled && !failed}
-          aria-disabled={failed}
-          onClick={() => {
-            if (failed) return;
-            if (enabled && expanded) onToggleExpanded();
-            setEnabled(!enabled);
-          }}
-        >
-          <Box aria-hidden="true" />
-          3D view
-        </Button>
-        {ready && (
-          <div className="flex gap-1.5">
-            <Button
-              type="button"
-              size="icon"
-              variant="outline"
-              className={styles.sceneButton}
-              aria-label="Rotate left"
-              onClick={() => rotate(-0.38)}
-            >
-              <ChevronLeft aria-hidden="true" />
-            </Button>
-            <Button
-              type="button"
-              size="icon"
-              variant="outline"
-              className={styles.sceneButton}
-              aria-label="Rotate right"
-              onClick={() => rotate(0.38)}
-            >
-              <ChevronRight aria-hidden="true" />
-            </Button>
-            <Button
-              type="button"
-              size="icon"
-              variant="outline"
-              className={cn(styles.sceneButton, styles.resize)}
-              aria-label={expanded ? "Shrink 3D scene" : "Expand 3D scene"}
-              onClick={onToggleExpanded}
-            >
-              {expanded ? (
-                <Shrink aria-hidden="true" />
-              ) : (
-                <Expand aria-hidden="true" />
-              )}
-            </Button>
-            <LookAround
-              label="Expand 3D scene"
-              drag={{
-                onPointerDown: (event) => startDrag(event, true),
-                onPointerMove: moveDrag,
-                onLostPointerCapture: endDrag,
-              }}
-              onViewChange={() => {
-                drag.current = null;
-              }}
-              onTurn={(direction) => rotate(direction * 0.38)}
-              onReset={resetOrbit}
-              onKeyDown={(event) => {
-                switch (event.key) {
-                  case "ArrowLeft":
-                    rotate(-0.38);
-                    break;
-                  case "ArrowRight":
-                    rotate(0.38);
-                    break;
-                  case "ArrowUp":
-                    rotate(0, -0.2);
-                    break;
-                  case "ArrowDown":
-                    rotate(0, 0.2);
-                    break;
-                  case "Home":
-                    resetOrbit();
-                    break;
-                  default:
-                    return;
-                }
-                event.preventDefault();
-              }}
-            />
-          </div>
-        )}
-      </div>
+      {ready && (
+        <div className={styles.sceneControls}>
+          <Button
+            type="button"
+            size="icon"
+            variant="outline"
+            className={styles.sceneButton}
+            aria-label="Rotate left"
+            onClick={() => rotate(-0.38)}
+          >
+            <ChevronLeft aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            size="icon"
+            variant="outline"
+            className={styles.sceneButton}
+            aria-label="Rotate right"
+            onClick={() => rotate(0.38)}
+          >
+            <ChevronRight aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            size="icon"
+            variant="outline"
+            className={styles.sceneButton}
+            aria-label="Recenter record"
+            title="Recenter record"
+            onClick={resetOrbit}
+          >
+            <RotateCcw aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            size="icon"
+            variant="outline"
+            className={cn(styles.sceneButton, styles.resize)}
+            aria-label={expanded ? "Shrink 3D scene" : "Expand 3D scene"}
+            onClick={onToggleExpanded}
+          >
+            {expanded ? (
+              <Shrink aria-hidden="true" />
+            ) : (
+              <Expand aria-hidden="true" />
+            )}
+          </Button>
+          <LookAround
+            label="Expand 3D scene"
+            drag={{
+              onPointerDown: (event) => startDrag(event, true),
+              onPointerMove: moveDrag,
+              onLostPointerCapture: endDrag,
+            }}
+            onViewChange={() => {
+              drag.current = null;
+            }}
+            onTurn={(direction) => rotate(direction * 0.38)}
+            onReset={resetOrbit}
+            onKeyDown={(event) => {
+              switch (event.key) {
+                case "ArrowLeft":
+                  rotate(-0.38);
+                  break;
+                case "ArrowRight":
+                  rotate(0.38);
+                  break;
+                case "ArrowUp":
+                  rotate(0, -0.2);
+                  break;
+                case "ArrowDown":
+                  rotate(0, 0.2);
+                  break;
+                case "Home":
+                  resetOrbit();
+                  break;
+                default:
+                  return;
+              }
+              event.preventDefault();
+            }}
+          />
+        </div>
+      )}
       <output className={styles.sceneHint}>
         {failed
-          ? "3D view unavailable."
+          ? "Showing static album artwork."
           : loading
-            ? "Loading 3D view…"
+            ? "Loading record…"
             : ready
               ? "Drag to rotate"
               : ""}
