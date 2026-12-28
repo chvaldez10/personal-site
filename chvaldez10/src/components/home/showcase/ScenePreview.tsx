@@ -23,6 +23,7 @@ export type ScenePreviewProps =
       printCount: number;
       eventTitle?: string;
       eventUrl?: string;
+      banner?: string | null;
     };
 
 const ShowcaseCanvas = lazy(() => import("./ShowcaseCanvas"));
@@ -37,10 +38,15 @@ export type WorkbenchViewAction = (typeof viewActions)[number]["id"];
 export type WorkbenchLook = (action: WorkbenchViewAction) => void;
 
 export default function ScenePreview({
+  printer,
   intro,
   children,
   ...props
-}: ScenePreviewProps & { intro?: ReactNode; children?: ReactNode }) {
+}: ScenePreviewProps & {
+  printer?: React.RefObject<HTMLSpanElement | null>;
+  intro?: ReactNode;
+  children?: ReactNode;
+}) {
   const [canStart, setCanStart] = useState(false);
   const look = useRef<WorkbenchLook | null>(null);
   const registerLook = useCallback((handler: WorkbenchLook | null) => {
@@ -85,7 +91,7 @@ export default function ScenePreview({
               src="/images/showcase/box-office.webp"
               alt=""
               fill
-              sizes="(min-width: 112rem) 54rem, (min-width: 861px) 49vw, (min-width: 544px) and (orientation: landscape) 49vw, 90vw"
+              sizes="(min-width: 112rem) 40rem, (min-width: 861px) 36vw, (min-width: 430px) 24rem, 90vw"
               quality={85}
             />
             <span aria-hidden="true">{props.eventTitle ?? "Calgary"}</span>
@@ -114,6 +120,14 @@ export default function ScenePreview({
             </CanvasBoundary>
           </div>
         )}
+        {props.kind === "box-office" && (
+          <>
+            {props.banner && (
+              <WindowArt key={props.banner} src={props.banner} />
+            )}
+            <span aria-hidden="true" className={styles.printer} ref={printer} />
+          </>
+        )}
       </div>
       <div className={styles.sceneTools}>
         {interactive && (
@@ -139,6 +153,21 @@ export default function ScenePreview({
         </output>
       </div>
       {children}
+    </div>
+  );
+}
+
+function WindowArt({ src }: { src: string }) {
+  const [failed, setFailed] = useState(false);
+  return failed ? null : (
+    <div className={styles.windowArt}>
+      <Image
+        alt=""
+        src={src}
+        fill
+        sizes="(min-width: 112rem) 8rem, (min-width: 861px) 8vw, (min-width:430px) 5rem, 18vw"
+        onError={() => setFailed(true)}
+      />
     </div>
   );
 }

@@ -13,7 +13,7 @@ export default function CurrentWorkExperience3D() {
       className={`${studio.section} ${styles.experience}`}
     >
       <div className={studio.inner}>
-        <div className={studio.splitHeading}>
+        <div className={styles.experienceHeading}>
           <div>
             <p className={studio.kicker}>Showpass · Software QA Analyst</p>
             <h2 id="experience-heading" className={studio.sectionTitle}>
@@ -24,10 +24,6 @@ export default function CurrentWorkExperience3D() {
             <p>
               At Showpass, I test everything from buying a ticket to scanning it
               at the door.
-            </p>
-            <p>
-              Pick an event to see the details, or try scanning a sample ticket
-              twice.
             </p>
           </div>
         </div>

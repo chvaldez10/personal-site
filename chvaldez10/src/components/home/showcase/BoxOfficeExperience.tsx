@@ -15,11 +15,12 @@ export default function BoxOfficeExperience({
   const { snapshot, now } = use(listings);
   const [clock, setClock] = useState(now);
   const [choice, setChoice] = useState<Listing | null>(null);
+  const [featured, setFeatured] = useState<Listing | null>(null);
+  const printer = useRef<HTMLSpanElement>(null);
   const [printed, setPrinted] = useState<{
     event: Listing;
     count: number;
   } | null>(null);
-  const office = useRef<HTMLDivElement>(null);
   const origin = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     const timer = window.setInterval(() => setClock(Date.now()), 30000);
@@ -30,80 +31,65 @@ export default function BoxOfficeExperience({
     ? []
     : snapshot.events.filter((e) => e.startsAt > clock);
   const selected = choice && events.includes(choice) ? choice : null;
-  const current = selected ?? events.find((e) => e.tickets.length) ?? events[0];
-  function reveal() {
-    const box = office.current;
-    if (!box) return;
-    const top =
-      parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) ||
-      0;
-    box.scrollIntoView({
-      block: box.offsetHeight + top + 24 > innerHeight ? "end" : "start",
-      behavior: "instant",
-    });
-    box.querySelector("a")?.focus({ preventScroll: true });
-  }
+  const current =
+    selected ?? (featured && events.includes(featured) ? featured : events[0]);
   useLayoutEffect(() => {
-    if (selected) reveal();
+    if (!selected && origin.current) {
+      origin.current.focus({ preventScroll: true });
+      origin.current.scrollIntoView({ block: "nearest", behavior: "instant" });
+      origin.current = null;
+    }
   }, [selected]);
   function print(event: Listing) {
     setPrinted((previous) => ({ event, count: (previous?.count ?? 0) + 1 }));
   }
   function activate(event: Listing, button: HTMLButtonElement) {
     origin.current = button;
-    if (event === selected) {
-      reveal();
-      return;
-    }
     setChoice(event);
-    if (event.tickets.length) print(event);
-    else setPrinted(null);
+    setPrinted(null);
   }
   function back() {
     setChoice(null);
     setPrinted(null);
-    origin.current?.focus({ preventScroll: true });
-    origin.current?.scrollIntoView({ block: "center", behavior: "instant" });
   }
   return (
-    <>
-      <div
-        ref={office}
-        className={styles.boxOffice}
-        style={{ scrollMarginBlock: "12px" }}
-      >
-        <ScenePreview
-          kind="box-office"
-          show={current ? events.indexOf(current) : 0}
-          printCount={printed && printed.event === current ? printed.count : 0}
-          eventTitle={current?.title}
-          eventUrl={current?.tickets.length ? current.href : undefined}
+    <div className={styles.boxOffice}>
+      <ScenePreview
+        kind="box-office"
+        show={current ? events.indexOf(current) : 0}
+        printCount={printed && printed.event === current ? printed.count : 0}
+        eventTitle={current?.title}
+        printer={printer}
+        banner={current?.banner}
+        eventUrl={current?.tickets.length ? current.href : undefined}
+      />
+      {selected && (
+        <EventTicket
+          key={selected.href + selected.startsAt}
+          event={selected}
+          printer={printer}
+          onPrint={() => print(selected)}
         />
-        {current ? (
-          <EventTicket
-            key={current.href + current.startsAt}
-            event={current}
-            back={selected ? back : undefined}
-            onPrint={() => print(current)}
-          />
-        ) : (
-          <div className={styles.boxOfficeControls}>
-            <output>
-              {expired
-                ? "Current listings are unavailable."
-                : "No tickets or events found"}
-            </output>
-            <a href="https://www.showpass.com/">Explore Showpass ↗</a>
-          </div>
-        )}
-      </div>
+      )}
+      {!current && (
+        <div className={styles.boxOfficeControls}>
+          <output>
+            {expired
+              ? "Current listings are unavailable."
+              : "No tickets or events found"}
+          </output>
+          <a href="https://www.showpass.com/">Explore Showpass ↗</a>
+        </div>
+      )}
       {!expired && events.length > 0 && (
         <EventBoard
           snapshot={{ ...snapshot, events }}
           selected={selected}
           onSelect={activate}
+          onFeature={setFeatured}
+          onBack={back}
         />
       )}
-    </>
+    </div>
   );
 }

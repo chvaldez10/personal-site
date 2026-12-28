@@ -205,13 +205,14 @@ function CameraMotion(props: SceneProps) {
       camera.position.set(0, 2.15, 3.45);
       camera.rotation.set(-0.43 + state.pitch, -state.yaw, 0, "YXZ");
     } else {
-      const distance = Math.max(9.15, 8.3 / aspect);
+      // The booth has a fixed 6:5 frame shared with the window and slot overlays.
+      const distance = 8.4;
       camera.position.set(
-        Math.sin(0.38) * distance,
+        Math.sin(0.31) * distance,
         2.85,
-        Math.cos(0.38) * distance,
+        Math.cos(0.31) * distance,
       );
-      camera.lookAt(0, 0.82, 0);
+      camera.lookAt(0, 0.72, 0);
     }
 
     if (
