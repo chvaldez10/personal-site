@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowDown, ChevronsUp } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import {
   lazy,
   Suspense,
@@ -31,7 +31,7 @@ import LookAround from "@/components/ui/LookAround";
 import SceneViewControls from "@/components/ui/SceneViewControls";
 import EntranceLamp from "./EntranceLamp";
 import { useAdmission } from "./useAdmission";
-import EventDetails from "./EventDetails";
+import CheckInAdmission from "./CheckInAdmission";
 import styles from "./check-in.module.css";
 import still from "./entrance-still.json";
 import { floorArrows, venueImage, type VenueCamera } from "./scenario";
@@ -374,37 +374,17 @@ export default function CheckInPreview({
         )}
       </div>
       <EntranceLamp />
-      <div className={styles.admission}>
-        {entranceOpen && (
-          <div className={styles.entryLayer} data-tracking={ready}>
-            <div ref={entryTrack} className={styles.entryTrack}>
-              <div className={styles.entryCrop}>
-                <div className={styles.photoBounds}>
-                  <PublicLink
-                    ref={enterLink}
-                    href="#current-work-experience"
-                    className={styles.entryGate}
-                  >
-                    <ChevronsUp aria-hidden="true" />
-                    Enter the site
-                  </PublicLink>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-        <output className="sr-only">
-          {scanned
-            ? "Ticket scanned."
-            : scanState === "scanning"
-              ? "Scanning phone pass."
-              : ""}
-        </output>
-        <EventDetails
-          scanState={scanState}
-          scanButton={scanButton}
-          onToggleScan={toggleScan}
-        />
+      <CheckInAdmission
+        entranceOpen={entranceOpen}
+        ready={ready}
+        entryTrack={entryTrack}
+        enterLink={enterLink}
+        scanned={scanned}
+        scanState={scanState}
+        scanButton={scanButton}
+        toggleScan={toggleScan}
+        fallback={failed || contextLost || imageFailed}
+      >
         {ready && (
           <LookAround
             frame={frame}
@@ -429,11 +409,7 @@ export default function CheckInPreview({
           onReset={resetView}
           onTurn={(direction) => look(direction * lookStep)}
         />
-        <output className="sr-only">
-          {(failed || contextLost || imageFailed) &&
-            "Still view. Phone check-in is available."}
-        </output>
-      </div>
+      </CheckInAdmission>
     </>
   );
 }

@@ -1,11 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
-import { Button } from "@/components/ui/buttons/button";
 import {
   NativeSelect,
   NativeSelectOption,
@@ -14,7 +12,7 @@ import DashboardSessionStatus from "./DashboardSessionStatus";
 import DashboardSwitch from "./DashboardSwitch";
 import { defaultAlbumColor } from "@/lib/kpop/album";
 import GroupDialog from "./k-pop/GroupDialog";
-import OrderList from "./k-pop/OrderList";
+import GroupList from "./k-pop/GroupList";
 import SongEditor from "./k-pop/SongEditor";
 import { actionError, songCount, type Group } from "./k-pop/groups";
 
@@ -145,75 +143,21 @@ export default function KpopManager() {
         )}
       </div>
 
-      {showGroups &&
-        (groups.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Add a group to start featuring songs.
-          </p>
-        ) : (
-          <div
-            className="rounded-xl border px-3 py-2 sm:px-5"
-            aria-busy={moving || savingVisibility}
-          >
-            <OrderList
-              items={groups}
-              itemId={(group) => group._id}
-              name={(group) => group.name}
-              label="Group order"
-              onMove={reorderGroups}
-              disabled={locked}
-            >
-              {(group) => (
-                <>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    disabled={locked}
-                    aria-label={`Open songs for ${group.name}`}
-                    onClick={() => showSongs(group._id)}
-                    className="h-auto min-w-0 flex-1 justify-between gap-1 px-1 text-left whitespace-normal hover:bg-tint sm:px-3"
-                  >
-                    <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                      <span className="wrap-anywhere font-semibold">
-                        {group.name}
-                      </span>
-                      <span className="shrink-0 text-xs font-normal text-muted-foreground sm:text-sm">
-                        {songCount(group)}
-                      </span>
-                    </span>
-                    <ChevronRight
-                      className="text-muted-foreground"
-                      aria-hidden="true"
-                    />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={locked}
-                    aria-label={`${group.hidden ? "Show" : "Hide"} ${group.name} on the public page`}
-                    onClick={() => changeVisibility(group._id)}
-                  >
-                    {group.hidden ? "Show" : "Hide"}
-                  </Button>
-                  <GroupDialog
-                    defaultColor={(name) => automaticColor(name, group)}
-                    onRemoved={() =>
-                      requestAnimationFrame(() => createButton.current?.focus())
-                    }
-                    group={group}
-                    disabled={locked}
-                  />
-                </>
-              )}
-            </OrderList>
-            {orderError && (
-              <p role="alert" className="py-2 text-sm text-red-700">
-                {orderError}
-              </p>
-            )}
-          </div>
-        ))}
+      {showGroups && (
+        <GroupList
+          groups={groups}
+          locked={locked}
+          busy={moving || savingVisibility}
+          orderError={orderError}
+          reorderGroups={reorderGroups}
+          showSongs={showSongs}
+          changeVisibility={changeVisibility}
+          automaticColor={automaticColor}
+          onRemoved={() =>
+            requestAnimationFrame(() => createButton.current?.focus())
+          }
+        />
+      )}
 
       {active && (
         <div

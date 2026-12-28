@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type SubmitEvent } from "react";
+import { useRef, useState } from "react";
 import DashboardSessionStatus from "@/components/dashboard/DashboardSessionStatus";
 import { toast } from "sonner";
 import {
@@ -13,81 +13,14 @@ import type { Doc, Id } from "@convex/_generated/dataModel";
 import { api } from "@convex/_generated/api";
 import { Button } from "@/components/ui/buttons/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import ProjectImage from "@/components/ui/ProjectImage";
 import PaginatedListFooter from "@/components/ui/PaginatedListFooter";
 import EditorToggle from "../EditorToggle";
 import ProjectEditor from "./ProjectEditor";
-import { dashboardCardClass, dashboardFieldClass } from "../formStyles";
+import ProjectSectionEditor from "./ProjectSectionEditor";
+import { dashboardCardClass } from "../formStyles";
 
-const fieldClass = `${dashboardFieldClass} min-h-10`;
 const pageSize = 20;
-
-function SectionEditor({ section }: { section: Doc<"projectSection"> }) {
-  const updateSection = useMutation(api.projects.updateSection);
-  const [pending, setPending] = useState(false);
-  const [feedback, setFeedback] = useState("");
-
-  async function save(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (pending) return;
-    const values = new FormData(event.currentTarget);
-    setPending(true);
-    setFeedback("");
-    try {
-      await updateSection({
-        heading: String(values.get("heading") ?? "").trim(),
-        description: String(values.get("description") ?? "").trim(),
-      });
-      toast.success("Section copy saved.");
-    } catch {
-      setFeedback("Could not save the section copy. Check both fields and try again.");
-    } finally {
-      setPending(false);
-    }
-  }
-
-  return (
-    <Card className={dashboardCardClass}>
-      <CardHeader>
-        <h2 className="text-xl font-semibold">Section copy</h2>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={save} className="space-y-4" aria-busy={pending}>
-          <fieldset disabled={pending} className="space-y-4">
-            <div>
-              <Label htmlFor="projectHeading">Heading</Label>
-              <Input
-                id="projectHeading"
-                name="heading"
-                defaultValue={section.heading}
-                required
-                maxLength={120}
-                className={fieldClass}
-              />
-            </div>
-            <div>
-              <Label htmlFor="projectIntro">Intro</Label>
-              <Textarea
-                id="projectIntro"
-                name="description"
-                defaultValue={section.description}
-                required
-                maxLength={500}
-                rows={3}
-                className={`${fieldClass} p-2 text-sm focus-visible:outline-hidden focus-visible:ring-1`}
-              />
-            </div>
-            <Button type="submit">{pending ? "Saving…" : "Save section"}</Button>
-          </fieldset>
-          <output className="block text-sm text-red-700">{feedback}</output>
-        </form>
-      </CardContent>
-    </Card>
-  );
-}
 
 export default function ProjectManager() {
   const listRef = useRef<HTMLDivElement>(null);
@@ -250,7 +183,7 @@ export default function ProjectManager() {
       </Card>
       <details>
         <summary className="cursor-pointer py-3 font-medium text-highlight">Edit section copy</summary>
-        <SectionEditor section={section} />
+        <ProjectSectionEditor section={section} />
       </details>
     </div>
   );

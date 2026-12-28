@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/buttons/button";
-import WorkoutSelectField from "./WorkoutSelectField";
+import CoachingRoundClips from "./CoachingRoundClips";
+import CoachingVoiceFields from "./CoachingVoiceFields";
 import SessionPlayer, {
   type PreparedTrack,
 } from "./SessionPlayer";
@@ -203,6 +204,16 @@ export default function CoachingAudioBuilder({
     return () => document.removeEventListener("visibilitychange", sync);
   }, []);
 
+  function selectSource(value: string) {
+    if (value === "edited" || value === "generated") setSource(value);
+  }
+
+  function selectModel(value: string) {
+    setModelId(value);
+    const provider = models.find((model) => model.id === value)?.provider;
+    setVoiceId(voices.find((voice) => voice.provider === provider)?.id ?? "");
+  }
+
   async function previewVoice() {
     if (busy || !selectedModel || !selectedVoice) return;
     setBusy("preview");
@@ -355,56 +366,19 @@ export default function CoachingAudioBuilder({
 
       {models.length && voices.length ? (
         <>
-          <div className="mt-6 grid gap-5 sm:grid-cols-3">
-            <WorkoutSelectField
-              label="Session"
-              id="workout-source"
-              value={source}
-              onValueChange={(value) => {
-                if (value === "edited" || value === "generated")
-                  setSource(value);
-              }}
-              disabled={busy !== null || playing}
-              options={[
-                { value: "edited", label: "Current edited session" },
-                ...(generatedRounds.length
-                  ? [{ value: "generated", label: "Last AI session" }]
-                  : []),
-              ]}
-            />
-            <WorkoutSelectField
-              label="Voice model"
-              id="voice-model"
-              value={selectedModel}
-              onValueChange={(value) => {
-                setModelId(value);
-                const provider = models.find(
-                  (model) => model.id === value,
-                )?.provider;
-                setVoiceId(
-                  voices.find((voice) => voice.provider === provider)?.id ?? "",
-                );
-              }}
-              disabled={busy !== null || playing}
-              options={models.map((model) => ({
-                value: model.id,
-                label: model.label,
-              }))}
-            />
-            <WorkoutSelectField
-              label="Coach voice"
-              id="coach-voice"
-              value={selectedVoice}
-              onValueChange={setVoiceId}
-              disabled={busy !== null || playing}
-              options={availableVoices.map((voice) => ({
-                value: voice.id,
-                label: voice.label,
-              }))}
-            >
-              <p className="mt-2 text-sm text-gray-600">{voice?.description}</p>
-            </WorkoutSelectField>
-          </div>
+          <CoachingVoiceFields
+            source={source}
+            hasGeneratedRounds={generatedRounds.length > 0}
+            selectedModel={selectedModel}
+            selectedVoice={selectedVoice}
+            models={models}
+            availableVoices={availableVoices}
+            voiceDescription={voice?.description}
+            disabled={busy !== null || playing}
+            onSourceChange={selectSource}
+            onModelChange={selectModel}
+            onVoiceChange={setVoiceId}
+          />
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Button
               type="button"
@@ -491,36 +465,11 @@ export default function CoachingAudioBuilder({
             }
           />
           {readyCount > 0 && (
-            <ol className="mt-6 grid gap-3 sm:grid-cols-2">
-              {activeRounds.map((round, index) => {
-                const request = transitions[index];
-                const clip = clips[signature(request)];
-                if (!clip) return null;
-                return (
-                  <li
-                    key={round.id}
-                    className="rounded-xl border border-orange-200 bg-card p-4"
-                  >
-                    <p className="text-sm font-semibold text-gray-900">
-                      Round {index + 1}: {round.name.trim() || "Untitled round"}
-                    </p>
-                    <audio
-                      controls
-                      src={clip}
-                      aria-label={`Round ${index + 1} coaching introduction`}
-                      className="mt-3 w-full"
-                    >
-                      <track
-                        kind="captions"
-                        src={clipCaptionSource(audioRequestText(request))}
-                        srcLang="en"
-                        label="English"
-                      />
-                    </audio>
-                  </li>
-                );
-              })}
-            </ol>
+            <CoachingRoundClips
+              activeRounds={activeRounds}
+              transitions={transitions}
+              clips={clips}
+            />
           )}
         </>
       ) : (

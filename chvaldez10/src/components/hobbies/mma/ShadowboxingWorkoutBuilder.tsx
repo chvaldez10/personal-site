@@ -1,9 +1,6 @@
 "use client";
 
-import { PublicLink } from "@/components/layout/PublicNavigation";
-
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import Link from "next/link";
 import {
   useConvex,
   useConvexAuth,
@@ -13,24 +10,18 @@ import {
 import { api } from "@convex/_generated/api";
 import type { Doc, Id } from "@convex/_generated/dataModel";
 import { z } from "zod";
-import { Button } from "@/components/ui/buttons/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import PaginatedListFooter from "@/components/ui/PaginatedListFooter";
-import { Textarea } from "@/components/ui/textarea";
 import CoachingAudioBuilder from "./CoachingAudioBuilder";
 import { useWorkoutDraft } from "./useWorkoutDraft";
+import SavedWorkoutPicker from "./SavedWorkoutPicker";
+import WorkoutGenerationControls from "./WorkoutGenerationControls";
+import WorkoutPracticeFields from "./WorkoutPracticeFields";
 import WorkoutRounds from "./WorkoutRounds";
-import WorkoutSelectField from "./WorkoutSelectField";
 import WorkoutPreviewDialog from "./WorkoutPreviewDialog";
-import { workoutInputClass } from "./fieldStyles";
 import type {
   VoiceModelOption,
   VoiceOption,
 } from "@/lib/workouts/audio/schema";
 import {
-  disciplines,
-  focuses,
   workoutErrorMessage,
   workoutSchema,
   type WorkoutModelOption,
@@ -126,6 +117,11 @@ export default function ShadowboxingWorkoutBuilder({
     summarizeWorkoutRounds(rounds);
   const roundLengthsValid = lengths !== null;
   const canPreview = target !== null && roundLengthsValid && hasRequiredText;
+  const canGenerate =
+    !requestPending &&
+    target !== null &&
+    roundLength !== null &&
+    (generationMode === "fresh" || roundLengthsValid);
   const availableModelId = models.some((model) => model.id === modelId)
     ? modelId
     : (models[0]?.id ?? "");
@@ -393,238 +389,47 @@ export default function ShadowboxingWorkoutBuilder({
       <div className="rounded-2xl border border-orange-200 bg-brand-cream p-6 shadow-sm sm:p-8">
         <h3 className="text-xl font-bold text-gray-900">Practice setup</h3>
         <div className="mt-6 space-y-5">
-          <div>
-            <Label htmlFor="workout-duration" className="text-gray-800">
-              Practice time (minutes)
-            </Label>
-            <Input
-              id="workout-duration"
-              type="number"
-              min={1}
-              max={MAX_PRACTICE_MINUTES}
-              step={1}
-              value={targetMinutes}
-              onChange={(event) =>
-                updateDraft({ targetMinutes: event.target.value })
-              }
-              aria-invalid={target === null}
-              aria-describedby="workout-duration-help"
-              className={workoutInputClass}
-            />
-            <p
-              id="workout-duration-help"
-              className="mt-2 text-xs text-gray-600"
-            >
-              Start with one 3-minute round; adjust the time when you need to.
-            </p>
-          </div>
-          <div>
-            <Label htmlFor="round-length" className="text-gray-800">
-              Round length (minutes)
-            </Label>
-            <Input
-              id="round-length"
-              type="number"
-              min={1}
-              max={MAX_ROUND_MINUTES}
-              step={1}
-              value={roundLengthMinutes}
-              onChange={(event) => changeRoundLength(event.target.value)}
-              aria-invalid={roundLength === null}
-              aria-describedby="round-length-help"
-              className={workoutInputClass}
-            />
-            <p id="round-length-help" className="mt-2 text-xs text-gray-600">
-              Updates every round. You can still edit each round&apos;s minutes.
-            </p>
-          </div>
-          <WorkoutSelectField
-            label="Style"
-            id="workout-discipline"
-            value={discipline}
-            onValueChange={(value) => updateDraft({ discipline: value })}
-            options={disciplines.map((option) => ({
-              value: option,
-              label: option,
-            }))}
-          />
-          <WorkoutSelectField
-            label="Training focus"
-            id="training-focus"
-            value={focus}
-            onValueChange={(value) => updateDraft({ focus: value })}
-            options={focuses.map((option) => ({
-              value: option,
-              label: option,
-            }))}
+          <WorkoutPracticeFields
+            draft={draft}
+            targetValid={target !== null}
+            roundLengthValid={roundLength !== null}
+            updateDraft={updateDraft}
+            changeRoundLength={changeRoundLength}
           />
           {isOwner && (
-            <div className="border-t border-orange-200 pt-6">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-bold tracking-[0.16em] text-highlight uppercase">
-                  Saved sessions
-                </p>
-                <Link
-                  href="/dashboard/workouts"
-                  className="text-sm font-semibold text-orange-800 underline underline-offset-4 hover:text-orange-900 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700"
-                >
-                  Dashboard
-                </Link>
-              </div>
-              <p className="mt-2 text-sm leading-6 text-gray-700">
-                Review and save your plan from Preview and save below. Open a
-                saved plan here, or manage them in the dashboard.
-              </p>
-              {savedWorkoutId && hasUnsavedChanges && (
-                <p className="mt-2 text-xs text-orange-900">Unsaved changes</p>
-              )}
-              {savedWorkouts.length > 0 && (
-                <div className="mt-5 border-t border-orange-200 pt-5">
-                  <WorkoutSelectField
-                    label="Open a saved session"
-                    id="saved-workout-list"
-                    value={selectedSavedId}
-                    onValueChange={setSelectedSavedId}
-                    disabled={requestPending}
-                    options={[
-                      ...savedWorkouts.map((workout) => ({
-                        value: workout._id,
-                        label: workout.title,
-                      })),
-                      ...(savedWorkoutId &&
-                      !savedWorkouts.some(
-                        (workout) => workout._id === savedWorkoutId,
-                      )
-                        ? [{ value: savedWorkoutId, label: workoutName }]
-                        : []),
-                    ]}
-                    placeholder="Choose a session"
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={loadSelectedWorkout}
-                    disabled={!selectedSavedId || requestPending}
-                    className="mt-3"
-                  >
-                    {loadingSaved ? "Loading…" : "Load session"}
-                  </Button>
-                  <PaginatedListFooter
-                    status={savedStatus}
-                    count={savedWorkouts.length}
-                    itemLabel="sessions"
-                    onLoadMore={() => loadMoreSaved(12)}
-                  />
-                </div>
-              )}
-              {saveError && (
-                <p role="alert" className="mt-3 text-sm text-red-700">
-                  {saveError}
-                </p>
-              )}
-              {saveNotice && (
-                <p aria-live="polite" className="mt-3 text-sm text-gray-700">
-                  {saveNotice}
-                </p>
-              )}
-            </div>
+            <SavedWorkoutPicker
+              savedWorkouts={savedWorkouts}
+              savedWorkoutId={savedWorkoutId}
+              workoutName={workoutName}
+              hasUnsavedChanges={hasUnsavedChanges}
+              selectedSavedId={selectedSavedId}
+              setSelectedSavedId={setSelectedSavedId}
+              requestPending={requestPending}
+              loadingSaved={loadingSaved}
+              loadSelectedWorkout={loadSelectedWorkout}
+              savedStatus={savedStatus}
+              onLoadMore={() => loadMoreSaved(12)}
+              saveError={saveError}
+              saveNotice={saveNotice}
+            />
           )}
           {isOwner && (
-            <div className="border-t border-orange-200 pt-6">
-              <p className="text-xs font-bold tracking-[0.16em] text-highlight uppercase">
-                AI session
-              </p>
-              <p className="mt-2 text-sm leading-6 text-gray-700">
-                Generate technical round objectives, then edit anything you
-                want. Each generation uses one API request.
-              </p>
-              <PublicLink
-                href="#coaching-audio"
-                className="mt-2 inline-block text-sm font-semibold text-orange-800 underline underline-offset-4 hover:text-orange-900 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700"
-              >
-                Voice and audio settings ↓
-              </PublicLink>
-              {models.length ? (
-                <div className="mt-5 space-y-5">
-                  <WorkoutSelectField
-                    label="Model"
-                    id="ai-model"
-                    value={availableModelId}
-                    onValueChange={setModelId}
-                    options={models.map((model) => ({
-                      value: model.id,
-                      label: model.label,
-                    }))}
-                  />
-                  <WorkoutSelectField
-                    label="Starting point"
-                    id="generation-mode"
-                    value={generationMode}
-                    onValueChange={(value) =>
-                      setGenerationMode(
-                        value === "fresh" ? "fresh" : "customize",
-                      )
-                    }
-                    options={[
-                      { value: "customize", label: "Use my current rounds" },
-                      { value: "fresh", label: "Create a new session" },
-                    ]}
-                  />
-                  {generationMode === "customize" && (
-                    <div>
-                      <Label htmlFor="ai-notes" className="text-gray-800">
-                        Extra direction (optional)
-                      </Label>
-                      <Textarea
-                        id="ai-notes"
-                        value={generationNotes}
-                        onChange={(event) =>
-                          setGenerationNotes(event.target.value)
-                        }
-                        maxLength={500}
-                        rows={3}
-                        placeholder="e.g. More defensive movement and fewer power shots"
-                        className="mt-2"
-                      />
-                    </div>
-                  )}
-                  <Button
-                    type="button"
-                    onClick={generateWorkout}
-                    disabled={
-                      requestPending ||
-                      target === null ||
-                      roundLength === null ||
-                      (generationMode === "customize" && !roundLengthsValid)
-                    }
-                    className="w-full"
-                  >
-                    {generating
-                      ? "Generating…"
-                      : lastGeneratedRounds.length > 0
-                        ? "Regenerate session"
-                        : "Generate session"}
-                  </Button>
-                  {generationMode === "customize" && !roundLengthsValid && (
-                    <p className="text-sm text-orange-900">
-                      Set every round length from 1 to {MAX_ROUND_MINUTES}{" "}
-                      minutes first.
-                    </p>
-                  )}
-                  <p role="alert" className="text-sm text-red-700">
-                    {generationError}
-                  </p>
-                  <p aria-live="polite" className="text-sm text-gray-700">
-                    {generationNotice}
-                  </p>
-                </div>
-              ) : (
-                <p className="mt-3 text-sm leading-6 text-gray-700">
-                  AI models are unavailable. Check the server API key and model
-                  access, then refresh this page.
-                </p>
-              )}
-            </div>
+            <WorkoutGenerationControls
+              models={models}
+              availableModelId={availableModelId}
+              setModelId={setModelId}
+              generationMode={generationMode}
+              setGenerationMode={setGenerationMode}
+              generationNotes={generationNotes}
+              setGenerationNotes={setGenerationNotes}
+              generateWorkout={generateWorkout}
+              canGenerate={canGenerate}
+              roundLengthsValid={roundLengthsValid}
+              generating={generating}
+              hasGeneratedRounds={lastGeneratedRounds.length > 0}
+              generationError={generationError}
+              generationNotice={generationNotice}
+            />
           )}
         </div>
       </div>

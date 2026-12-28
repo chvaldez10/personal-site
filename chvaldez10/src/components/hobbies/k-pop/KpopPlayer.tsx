@@ -1,18 +1,15 @@
 "use client";
 
-import { PublicLink } from "@/components/layout/PublicNavigation";
-
-import Image from "next/image";
-import { ArrowUp, AudioLines, Check } from "lucide-react";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
   albumPaint,
   defaultAlbumColor,
   type KpopGroup as Group,
 } from "@/lib/kpop/album";
-import { Button } from "@/components/ui/buttons/button";
 import { itunesPreviewUrl, itunesStoreUrl } from "@/lib/itunes/track";
+import KpopNowPlaying from "./KpopNowPlaying";
 import KpopRecordScene from "./KpopRecordScene";
+import KpopSetlist from "./KpopSetlist";
 import KpopSongPreview, { type PreviewStatus } from "./KpopSongPreview";
 import KpopStage from "./KpopStage";
 import concertStyles from "./kpop-concert.module.css";
@@ -114,6 +111,10 @@ function ConcertPlayer({ groups }: { groups: Group[] }) {
     });
   }
 
+  function selectGroup(group: Group) {
+    if (group._id !== activeGroup._id) selectTrack(group, group.songs[0]);
+  }
+
   function selectTrack(group: Group, track: Track) {
     if (group._id === activeGroup._id && track.trackId === song.trackId) return;
     setPlayback(null);
@@ -148,114 +149,32 @@ function ConcertPlayer({ groups }: { groups: Group[] }) {
             expanded={expanded}
             onToggleExpanded={() => setExpanded((current) => !current)}
           />
-          <div id="now-playing" tabIndex={-1} className={styles.nowPlaying}>
-            <div aria-live="polite" aria-atomic="true" className="min-w-0">
-              <p className={styles.playbackLabel}>
-                <AudioLines size={16} aria-hidden="true" />
-                {playing ? "Playing preview" : "Selected track"}
-              </p>
-              <h3 className={styles.trackTitle}>{song.title}</h3>
-              <p className={styles.trackArtist}>
-                {[song.artist, song.album].filter(Boolean).join(" · ")}
-              </p>
-            </div>
-            {storeUrl && (
-              <div className={styles.preview}>
-                {previewUrl ? (
-                  <KpopSongPreview
-                    key={playerKey}
-                    src={previewUrl}
-                    title={song.title}
-                    audioRef={audio}
-                    unavailable={previewStatus === "unavailable"}
-                    onPlaybackChange={(status) =>
-                      setPlayback({ key: playerKey, status })
-                    }
-                  />
-                ) : (
-                  <p className="text-sm text-gray-600">Preview unavailable.</p>
-                )}
-                <div className={styles.attribution}>
-                  <a
-                    href={storeUrl}
-                    className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pink-800"
-                  >
-                    <Image
-                      src="/images/itunes-store-badge.svg"
-                      width={140}
-                      height={41}
-                      alt={`Get ${song.title} on the iTunes Store`}
-                      unoptimized
-                    />
-                  </a>
-                  <p>Preview provided courtesy of iTunes.</p>
-                </div>
-              </div>
+          <KpopNowPlaying song={song} playing={playing} storeUrl={storeUrl}>
+            {previewUrl ? (
+              <KpopSongPreview
+                key={playerKey}
+                src={previewUrl}
+                title={song.title}
+                audioRef={audio}
+                unavailable={previewStatus === "unavailable"}
+                onPlaybackChange={(status) =>
+                  setPlayback({ key: playerKey, status })
+                }
+              />
+            ) : (
+              <p className="text-sm text-gray-600">Preview unavailable.</p>
             )}
-          </div>
+          </KpopNowPlaying>
         </div>
 
-        <div className={styles.lineup}>
-          <div className={styles.lineupHeading}>
-            <h2 id="songs-heading">Setlist</h2>
-            <PublicLink href="#now-playing" className={styles.playerLink}>
-              Player <ArrowUp size={15} aria-hidden="true" />
-            </PublicLink>
-          </div>
-          <fieldset className={styles.groups}>
-            <legend className="sr-only">Groups</legend>
-            {groups.map((group) => (
-              <Button
-                key={group._id}
-                type="button"
-                size="sm"
-                variant="outline"
-                aria-pressed={group._id === activeGroup._id}
-                className={styles.group}
-                onClick={() => {
-                  if (group._id !== activeGroup._id)
-                    selectTrack(group, group.songs[0]);
-                }}
-              >
-                {group.name}
-              </Button>
-            ))}
-          </fieldset>
-          <ol
-            className={styles.tracks}
-            aria-label={`Tracks by ${activeGroup.name}`}
-          >
-            {activeGroup.songs.map((track, index) => {
-              const selected = track.trackId === song.trackId;
-              return (
-                <li key={track.trackId}>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    aria-pressed={selected}
-                    className={styles.track}
-                    onClick={() => selectTrack(activeGroup, track)}
-                  >
-                    <span aria-hidden="true" className={styles.trackNumber}>
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="min-w-0 wrap-break-word">
-                      <span className={styles.trackName}>{track.title}</span>
-                      {track.album && (
-                        <span className={styles.album}>{track.album}</span>
-                      )}
-                    </span>
-                    {selected && (
-                      <span className={styles.trackIcon} aria-hidden="true">
-                        {playing ? <AudioLines /> : <Check />}
-                      </span>
-                    )}
-                  </Button>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+        <KpopSetlist
+          groups={groups}
+          activeGroup={activeGroup}
+          activeTrackId={song.trackId}
+          playing={playing}
+          onSelectGroup={selectGroup}
+          onSelectTrack={(track) => selectTrack(activeGroup, track)}
+        />
       </div>
     </Concert>
   );

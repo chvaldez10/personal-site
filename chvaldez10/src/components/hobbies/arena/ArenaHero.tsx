@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowDown, ArrowLeft } from "lucide-react";
 import {
   lazy,
   Suspense,
@@ -14,7 +13,6 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { Button } from "@/components/ui/buttons/button";
 import {
   beginPan,
   handleSceneKey,
@@ -23,14 +21,12 @@ import {
 } from "@/lib/scenePan";
 import { CanvasBoundary, useWebGLPreview } from "@/components/ui/WebGLPreview";
 import hero from "@/components/ui/scene-hero.module.css";
-import {
-  PublicLink,
-  usePublicScene,
-} from "@/components/layout/PublicNavigation";
+import { usePublicScene } from "@/components/layout/PublicNavigation";
 import SceneLamp from "@/components/ui/SceneLamp";
 import SceneViewControls from "@/components/ui/SceneViewControls";
 import LookAround from "@/components/ui/LookAround";
 import { cn } from "@/lib/utils";
+import ArenaHeroCopy, { type ArenaHeroCopyProps } from "./ArenaHeroCopy";
 import type { ArenaView } from "./ArenaCanvas";
 import {
   arenaAspect,
@@ -42,19 +38,9 @@ import styles from "./arena-hero.module.css";
 
 const ArenaCanvas = lazy(() => import("./ArenaCanvas"));
 
-type ArenaHeroProps = {
+type ArenaHeroProps = ArenaHeroCopyProps & {
   scene: ArenaScene;
-  title: string;
   color?: string;
-  destination: { href: string; label: string; primary?: boolean };
-  action?: {
-    label: string;
-    icon: ReactNode;
-    className?: string;
-    onClick: () => void;
-  };
-  status?: string;
-  children?: ReactNode;
   scoreboard?: ReactNode;
 };
 
@@ -203,42 +189,14 @@ export default function ArenaHero({
           <span className="sr-only">Effects</span>
         </SceneLamp>
       )}
-      <div className={styles.heroCopy}>
-        <h1 className={hero.title}>
-          {title}
-          <span>.</span>
-        </h1>
+      <ArenaHeroCopy
+        title={title}
+        destination={destination}
+        action={action}
+        status={status}
+      >
         {children}
-        <div className={styles.actions}>
-          {action && (
-            <Button
-              type="button"
-              size="lg"
-              className={cn(hero.primary, action.className)}
-              onClick={action.onClick}
-            >
-              {action.icon}
-              {action.label}
-            </Button>
-          )}
-          <Button
-            asChild
-            variant="outline"
-            size={destination.primary ? "lg" : "default"}
-            className={destination.primary ? hero.primary : styles.stageButton}
-          >
-            <PublicLink href={destination.href}>
-              <ArrowDown aria-hidden="true" />
-              {destination.label}
-            </PublicLink>
-          </Button>
-          {status && <output className={styles.status}>{status}</output>}
-        </div>
-        <PublicLink href="/#hobbies" className={styles.back} prefetch={false}>
-          <ArrowLeft size={16} aria-hidden="true" />
-          Back to hobbies
-        </PublicLink>
-      </div>
+      </ArenaHeroCopy>
 
       <div className={styles.side}>
         {scoreboard}
