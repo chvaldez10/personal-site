@@ -16,6 +16,7 @@ export default function BoxOfficeExperience({
   const [clock, setClock] = useState(now);
   const [choice, setChoice] = useState<Listing | null>(null);
   const [featured, setFeatured] = useState<Listing | null>(null);
+  const [demoOpened, setDemoOpened] = useState(false);
   const printer = useRef<HTMLSpanElement>(null);
   const [printed, setPrinted] = useState<{
     event: Listing;
@@ -56,6 +57,7 @@ export default function BoxOfficeExperience({
     <div className={styles.boxOffice}>
       <ScenePreview
         kind="box-office"
+        demoOpened={demoOpened}
         show={current ? events.indexOf(current) : 0}
         printCount={printed && printed.event === current ? printed.count : 0}
         eventTitle={current?.title}
@@ -68,6 +70,7 @@ export default function BoxOfficeExperience({
           key={selected.href + selected.startsAt}
           event={selected}
           printer={printer}
+          onDemoOpen={() => setDemoOpened(true)}
           onPrint={() => print(selected)}
         />
       )}

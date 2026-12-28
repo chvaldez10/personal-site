@@ -238,7 +238,7 @@ export default function ShowcaseCanvas(props: SceneProps) {
   return (
     <Canvas
       frameloop="demand"
-      dpr={[1, 2]}
+      dpr={[1, props.kind === "box-office" ? 1.5 : 2]}
       camera={camera}
       gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
       resize={{ scroll: false }}

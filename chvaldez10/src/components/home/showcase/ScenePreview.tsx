@@ -13,12 +13,14 @@ import {
 } from "react";
 import { Button } from "@/components/ui/buttons/button";
 import { CanvasBoundary, useWebGLPreview } from "@/components/ui/WebGLPreview";
+import boxOfficePoster from "../../../../public/images/showcase/box-office.webp";
 import styles from "./showcase.module.css";
 
 export type ScenePreviewProps =
   | { kind: "workbench"; selected: "sketch" | "build" | "test" }
   | {
       kind: "box-office";
+      demoOpened: boolean;
       show: number;
       printCount: number;
       eventTitle?: string;
@@ -52,7 +54,12 @@ export default function ScenePreview({
   const registerLook = useCallback((handler: WorkbenchLook | null) => {
     look.current = handler;
   }, []);
+  const browsing = props.kind === "box-office" && !props.demoOpened;
   useEffect(() => {
+    // The static frame has the same camera as the canvas. Browsing and the
+    // event ticket work without a second WebGL context on touch devices.
+    if (browsing && matchMedia("(pointer: coarse), (max-width: 860px)").matches)
+      return;
     if (typeof requestIdleCallback === "function") {
       const start = requestIdleCallback(() => setCanStart(true), {
         timeout: 500,
@@ -62,7 +69,7 @@ export default function ScenePreview({
 
     const start = window.setTimeout(() => setCanStart(true), 150);
     return () => window.clearTimeout(start);
-  }, []);
+  }, [browsing]);
 
   const { frame, nearby, shouldRender, ready, failed, onReady, onFailure } =
     useWebGLPreview({ enabled: canStart });
@@ -88,11 +95,12 @@ export default function ScenePreview({
         {props.kind === "box-office" && (
           <div className={styles.poster}>
             <Image
-              src="/images/showcase/box-office.webp"
+              src={boxOfficePoster}
               alt=""
               fill
               sizes="(min-width: 112rem) 40rem, (min-width: 861px) 36vw, (min-width: 430px) 24rem, 90vw"
               quality={85}
+              onError={() => setCanStart(true)}
             />
             <span aria-hidden="true">{props.eventTitle ?? "Calgary"}</span>
           </div>

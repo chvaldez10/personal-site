@@ -17,10 +17,12 @@ export default function EventTicket({
   event,
   printer,
   onPrint,
+  onDemoOpen,
 }: {
   event: Listing;
   printer: RefObject<HTMLSpanElement | null>;
   onPrint: () => void;
+  onDemoOpen: () => void;
 }) {
   const [failed, setFailed] = useState(false);
   const [id, setId] = useState(event.tickets[0]?.id);
@@ -120,7 +122,12 @@ export default function EventTicket({
           </Button>
         </div>
         {type ? (
-          <details className={css.demo}>
+          <details
+            className={css.demo}
+            onToggle={(e) => {
+              if (e.currentTarget.open) onDemoOpen();
+            }}
+          >
             <summary>
               <ScanLine size={18} aria-hidden="true" />
               What happens if you scan twice?

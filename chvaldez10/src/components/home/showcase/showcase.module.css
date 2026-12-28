@@ -171,17 +171,6 @@
 .windowArt img {
   object-fit: cover;
 }
-.preview[data-ready="false"] .printer {
-  left: 50%;
-  width: 12.5%;
-  top: 72.5%;
-}
-.preview[data-ready="false"] .windowArt {
-  left: 28.2%;
-  top: 46.9%;
-  width: 18%;
-  height: 10%;
-}
 .poster img {
   object-fit: cover;
 }
@@ -222,9 +211,9 @@
 
 .poster span {
   position: absolute;
-  left: 29%;
-  top: 51.6%;
-  width: 16%;
+  left: 27.4%;
+  top: 50.5%;
+  width: 18.6%;
   height: 4.1%;
   transform: skewY(5deg);
   overflow: hidden;
@@ -239,12 +228,6 @@
 }
 .preview[data-ready="true"] .poster {
   opacity: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .boxOffice .poster,
-  .boxOffice .canvas {
-    transition: opacity 0.16s ease-out;
-  }
 }
 
 .canvas {
