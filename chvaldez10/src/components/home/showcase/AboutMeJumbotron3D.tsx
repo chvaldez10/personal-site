@@ -1,5 +1,9 @@
 import { FaGithub } from "react-icons/fa";
-import { Button, PdfDialogButton, SocialLink } from "@/components/ui/buttons";
+import {
+  Button,
+  ResumeDialogButton,
+  SocialLink,
+} from "@/components/ui/buttons";
 import hero from "@/components/ui/scene-hero.module.css";
 import CheckInPreview from "./check-in/CheckInPreview";
 import styles from "./check-in/check-in.module.css";
@@ -36,14 +40,7 @@ export default function AboutMeJumbotron3D() {
             >
               GitHub
             </SocialLink>
-            <PdfDialogButton
-              variant="link"
-              pdfUrl="/api/resume"
-              downloadUrl="/api/resume?download=1"
-              label="Resume"
-            >
-              Résumé
-            </PdfDialogButton>
+            <ResumeDialogButton variant="link">Résumé</ResumeDialogButton>
           </div>
         }
       />

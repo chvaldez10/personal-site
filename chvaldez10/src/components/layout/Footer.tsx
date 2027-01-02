@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { ResumeDialogButton } from "@/components/ui/buttons/PdfDialogButton";
 
 export default function Footer() {
   return (
@@ -32,7 +33,10 @@ export default function Footer() {
         </div>
         <div className="mt-14 flex flex-col gap-4 border-t border-orange-200 pt-6 text-sm text-gray-700 sm:flex-row sm:items-center sm:justify-between">
           <p>Christian Valdez</p>
-          <nav aria-label="Contact links" className="flex flex-wrap gap-x-5 gap-y-3">
+          <nav
+            aria-label="Contact links"
+            className="flex flex-wrap gap-x-5 gap-y-3"
+          >
             <Link
               href="https://www.linkedin.com/in/chvaldez10/"
               className="font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700"
@@ -45,12 +49,13 @@ export default function Footer() {
             >
               GitHub
             </Link>
-            <Link
-              href="/api/resume"
-              className="font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700"
+            <ResumeDialogButton
+              variant="link"
+              aria-label="View résumé"
+              className="h-auto p-0 text-inherit [&>svg]:hidden"
             >
               Résumé
-            </Link>
+            </ResumeDialogButton>
           </nav>
         </div>
       </div>

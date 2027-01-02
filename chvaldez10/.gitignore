@@ -56,3 +56,4 @@ supabase/config.toml
 
 # vscode
 .vscode
+.env*

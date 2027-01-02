@@ -6,6 +6,7 @@ import { useConvexAuth, usePaginatedQuery, useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { dashboardSections as sections } from "@/constants/dashboard";
 import { Button } from "@/components/ui/buttons/button";
+import { ResumeDialogButton } from "@/components/ui/buttons/PdfDialogButton";
 import DashboardSessionStatus from "./DashboardSessionStatus";
 import TutoringInquiryManager from "./TutoringInquiryManager";
 import SavedWorkoutManager from "./SavedWorkoutManager";
@@ -30,6 +31,10 @@ function SiteContent() {
           ? null
           : projects.results.map((item) => item.projectName).join(" · ") ||
             "No projects yet",
+    },
+    {
+      section: sections.resume,
+      detail: "Replace the PDF in the public résumé dialog",
     },
     {
       section: sections.showpass,
@@ -59,8 +64,9 @@ function SiteContent() {
         Site content
       </h2>
       <ul className="divide-y rounded-xl border">
-        {rows.map(
-          ({ section: { href, title, preview, icon: Icon }, detail }) => (
+        {rows.map(({ section, detail }) => {
+          const { href, title, icon: Icon } = section;
+          return (
             <li key={href} className="flex items-center gap-1 pr-2 sm:pr-4">
               <Link
                 href={href}
@@ -84,20 +90,34 @@ function SiteContent() {
                   className="shrink-0 text-muted-foreground group-hover:text-highlight"
                 />
               </Link>
-              <Button
-                asChild
-                variant="ghost"
-                size="sm"
-                className="text-muted-foreground max-sm:size-9 max-sm:min-w-0"
-              >
-                <Link href={preview} aria-label={`View ${title} on the site`}>
+              {"preview" in section ? (
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="sm"
+                  className="text-muted-foreground max-sm:size-9 max-sm:min-w-0"
+                >
+                  <Link
+                    href={section.preview}
+                    aria-label={`View ${title} on the site`}
+                  >
+                    <span className="hidden sm:inline">View</span>
+                    <ArrowUpRight aria-hidden="true" />
+                  </Link>
+                </Button>
+              ) : (
+                <ResumeDialogButton
+                  variant="ghost"
+                  size="sm"
+                  aria-label="View résumé on the site"
+                  className="flex-row-reverse text-muted-foreground max-sm:size-9 max-sm:min-w-0"
+                >
                   <span className="hidden sm:inline">View</span>
-                  <ArrowUpRight aria-hidden="true" />
-                </Link>
-              </Button>
+                </ResumeDialogButton>
+              )}
             </li>
-          ),
-        )}
+          );
+        })}
       </ul>
     </section>
   );

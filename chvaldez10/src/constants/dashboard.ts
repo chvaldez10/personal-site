@@ -1,5 +1,6 @@
 import {
   Disc3,
+  FileText,
   FolderOpen,
   Inbox,
   LayoutGrid,
@@ -21,6 +22,11 @@ export const dashboardSections = {
     title: "Projects",
     icon: FolderOpen,
     preview: "/#projects",
+  },
+  resume: {
+    href: "/dashboard/resume",
+    title: "Résumé",
+    icon: FileText,
   },
   showpass: {
     href: "/dashboard/showpass",

@@ -1,5 +1,11 @@
 export const MAX_PDF_BYTES = 10 * 1024 * 1024;
 
+export async function hasValidPdfHeader(file: Blob) {
+  return (
+    file.size <= MAX_PDF_BYTES && (await file.slice(0, 5).text()) === "%PDF-"
+  );
+}
+
 export async function readPdf(response: Response): Promise<ArrayBuffer | null> {
   if (
     !response.ok ||
